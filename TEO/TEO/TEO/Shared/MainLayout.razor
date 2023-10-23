@@ -1,0 +1,140 @@
+﻿@using MudBlazor
+@using Indium.Components.Layout
+@using Indium.Components.Assets
+
+@inherits LayoutComponentBase
+
+@inject IWebHostEnvironment Env
+@inject NavigationManager NavigationManager
+@inject FormState Formstate
+@inject Indium.Common.EFContexts.CommonContext context
+@inject Microsoft.Extensions.Configuration.IConfiguration _config
+@*@inject Microsoft.Extensions.Logging.ILogger logger
+*@
+<MudThemeProvider Theme="@MudblazorTheme" />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<DxLayoutBreakpoint MaxWidth="1200"
+                    @bind-IsActive="@IsMobileLayout" />
+<div class="page">
+    <DxGridLayout CssClass="page-layout">
+        <Rows>
+            <DxGridLayoutRow Areas="header" Height="auto"></DxGridLayoutRow>
+            <DxGridLayoutRow Areas="content" Height="1fr" />
+            <DxGridLayoutRow Areas="footer" Height="auto"></DxGridLayoutRow>
+        </Rows>
+        <Columns>
+            <DxGridLayoutColumn />
+        </Columns>
+        <Items>
+            <DxGridLayoutItem Area="header" CssClass="layout-item">
+                <Template>
+                    <Header Title="TEO" TabList="@Items" AssumeVisibility=true />
+                </Template>
+            </DxGridLayoutItem>
+            <DxGridLayoutItem Area="content" CssClass="layout-item" >
+                <Template>
+                    <main class="content px-4">
+                        @Body
+                    </main>
+                </Template>
+            </DxGridLayoutItem>
+            <DxGridLayoutItem Area="footer" CssClass="layout-item">
+                <Template>
+                    <Footer ApplicationID=@AppId />
+                </Template>
+            </DxGridLayoutItem>
+        </Items>
+    </DxGridLayout>
+    <TrafficCount 
+        TrafficCountUri="@TrafficCountUri"/>
+</div>
+
+@code {
+    [CascadingParameter]
+    public LoginModel AdInfo { get; set; } = null!;
+
+
+
+    List<DxMenuDataMapping> Items = new List<DxMenuDataMapping>() {
+        new() {
+            Key = "0",
+            Name = "Homepage",
+            Text = "Home",
+            NavigateUrl = "home"
+        },
+        new() {
+            Key = "1",
+            Name = "Form",
+            Text = "Form",
+            NavigateUrl = "Form"
+        }
+    };
+    private int? AppId = null;
+
+    string TrafficCountUri = "";
+
+    bool IsMobileLayout {get; set; }
+
+    private List<PermissionDropdown> permissionList = new List<PermissionDropdown>();
+    private List<string> OwnerList = new List<string>();
+    private LoginModel loginModel = new();
+    private MudTheme MudblazorTheme = IndiumMudBlazorThemes.IndiumLightTheme;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _ = base.OnInitializedAsync();
+
+        if (NavigationManager.BaseUri.Contains("ica.com"))
+        {
+            string tempUri = _config["APIs:TrafficCount"] ?? "";
+            if (!string.IsNullOrWhiteSpace(tempUri)) {
+                TrafficCountUri = _config["APIs:TrafficCount"] + "/TEO";
+            }
+        }
+        string AppName = _config["ApplicationTitle"] ?? "";
+        if (!string.IsNullOrWhiteSpace(AppName)) {
+            AppId = context.CmApplicationMasters.Where(app => app.DisplayName == AppName).Select(app => app.Id).FirstOrDefault();
+            AppId = AppId == 0 ? null : AppId;
+        }
+
+        if (Env.IsEnvironment("Production"))
+        {
+            MudblazorTheme = IndiumMudBlazorThemes.IndiumLightTheme;
+        }
+        else if (Env.IsEnvironment("Testing"))
+        {
+            MudblazorTheme = IndiumMudBlazorThemes.IndiumLightTheme_Test;
+        }
+        else if (Env.IsEnvironment("Development"))
+        {
+            MudblazorTheme = IndiumMudBlazorThemes.IndiumLightTheme_Dev;
+        }
+        else
+        {
+            MudblazorTheme = IndiumMudBlazorThemes.IndiumLightTheme_Other;
+        }
+
+    }
+    protected override void OnInitialized()
+    {
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+
+
+    async void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        if (IsMobileLayout)
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+}
+

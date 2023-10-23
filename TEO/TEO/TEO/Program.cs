@@ -1,0 +1,95 @@
+
+using Indium.Common.Modules.Auth;
+using Indium.Infor.EFContexts;
+using Microsoft.AspNetCore.Authorization;
+using MudBlazor.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+//builder.Services.AddControllers(); //this may need to be changed back to AddControllersWithViews
+// Add services to the container.
+builder.Services.AddRazorPages();
+builder.Services.AddServerSideBlazor();
+builder.Services.AddHttpClient();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMudServices();
+
+builder.Services.AddDevExpressBlazor();
+builder.Services.AddScoped<FormState>();
+builder.Services.AddScoped<GlobalState>();
+builder.Services.AddScoped<ErrorState>();
+builder.Services.AddScoped<TimeZoneService>();
+builder.Services.AddScoped<IAuthorizationHandler, ActiveDirectoryAuthorizationHandler>();
+builder.Services.AddScoped<IPermissionService, ActiveDirectoryPermissionService>();
+
+builder.Services.AddAuthorization(options =>
+{
+    // Turn the menu permissions into authorzation policies.
+    var menuPermissions = builder.Configuration.GetSection("MenuPermissions").GetChildren();
+
+    foreach (var menuPermission in menuPermissions)
+    {
+        options.AddPolicy(menuPermission.Key, policy => policy.RequireAuthenticatedUser().Requirements.Add(new ActiveDirectoryUserOrGroupRequirement(menuPermission.Key)));
+    }
+
+    // Add your own authorization policies
+});
+
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Logging.AddEventLog();
+builder.Logging.SetMinimumLevel(LogLevel.Debug);
+
+builder.Services.Configure<DevExpress.Blazor.Configuration.GlobalOptions>(options =>
+{
+    options.BootstrapVersion = DevExpress.Blazor.BootstrapVersion.v5;
+});
+
+
+
+builder.Services.AddDbContextFactory<CommonContext>(options =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("common"));
+
+    options.EnableSensitiveDataLogging(false);
+}, ServiceLifetime.Transient);
+
+
+builder.Services.AddDbContextFactory<DocumentContext>(options =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("app"));
+
+    options.EnableSensitiveDataLogging(false);
+}, ServiceLifetime.Transient);
+
+builder.Services.AddDbContextFactory<IND_APPContext>(options =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("syteline"));
+
+    options.EnableSensitiveDataLogging(false);
+}, ServiceLifetime.Transient);
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Local"))
+{
+    app.UseExceptionHandler("/Error");
+    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseHsts();
+}
+builder.WebHost.UseWebRoot("wwwroot");
+builder.WebHost.UseStaticWebAssets();
+app.UseHttpsRedirection();
+
+app.UseStaticFiles();
+
+app.UseRouting();
+
+app.MapRazorPages();
+//app.MapControllers();
+
+app.MapBlazorHub();
+app.MapFallbackToPage("/_Host");
+
+app.Run();

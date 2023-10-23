@@ -1,0 +1,48 @@
+﻿
+@inject IJSRuntime JSRuntime
+@inject FormState formstate
+@inject Microsoft.Extensions.Configuration.IConfiguration config
+@inject IHttpClientFactory ClientFactory
+@inject NavigationManager Navigator
+@inject IHttpContextAccessor httpContextAccessor
+@inject CommonContext commonContext
+@inject ILogger<Startup> logger
+
+@if (isLoaded)
+{
+    <CascadingValue Value="@AdInfo">
+        @ChildContent
+    </CascadingValue>
+}
+else
+{
+    <div class="splash-screen">
+        <div class="spinner-border"></div>
+        <div class="splash-screen-caption">Indium</div>
+        <div class="splash-screen-text">Loading data...</div>
+    </div>
+}
+
+@code {
+    bool isLoaded;
+    public LoginModel? AdInfo = null;
+
+    [CascadingParameter]
+    private Task<AuthenticationState> authenticationStateTask { get; set; }
+
+    [Parameter]
+    public RenderFragment ChildContent { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        //this allows pre-loading without loading any pages, or compassionates
+        Startup startup = new Startup(JSRuntime, formstate, config,httpContextAccessor, commonContext,logger  );
+        AdInfo = await startup.SetAdInfo(authenticationStateTask);
+        var result = await startup.PreLoad();
+
+        isLoaded = true;
+
+
+    }
+}

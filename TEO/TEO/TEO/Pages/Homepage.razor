@@ -1,0 +1,85 @@
+﻿@page "/home"
+@page "/"
+@using Indium.Infor.EFContexts
+@inject ILogger<Functions> _logger
+@inject IJSRuntime _jsRuntime
+@inject FormState formstate
+@inject NavigationManager navigationManager
+@inject Microsoft.Extensions.Configuration.IConfiguration config
+@inject IDbContextFactory<DocumentContext> DocumentDBFactory
+@inject IDbContextFactory<CommonContext> CommonDBFactory
+@inject IDbContextFactory<IND_APPContext> InforDBFactory
+@inject MudBlazor.ISnackbar _snackbar
+
+
+<PageTitle> - Dashboard</PageTitle>
+<div>
+    <h1>Dashboard</h1>
+
+    <div>
+        @if (!Done)
+        {
+            <p></p>
+        }
+        else
+        {
+            <DxGrid Data="@ReportsDataset">
+                <Columns>
+                    <DxGridDataColumn FieldName="CreatedBy" Caption="Created By" Width="25%"
+                                  FilterRowOperatorType="GridFilterRowOperatorType.Contains" />
+                    <DxGridDataColumn FieldName="Gkey" Caption="G-Key" Width="25%"
+                                  FilterRowOperatorType="GridFilterRowOperatorType.Contains" />
+
+                    <DxGridDataColumn FieldName="CreatedDate" DisplayFormat="d" Width="50%">
+                        <FilterRowCellTemplate>
+                            <DxDateEdit Date="(DateTime?)context.FilterRowValue"
+                                    DateChanged="(DateTime? v) => context.FilterRowValue = v"
+                                    ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Never" />
+                        </FilterRowCellTemplate>
+                    </DxGridDataColumn>
+                </Columns>
+            </DxGrid>
+        }
+    </div>
+</div>
+
+
+@code {
+    //Page Variables are defined here. Its kind of important that they are initialized here if not in start up to prevent null errors.
+
+
+    private bool Done = false; // a simple flag indicating if OnInitializedAsync is done or not.
+
+    private List<DocumentModel> ReportsDataset = new List<DocumentModel>(); // This is the object that contains the results of the search. It should be a list of input objects.
+
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            ReportsDataset = new();
+            Done = true;
+
+        }
+        catch (Exception ex)
+        {
+            _snackbar.Add("An Error Occurred", MudBlazor.Severity.Error);
+            _logger.LogError(ex.ToString());
+            await _jsRuntime.InvokeVoidAsync("console.error", ex.ToString());
+        }
+    }
+    protected override async Task OnInitializedAsync() // This is a function that gets called when the page is first rendered. This page can be cached and may not always run when changing pages, just the first time within the instance
+    {
+        try
+        {
+            ReportsDataset = new();
+
+        }
+        catch (Exception ex)
+        {
+            _snackbar.Add("An Error Occurred", MudBlazor.Severity.Error);
+            _logger.LogError(ex.ToString());
+            await _jsRuntime.InvokeVoidAsync("console.error", ex.ToString());
+        }
+    }
+}
