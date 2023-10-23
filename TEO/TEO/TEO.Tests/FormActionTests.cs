@@ -32,7 +32,7 @@ namespace TEO.Tests.Tests
         private IJSRuntime? StubJSRuntime { get; set; }
         private IConfiguration StubConfiguration { get; init; } = InitConfiguration();
         private ILogger? StubLogger { get; set; } = null;
-        private Mock<IDbContextFactory<DocumentContext>> StubDocumentContextFactory { get; set; }
+        private Mock<IDbContextFactory<TEOContext>> StubDocumentContextFactory { get; set; }
         private Mock<IDbContextFactory<CommonContext>> StubCommonContextFactory { get; set; }
         private Mock<IDbContextFactory<IND_APPContext>> StubIND_APPContextFactory { get; set; }
         private MudBlazor.ISnackbar MockSnackbar { get; init; } = new Mock<MudBlazor.ISnackbar>().Object;
@@ -48,9 +48,9 @@ namespace TEO.Tests.Tests
             StubLogger = new Mock<ILogger>().Object;
 
 
-            StubDocumentContextFactory = new Mock<IDbContextFactory<DocumentContext>>();
+            StubDocumentContextFactory = new Mock<IDbContextFactory<TEOContext>>();
             StubDocumentContextFactory.Setup(f => f.CreateDbContext())
-             .Returns(() => new DocumentContext(new DbContextOptionsBuilder<DocumentContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
+             .Returns(() => new TEOContext(new DbContextOptionsBuilder<TEOContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
 
             StubCommonContextFactory = new Mock<IDbContextFactory<CommonContext>>();
             StubCommonContextFactory.Setup(f => f.CreateDbContext())
