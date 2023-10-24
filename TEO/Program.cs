@@ -31,8 +31,12 @@ builder.Services.AddAuthorization(options =>
     {
         options.AddPolicy(menuPermission.Key, policy => policy.RequireAuthenticatedUser().Requirements.Add(new ActiveDirectoryUserOrGroupRequirement(menuPermission.Key)));
     }
+	string[] TEOUserRole = builder.Configuration["MenuPermissions:User"].Split(",").Select(x => x.Trim()).ToArray();
+	options.AddPolicy("IsUser", policy => policy.RequireAuthenticatedUser().RequireRole(TEOUserRole));
+	string[] TEOAdminRole = builder.Configuration["MenuPermissions:Admin"].Split(",").Select(x => x.Trim()).ToArray();
+	options.AddPolicy("IsAdmin", policy => policy.RequireAuthenticatedUser().RequireRole(TEOAdminRole));
 
-    // Add your own authorization policies
+	// Add your own authorization policies
 });
 
 builder.Logging.ClearProviders();
