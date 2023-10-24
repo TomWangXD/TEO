@@ -212,6 +212,7 @@ namespace TEO.EFContexts.Migrations
                     b.ToTable("TEOs");
                 });
 
+
             modelBuilder.Entity("TEO.EFModels.Approval", b =>
                 {
                     b.HasOne("TEO.EFModels.TEOForm", null)
