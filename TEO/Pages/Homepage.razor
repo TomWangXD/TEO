@@ -11,6 +11,7 @@
 @inject IDbContextFactory<IND_APPContext> InforDBFactory
 @inject MudBlazor.ISnackbar _snackbar
 
+@attribute [Authorize(Policy = "User")]
 
 <PageTitle> - Dashboard</PageTitle>
 <div>
