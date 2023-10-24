@@ -29,21 +29,21 @@ public class JobRepository : IReadOnlyRepository<JobMst, string>
 	public async Task<JobMst?> GetBy(Expression<Func<JobMst, bool>> selector)
 	{
 		using IND_APPContext context = contextFactory.CreateDbContext();
-		JobMst? result = await context.JobMsts.Where(selector).FirstOrDefaultAsync();
+		JobMst? result = await context.JobMsts.Where(selector).OrderBy(x => x.Job).FirstOrDefaultAsync();
 		return result;
 	}
 
 	public async Task<List<JobMst>> GetLimitedListBy(Expression<Func<JobMst, bool>> selector, int take)
 	{
 		using IND_APPContext context = contextFactory.CreateDbContext();
-		List<JobMst> result = await context.JobMsts.Where(selector).Take(take).ToListAsync();
+		List<JobMst> result = await context.JobMsts.Where(selector).OrderBy(x => x.Job).Take(take).ToListAsync();
 		return result;
 	}
 
 	public async Task<List<JobMst>> GetListBy(Expression<Func<JobMst, bool>> selector)
 	{
 		using IND_APPContext context = contextFactory.CreateDbContext();
-		List<JobMst> result = await context.JobMsts.Where(selector).ToListAsync();
+		List<JobMst> result = await context.JobMsts.Where(selector).OrderBy(x => x.Job).ToListAsync();
 		return result;
 	}
 }

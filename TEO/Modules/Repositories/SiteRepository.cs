@@ -21,28 +21,28 @@ public class SiteRepository : IReadOnlyRepository<CmSiteMaster, int>
 	public async Task<List<CmSiteMaster>> GetAll()
 	{
 		using CommonContext context = contextFactory.CreateDbContext();
-		List<CmSiteMaster> result = await context.CmSiteMasters.ToListAsync();
+		List<CmSiteMaster> result = await context.CmSiteMasters.OrderBy(x => x.SiteCode).ToListAsync();
 		return result;
 	}
 
 	public async Task<CmSiteMaster?> GetBy(Expression<Func<CmSiteMaster, bool>> selector)
 	{
 		using CommonContext context = contextFactory.CreateDbContext();
-		CmSiteMaster? result = await context.CmSiteMasters.Where(selector).FirstOrDefaultAsync();
+		CmSiteMaster? result = await context.CmSiteMasters.Where(selector).OrderBy(x => x.SiteCode).FirstOrDefaultAsync();
 		return result;
 	}
 
 	public async Task<List<CmSiteMaster>> GetLimitedListBy(Expression<Func<CmSiteMaster, bool>> selector, int take)
 	{
 		using CommonContext context = contextFactory.CreateDbContext();
-		List<CmSiteMaster> result = await context.CmSiteMasters.Where(selector).Take(take).ToListAsync();
+		List<CmSiteMaster> result = await context.CmSiteMasters.Where(selector).OrderBy(x => x.SiteCode).Take(take).ToListAsync();
 		return result;
 	}
 
 	public async Task<List<CmSiteMaster>> GetListBy(Expression<Func<CmSiteMaster, bool>> selector)
 	{
 		using CommonContext context = contextFactory.CreateDbContext();
-		List<CmSiteMaster> result = await context.CmSiteMasters.Where(selector).ToListAsync();
+		List<CmSiteMaster> result = await context.CmSiteMasters.Where(selector).OrderBy(x => x.SiteCode).ToListAsync();
 		return result;
 	}
 }

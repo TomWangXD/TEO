@@ -29,21 +29,21 @@ public class IPNRepository : IReadOnlyRepository<ItemGlbl, string>
 	public async Task<ItemGlbl?> GetBy(Expression<Func<ItemGlbl, bool>> selector)
 	{
 		using IND_APPContext context = contextFactory.CreateDbContext();
-		ItemGlbl? result = await context.ItemGlbls.Where(selector).FirstOrDefaultAsync();
+		ItemGlbl? result = await context.ItemGlbls.Where(selector).OrderBy(x => x.Item).FirstOrDefaultAsync();
 		return result;
 	}
 
 	public async Task<List<ItemGlbl>> GetLimitedListBy(Expression<Func<ItemGlbl, bool>> selector, int take)
 	{
 		using IND_APPContext context = contextFactory.CreateDbContext();
-		List<ItemGlbl> result = await context.ItemGlbls.Where(selector).Take(take).ToListAsync();
+		List<ItemGlbl> result = await context.ItemGlbls.Where(selector).OrderBy(x => x.Item).Take(take).ToListAsync();
 		return result;
 	}
 
 	public async Task<List<ItemGlbl>> GetListBy(Expression<Func<ItemGlbl, bool>> selector)
 	{
 		using IND_APPContext context = contextFactory.CreateDbContext();
-		List<ItemGlbl> result = await context.ItemGlbls.Where(selector).ToListAsync();
+		List<ItemGlbl> result = await context.ItemGlbls.Where(selector).OrderBy(x => x.Item).ToListAsync();
 		return result;
 	}
 }
