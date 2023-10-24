@@ -15,7 +15,8 @@ public partial class TEOContext : DbContext
 
     public virtual DbSet<TEOForm> TEOs { get; set; } = null!;
 
-	public virtual DbSet<Approval> Approvals { get; set; } = null!;
+    public virtual DbSet<TEOFormExtended> TEOExtendeds { get; set; } = null!;
+    public virtual DbSet<Approval> Approvals { get; set; } = null!;
 
 	public virtual DbSet<Approver> Approvers { get; set; } = null!;
 

@@ -1,9 +1,8 @@
 ﻿@page "/home"
 @page "/"
 @using Indium.Infor.EFContexts
-@inject ILogger<Functions> _logger
+@inject ILogger<Homepage> _logger
 @inject IJSRuntime _jsRuntime
-@inject FormState formstate
 @inject NavigationManager navigationManager
 @inject Microsoft.Extensions.Configuration.IConfiguration config
 @inject IDbContextFactory<TEOContext> DocumentDBFactory
@@ -20,45 +19,25 @@
     <div>
         @if (!Done)
         {
-            <p></p>
+            <LoadingWheel/>
         }
         else
         {
-            <DxGrid Data="@ReportsDataset">
-                <Columns>
-                    <DxGridDataColumn FieldName="CreatedBy" Caption="Created By" Width="25%"
-                                  FilterRowOperatorType="GridFilterRowOperatorType.Contains" />
-                    <DxGridDataColumn FieldName="Gkey" Caption="G-Key" Width="25%"
-                                  FilterRowOperatorType="GridFilterRowOperatorType.Contains" />
-
-                    <DxGridDataColumn FieldName="CreatedDate" DisplayFormat="d" Width="50%">
-                        <FilterRowCellTemplate>
-                            <DxDateEdit Date="(DateTime?)context.FilterRowValue"
-                                    DateChanged="(DateTime? v) => context.FilterRowValue = v"
-                                    ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Never" />
-                        </FilterRowCellTemplate>
-                    </DxGridDataColumn>
-                </Columns>
-            </DxGrid>
+           <DashboardTable Dataset="@Dataset"/>
         }
     </div>
 </div>
 
 
 @code {
-    //Page Variables are defined here. Its kind of important that they are initialized here if not in start up to prevent null errors.
 
-
-    private bool Done = false; // a simple flag indicating if OnInitializedAsync is done or not.
-
-    private List<DocumentModel> ReportsDataset = new List<DocumentModel>(); // This is the object that contains the results of the search. It should be a list of input objects.
-
+    private bool Done = false; 
+    private List<TEOFormExtended> Dataset = new(); 
 
     protected override async Task OnParametersSetAsync()
     {
         try
         {
-            ReportsDataset = new();
             Done = true;
 
         }
@@ -69,12 +48,13 @@
             await _jsRuntime.InvokeVoidAsync("console.error", ex.ToString());
         }
     }
-    protected override async Task OnInitializedAsync() // This is a function that gets called when the page is first rendered. This page can be cached and may not always run when changing pages, just the first time within the instance
+    protected override async Task OnInitializedAsync()
     {
         try
         {
-            ReportsDataset = new();
-
+            TEOContext context = DocumentDBFactory.CreateDbContext();
+            CommonContext commonContext = CommonDBFactory.CreateDbContext();
+            Dataset = await context.TEOExtendeds.ToListAsync();
         }
         catch (Exception ex)
         {
