@@ -3,9 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.6.33801.468
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TEO", "TEO\TEO\TEO.csproj", "{57C7BF3C-5212-405B-AB89-FF35EA2778AB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TEO", "TEO\TEO.csproj", "{57C7BF3C-5212-405B-AB89-FF35EA2778AB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TEO.Tests", "TEO\TEO.Tests\TEO.Tests.csproj", "{30A47352-FBD3-4829-BD78-29E2EA896284}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TEO.Tests", "TEO.Tests\TEO.Tests.csproj", "{30A47352-FBD3-4829-BD78-29E2EA896284}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
