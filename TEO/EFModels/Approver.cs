@@ -15,5 +15,5 @@ public partial class Approver
 	[StringLength(100)]
 	public string ApprovalStep { get; set; } = null!;
 
-	public bool IsDeleted = false;
+	public bool IsDeleted { get; set; } = false;
 }

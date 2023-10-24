@@ -42,37 +42,60 @@ public class ApproverRepository : IRepository<Approver, int>
 	public async Task<List<Approver>> GetAll()
 	{
 		using TEOContext context = contextFactory.CreateDbContext();
-		List<Approver> result = await context.Approvers.OrderBy(x => x.ApprovalStep).ToListAsync();
+		List<Approver> result = await context.Approvers
+			.Where(x => !x.IsDeleted)
+			.OrderBy(x => x.ApprovalStep)
+			.ToListAsync();
 		return result;
 	}
 
 	public async Task<Approver> GetBy(Expression<Func<Approver, bool>> selector)
 	{
 		using TEOContext context = contextFactory.CreateDbContext();
-		Approver result = await context.Approvers.Where(selector).OrderBy(x => x.ApprovalStep).FirstAsync();
+		Approver result = await context.Approvers
+			.Where(x => !x.IsDeleted)
+			.Where(selector)
+			.OrderBy(x => x.ApprovalStep)
+			.FirstAsync();
 		return result;
 	}
 
 	public async Task<List<Approver>> GetLimitedListBy(Expression<Func<Approver, bool>> selector, int take)
 	{
 		using TEOContext context = contextFactory.CreateDbContext();
-		List<Approver> result = await context.Approvers.Where(selector).OrderBy(x => x.ApprovalStep).Take(take).ToListAsync();
+		List<Approver> result = await context.Approvers
+			.Where(x => !x.IsDeleted)
+			.Where(selector)
+			.OrderBy(x => x.ApprovalStep)
+			.Take(take)
+			.ToListAsync();
 		return result;
 	}
 
 	public async Task<List<Approver>> GetListBy(Expression<Func<Approver, bool>> selector)
 	{
 		using TEOContext context = contextFactory.CreateDbContext();
-		List<Approver> result = await context.Approvers.Where(selector).OrderBy(x => x.ApprovalStep).ToListAsync();
+		List<Approver> result = await context.Approvers
+			.Where(x => !x.IsDeleted)
+			.Where(selector)
+			.OrderBy(x => x.ApprovalStep)
+			.ToListAsync();
 		return result;
 	}
 
 	public async Task<Approver> Update(Approver document)
 	{
-		using TEOContext context = contextFactory.CreateDbContext();
-		context.Approvers.Update(document);
-		await context.SaveChangesAsync();
+		if (document.Id == 0)
+		{
+			return await Create(document);
+		}
+		else
+		{
+			using TEOContext context = contextFactory.CreateDbContext();
+			context.Entry(document).State = EntityState.Modified;
+			await context.SaveChangesAsync();
 
-		return document;
+			return document;
+		}
 	}
 }

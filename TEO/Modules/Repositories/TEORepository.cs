@@ -81,10 +81,17 @@ public class TEORepository : IRepository<TEOForm, Guid>
 
 	public async Task<TEOForm> Update(TEOForm document)
 	{
-		using TEOContext context = contextFactory.CreateDbContext();
-		context.TEOs.Update(document);
-		await context.SaveChangesAsync();
+		if (document.Id == 0)
+		{
+			return await Create(document);
+		}
+		else
+		{
+			using TEOContext context = contextFactory.CreateDbContext();
+			context.Entry(document).State = EntityState.Modified;
+			await context.SaveChangesAsync();
 
-		return document;
+			return document;
+		}
 	}
 }

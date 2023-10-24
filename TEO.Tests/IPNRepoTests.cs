@@ -13,7 +13,7 @@ using Indium.Infor.EFModels;
 using TEO.Modules.Repositories;
 using TEO.Tests.Mock;
 
-namespace TEO.Tests;
+namespace ReadOnlyRepositories;
 
 [TestClass]
 public class IPNRepoTests
