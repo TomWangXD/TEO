@@ -22,6 +22,7 @@ builder.Services.AddScoped<TimeZoneService>();
 builder.Services.AddScoped<IAuthorizationHandler, ActiveDirectoryAuthorizationHandler>();
 builder.Services.AddScoped<IPermissionService, ActiveDirectoryPermissionService>();
 builder.Services.AddScoped<User>();
+builder.Services.AddScoped<TEO.Models.Extensions.User>();
 
 builder.Services.AddAuthorization(options =>
 {
@@ -37,7 +38,6 @@ builder.Services.AddAuthorization(options =>
 	string[] TEOAdminRole = builder.Configuration["MenuPermissions:Admin"].Split(",").Select(x => x.Trim()).ToArray();
 	options.AddPolicy("IsAdmin", policy => policy.RequireAuthenticatedUser().RequireRole(TEOAdminRole));
 
-	// Add your own authorization policies
 });
 
 builder.Logging.ClearProviders();
