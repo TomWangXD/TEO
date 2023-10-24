@@ -55,7 +55,7 @@ builder.Services.AddDbContextFactory<CommonContext>(options =>
 }, ServiceLifetime.Transient);
 
 
-builder.Services.AddDbContextFactory<DocumentContext>(options =>
+builder.Services.AddDbContextFactory<TEOContext>(options =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("app"));
 

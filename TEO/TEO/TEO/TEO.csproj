@@ -6,7 +6,7 @@
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="DevExpress.Blazor" Version="22.2.3" />
-        <PackageReference Include="Indium.Common" Version="1.0.129" />
+        <PackageReference Include="Indium.Common" Version="1.1.330-develop" />
         <PackageReference Include="Indium.Components" Version="1.0.316" />
         <PackageReference Include="Indium.Form" Version="1.0.54" />
         <PackageReference Include="Indium.Infor" Version="1.0.34" />

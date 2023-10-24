@@ -4,13 +4,13 @@ namespace TEO.Modules
 {
     public class DocumentDataLayer
     {
-        private readonly IDbContextFactory<DocumentContext> _contextFactory;
+        private readonly IDbContextFactory<TEOContext> _contextFactory;
         private readonly IDbContextFactory<CommonContext> _commonContextFactory;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IConfiguration _config;
         public readonly ILogger _logger;
 
-        public DocumentDataLayer(IDbContextFactory<DocumentContext> contextFactory, IDbContextFactory<CommonContext> commonContextFactory, IHttpContextAccessor httpContextAccessor, IConfiguration config, ILogger logger)
+        public DocumentDataLayer(IDbContextFactory<TEOContext> contextFactory, IDbContextFactory<CommonContext> commonContextFactory, IHttpContextAccessor httpContextAccessor, IConfiguration config, ILogger logger)
         {
             _contextFactory = contextFactory;
             _commonContextFactory = commonContextFactory;
