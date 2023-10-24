@@ -62,9 +62,8 @@
 
     public async Task NavigateToForm(TEOFormExtended dataset)
     {
-        int? userSite = await user.GetUserSite(commonUser);
 
-        if (userSite == dataset.SiteId || userSite == 0 /*If selected entry matches users site OR if user is Developer or Admin*/)
+        if (user.UserSite == dataset.SiteId || await commonUser.HasPermissions("IsAdmin"))
         {
             TEO.Models.Extensions.NavigationManagerExtensions.NavigateToForm(navigationManager, (TEOFormExtended)dataset);
         }
