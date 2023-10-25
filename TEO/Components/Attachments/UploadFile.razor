@@ -1,0 +1,102 @@
+﻿@using Microsoft.AspNetCore.Components.Forms
+@using MudBlazor
+@using Indium.Common.Modules.Attachments
+
+@typeparam TAttachment where TAttachment : class, IAttachment
+
+<div class="@($"file-upload no-margin mud-width-full mud-height-full")">
+	<MudFileUpload T="IReadOnlyList<IBrowserFile>"
+				   Disabled="@ReadOnly"
+				   Multiple="@(MaximumFileCount > 1)"
+				   MaximumFileCount="@MaximumFileCount"
+				   Accept="@(String.Join(',', FileExtensionsList))"
+				   OnFilesChanged="@DispatchOnFilesChanged"
+				   Hidden="false" Class="flex-1" InputClass="@_defaultClass" InputStyle="opacity:0"
+				   @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass">
+		<ButtonTemplate Context="ButtonContext">
+			@if (ReadOnly && Height < 50)
+			{
+
+			}
+			else if (ReadOnly)
+			{
+				<MudPaper Height="@(Height.ToString() + "px")">
+					<MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.AttachFile" />
+					<MudText Typo="Typo.button">No Files Uploaded</MudText>
+				</MudPaper>
+			}
+			else if (Height > 50)
+			{
+				<MudPaper Height="@(Height.ToString() + "px")" Outlined="true" Class="@_uploadClass">
+					<MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.AttachFile" />
+					<MudText Typo="Typo.button">@UploadFileMessage</MudText>
+				</MudPaper>
+			}
+			else
+			{
+				<MudPaper Outlined="true" Class="@_dragClass">
+					<MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.AttachFile" />
+					<MudText Typo="Typo.button">Upload</MudText>
+				</MudPaper>
+			}
+		</ButtonTemplate>
+	</MudFileUpload>
+</div>
+
+@code {
+	//TODO: Add these to .razor.css section
+	//Classes are for hiding Choose File button and making it fill the ButtonTemplate
+	private static string _defaultClass = "file-upload absolute mud-width-full mud-height-full overflow-hidden z-20";
+	private static string _defaultDragClass = "rounded-lg border-2 border-dashed";
+	private string _dragClass = _defaultDragClass;
+	private string _uploadClass => $"{_dragClass} relative pa-4 mud-width-full mud-height-full z-10";
+
+	/// <summary>
+	/// Function gets called after user selects files to upload
+	/// </summary>
+	[Parameter, EditorRequired]
+	public EventCallback<InputFileChangeEventArgs> OnFilesChanged { get; set; }
+
+	/// <summary>
+	/// Disables the users ability to upload/edit attachments.
+	/// User still has the ability to download
+	/// </summary>
+	[Parameter]
+	public bool ReadOnly { get; set; } = false;
+
+	/// <summary>
+	/// The height of the attachments in pixels
+	/// </summary>
+	[Parameter]
+	public int Height { get; set; } = 100;
+
+	/// <summary>
+	/// The maximum number of files that can be uploaded.
+	/// Defaults to 10
+	/// </summary>
+	[Parameter]
+	public int MaximumFileCount { get; set; } = 10;
+
+	/// <summary>
+	/// A list of File Extensions that are allowed.
+	/// Default is unrestricted
+	/// </summary>
+	[Parameter]
+	public List<string> FileExtensionsList { get; set; } = new();
+
+	/// <summary>
+	/// Placeholder inside the attachments component
+	/// </summary>
+	[Parameter]
+	public string UploadFileMessage { get; set; } = "Drag and drop files here or click";
+
+	private async Task DispatchOnFilesChanged(InputFileChangeEventArgs e)
+	{
+		ClearDragClass();
+		await OnFilesChanged.InvokeAsync(e);
+	}
+
+	private void SetDragClass() => _dragClass = $"{_defaultDragClass} mud-border-primary";
+
+	private void ClearDragClass() => _dragClass = _defaultDragClass;
+}

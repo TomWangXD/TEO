@@ -1,0 +1,70 @@
+﻿<MudCard>
+    <MudCardHeader Class="p-1">
+        <CardHeaderAvatar>
+            @if (Employee.Thumbnail is not null)
+            {
+                <MudAvatar>
+                    <MudImage Src=@($"data:image/png;base64,{Convert.ToBase64String(Employee.Thumbnail)}") Alt="@EmployeeName" />
+                </MudAvatar>
+            }
+            else
+            {
+                <MudAvatar Color="Color.Primary">@(!string.IsNullOrWhiteSpace(Employee?.FirstName ?? string.Empty) ? Employee.FirstName?.First() : 'U')</MudAvatar>
+            }
+        </CardHeaderAvatar>
+        <CardHeaderContent>
+            <MudText Typo="Typo.body1">@EmployeeName</MudText>
+            <MudText Typo="Typo.body2">@Employee.Email</MudText>
+        </CardHeaderContent>
+        <CardHeaderActions>
+            @if (Editable)
+            {
+                <MudTooltip Text="Remove">
+                    <MudIconButton Icon="@Icons.Material.Filled.Close" Color="Color.Error" OnClick="DeleteEmployee" />
+                </MudTooltip>
+            }
+        </CardHeaderActions>
+    </MudCardHeader>
+</MudCard>
+
+@code {
+    /// <summary>
+    /// Employee that this card is based on
+    /// </summary>
+    [Parameter, EditorRequired]
+    public CmEmployeeMaster Employee
+    {
+        get => employee;
+        set
+        {
+
+            if (employee is null || employee.Id != value.Id)
+            {
+                employee = value;
+                if (string.IsNullOrWhiteSpace(value.FullName))
+                {
+                    EmployeeName = $"{value.FirstName} {value.LastName}";
+                }
+                else
+                {
+                    EmployeeName = Employee.FullName;
+                }
+            }
+        }
+    }
+    private CmEmployeeMaster employee { get; set; }
+    /// <summary>
+    /// Function that gets called when the "Remove" button is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<CmEmployeeMaster> RemoveEmployee { get; set; }
+    [Parameter]
+    public bool Editable { get; set; } = false;
+
+    private string EmployeeName { get; set; }
+    private async Task DeleteEmployee()
+    {
+        await RemoveEmployee.InvokeAsync(Employee);
+    }
+
+}
