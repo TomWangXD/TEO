@@ -68,9 +68,6 @@ namespace TEO.Tests.Tests
             using var ctx = new Bunit.TestContext();
             var navigationManager = ctx.Services.GetService<NavigationManager>();
 
-            CreateSampleData CSD = new();
-
-
             // Act
             //Do Something here
 

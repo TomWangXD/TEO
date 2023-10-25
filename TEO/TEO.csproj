@@ -5,6 +5,12 @@
         <ImplicitUsings>enable</ImplicitUsings>
     </PropertyGroup>
     <ItemGroup>
+      <None Remove="Components\Attachments\UploadFile.razor.css" />
+    </ItemGroup>
+    <ItemGroup>
+      <Content Include="Components\Attachments\UploadFile.razor.css" />
+    </ItemGroup>
+    <ItemGroup>
         <PackageReference Include="DevExpress.Blazor" Version="22.2.3" />
         <PackageReference Include="DevExpress.Blazor.RichEdit" Version="22.2.3" />
         <PackageReference Include="Indium.Common" Version="1.1.330-develop" />

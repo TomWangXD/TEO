@@ -3,6 +3,7 @@ using Indium.Common.Modules.Auth;
 using Indium.Infor.EFContexts;
 using Microsoft.AspNetCore.Authorization;
 using MudBlazor.Services;
+using TEO.Modules.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,8 @@ builder.Services.AddScoped<TimeZoneService>();
 builder.Services.AddScoped<IAuthorizationHandler, ActiveDirectoryAuthorizationHandler>();
 builder.Services.AddScoped<IPermissionService, ActiveDirectoryPermissionService>();
 builder.Services.AddScoped<User>();
+builder.Services.AddScoped<SiteRepository>();
+builder.Services.AddScoped<EmployeeRepository>();
 
 builder.Services.AddAuthorization(options =>
 {
