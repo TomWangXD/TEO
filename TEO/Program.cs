@@ -23,6 +23,7 @@ builder.Services.AddScoped<User>();
 builder.Services.AddScoped<SiteRepository>();
 builder.Services.AddScoped<EmployeeRepository>();
 builder.Services.AddScoped<TEORepository>();
+builder.Services.AddScoped<TEO.Models.Extensions.User>();
 
 builder.Services.AddAuthorization(options =>
 {
@@ -38,7 +39,6 @@ builder.Services.AddAuthorization(options =>
 	string[] TEOAdminRole = builder.Configuration["MenuPermissions:Admin"].Split(",").Select(x => x.Trim()).ToArray();
 	options.AddPolicy("IsAdmin", policy => policy.RequireAuthenticatedUser().RequireRole(TEOAdminRole));
 
-	// Add your own authorization policies
 });
 
 builder.Logging.ClearProviders();
