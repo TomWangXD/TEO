@@ -1,0 +1,8 @@
+﻿::deep .form-control {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0rem;
+    line-height: 1;
+    font-size: var(--dxbl-grid-font-size);
+}

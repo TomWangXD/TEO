@@ -11,6 +11,7 @@ public class SiteRepository : IReadOnlyRepository<CmSiteMaster, int>
 	{
 		contextFactory = _contextFactory;
 	}
+
 	public async Task<CmSiteMaster?> Get(int key)
 	{
 		using CommonContext context = contextFactory.CreateDbContext();
