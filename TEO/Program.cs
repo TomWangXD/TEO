@@ -3,6 +3,7 @@ using Indium.Common.Modules.Auth;
 using Indium.Infor.EFContexts;
 using Microsoft.AspNetCore.Authorization;
 using MudBlazor.Services;
+using TEO.Modules.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,13 +16,14 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddMudServices();
 
 builder.Services.AddDevExpressBlazor();
-builder.Services.AddScoped<FormState>();
-builder.Services.AddScoped<GlobalState>();
-builder.Services.AddScoped<ErrorState>();
 builder.Services.AddScoped<TimeZoneService>();
 builder.Services.AddScoped<IAuthorizationHandler, ActiveDirectoryAuthorizationHandler>();
 builder.Services.AddScoped<IPermissionService, ActiveDirectoryPermissionService>();
 builder.Services.AddScoped<User>();
+builder.Services.AddScoped<SiteRepository>();
+builder.Services.AddScoped<EmployeeRepository>();
+builder.Services.AddScoped<TEORepository>();
+builder.Services.AddScoped<TEO.Models.Extensions.User>();
 
 builder.Services.AddAuthorization(options =>
 {
@@ -37,7 +39,6 @@ builder.Services.AddAuthorization(options =>
 	string[] TEOAdminRole = builder.Configuration["MenuPermissions:Admin"].Split(",").Select(x => x.Trim()).ToArray();
 	options.AddPolicy("IsAdmin", policy => policy.RequireAuthenticatedUser().RequireRole(TEOAdminRole));
 
-	// Add your own authorization policies
 });
 
 builder.Logging.ClearProviders();

@@ -1,51 +1,38 @@
 ﻿@page "/Form/{Gkey?}"
 @using Indium.Infor.EFContexts
+@using TEO.Modules.Repositories;
 @inject ILogger<Functions> _logger
 @inject IJSRuntime _jsRuntime
-@inject FormState formstate
 @inject NavigationManager navigationManager
-@inject Microsoft.Extensions.Configuration.IConfiguration config
-@inject IDbContextFactory<TEOContext> DocumentDBFactory
-@inject IDbContextFactory<CommonContext> CommonDBFactory
-@inject IDbContextFactory<IND_APPContext> InforDBFactory
-@inject IHttpContextAccessor httpContextAccessor
+@inject TEORepository teoRepo
 @inject MudBlazor.ISnackbar _snackbar
 
 @attribute [Authorize(Policy = "User")]
 
-<PageTitle> - Form</PageTitle>
+<PageTitle>TEO - Form</PageTitle>
 
-<div>
-    <div class="container">
-        <h1>@PageHeader</h1>
-        <hr />
-    </div>
-    <div>
-        @if (!Done)
-        {
-            <div class="container">
-                <LoadingWheel/>
-            </div>
-        }
-        else
-        {
-            <LoadingWheel 
-                Text="I have loaded"/>
-        }
-    </div>
-</div>
+<MudContainer Fixed=true >
+
+    @if (!Done)
+    {
+        <LoadingWheel />
+    }
+    else
+    {
+        <FormComponent @bind-Value=Dataset Editable=true />
+    }
+
+</MudContainer>
 
 
 @code {
     private bool Done = false;//value that tells if the OnInitializedAsync is done loading
     private string PageHeader = "New Form";
+    private TEOForm Dataset = new();
 
     // get the parameter if it exists, allows us to look up by GKey
     [Parameter]
     public string? Gkey { get; set; }
-
-    //The data of the actual form, the input from the user.
-    private DocumentModel? Dataset = new DocumentModel();
 
 
     protected override async Task OnParametersSetAsync()
@@ -53,12 +40,22 @@
         // If Gkey is defined load the entry
         if (!String.IsNullOrWhiteSpace(Gkey))
         {
-            Functions functions = new Functions(formstate, _jsRuntime, navigationManager, config, _logger, DocumentDBFactory, CommonDBFactory, InforDBFactory, _snackbar);
-
+            PageHeader = "TEO";
+            Guid key = Guid.Empty;
+            bool canParse = Guid.TryParse(Gkey, out key);
+            if (canParse)
+            {
+                Dataset = await teoRepo.Get(key);
+            }
+            else
+            {
+                PageHeader = "New TEO";
+                Dataset = new();
+            }
         }
         else
         {
-            PageHeader = "Form";
+            PageHeader = "New TEO";
             Dataset = new();
         }
 
@@ -69,8 +66,6 @@
     {
         try
         {
-            LoginModel login = (LoginModel)formstate.Select("ADInfo");
-            Dataset = new();
 
         }
         catch (Exception ex)

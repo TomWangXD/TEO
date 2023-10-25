@@ -19,26 +19,20 @@ namespace TEO.Modules
 {
     public class Functions
     {
-        //[Inject]
-        protected FormState _formstate { get; set; }
-        //[Inject]
         protected IJSRuntime _jsRuntime { get; set; }
         [Inject]
         private NavigationManager _navigationManager { get; set; }
         [Inject]
         private IConfiguration _config { get; set; }
         private readonly ILogger _logger;
-        [Inject]
-        private IHttpContextAccessor httpContextAccessor { get; set; }
         private IDbContextFactory<TEOContext> DocumentDBFactory { get; set; }
         private IDbContextFactory<CommonContext> CommonDBFactory { get; set; }
         private IDbContextFactory<IND_APPContext>? InforDBFactory { get; set; }
         private MudBlazor.ISnackbar _snackbar { get; set; }
 
 
-        public Functions(FormState formstate, IJSRuntime jsRuntime, NavigationManager navigationManager, IConfiguration config, ILogger logger, IDbContextFactory<TEOContext> documentDBFactory, IDbContextFactory<CommonContext> commonDBFactory, IDbContextFactory<IND_APPContext> inforDBFactory, MudBlazor.ISnackbar snackbar)
+        public Functions( IJSRuntime jsRuntime, NavigationManager navigationManager, IConfiguration config, ILogger logger, IDbContextFactory<TEOContext> documentDBFactory, IDbContextFactory<CommonContext> commonDBFactory, IDbContextFactory<IND_APPContext> inforDBFactory, MudBlazor.ISnackbar snackbar)
         {
-            _formstate = formstate;
             _jsRuntime = jsRuntime;
             _navigationManager = navigationManager;
             _logger = logger;

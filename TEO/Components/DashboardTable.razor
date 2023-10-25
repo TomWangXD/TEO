@@ -1,5 +1,7 @@
 ﻿@using Indium.Infor.EFContexts
 @using TEO.Models.Extensions
+@using Indium.Common.Models
+
 @inject ILogger<DashboardTable> _logger
 @inject IJSRuntime _jsRuntime
 @inject NavigationManager navigationManager
@@ -8,6 +10,8 @@
 @inject IDbContextFactory<CommonContext> CommonDBFactory
 @inject IDbContextFactory<IND_APPContext> InforDBFactory
 @inject MudBlazor.ISnackbar _snackbar
+@inject Indium.Common.Models.User commonUser
+@inject TEO.Models.Extensions.User user
 
     <DxGrid Data="@Dataset"
             ShowFilterRow="true"
@@ -16,7 +20,7 @@
             ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
             AllowSelectRowByClick=true
             PageSize=20
-            SelectedDataItemChanged="@((object item) => TEO.Models.Extensions.NavigationManagerExtensions.NavigateToForm(navigationManager, (TEOFormExtended)item))">
+            SelectedDataItemChanged="@((object item) => NavigateToForm((TEOFormExtended)item))">
         <Columns>
             <DxGridDataColumn FieldName="@nameof(TEOFormExtended.CreatedBy)" Caption="Created By" MinWidth="100" />
             <DxGridDataColumn FieldName="@nameof(TEOFormExtended.PreparedBy)" Caption="Prepared By" MinWidth="100" />
@@ -38,10 +42,8 @@
                     <DateRangeFilterRowCellTemplate FilterCellContext="context" @bind-DateRange="_expirationDateRangeFilter" />
                 </FilterRowCellTemplate>
             </DxGridDataColumn>
+            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.IPNRef)" Caption="IPN Reference" MinWidth="150" />
             <DxGridDataColumn FieldName="@nameof(TEOFormExtended.MachineId)" Caption="Machine Id" MinWidth="150" />
-          @*<DxGridDataColumn FieldName="@nameof(TEOForm.Title)"                                         Caption="Title" MinWidth="150" />
-            <DxGridDataColumn FieldName="@nameof(TEOForm.OrderDescription)"                              Caption="Order Description" MinWidth="150" />
-            <DxGridDataColumn FieldName="@nameof(TEOForm.EvalutationProtocol)"                           Caption="Evaluation Protocol" MinWidth="150" /> *@
             <DxGridDataColumn FieldName="@nameof(TEOFormExtended.PassFailCriteria)" Caption="Pass/Fail" MinWidth="150" />
             <DxGridDataColumn FieldName="@nameof(TEOFormExtended.Comments)" Caption="Comments" MinWidth="150" />
             <DxGridDataColumn FieldName="@nameof(TEOFormExtended.ResultantMaterialHandlingInstructions)" Caption="Handling Instructions" MinWidth="150" />
@@ -57,5 +59,17 @@
 
     [Parameter]
     public List<TEOFormExtended> Dataset { get; set; } = new();
-    
+
+    public async Task NavigateToForm(TEOFormExtended dataset)
+    {
+
+        if (user.UserSite == dataset.SiteId || await commonUser.HasPermissions("IsAdmin"))
+        {
+            TEO.Models.Extensions.NavigationManagerExtensions.NavigateToForm(navigationManager, (TEOFormExtended)dataset);
+        }
+        else
+        {
+            _snackbar.Add("User not authorized to view this form", Severity.Error);
+        }
+    }
 }
