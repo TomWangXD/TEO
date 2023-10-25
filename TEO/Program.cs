@@ -22,6 +22,7 @@ builder.Services.AddScoped<IPermissionService, ActiveDirectoryPermissionService>
 builder.Services.AddScoped<User>();
 builder.Services.AddScoped<SiteRepository>();
 builder.Services.AddScoped<EmployeeRepository>();
+builder.Services.AddScoped<TEORepository>();
 
 builder.Services.AddAuthorization(options =>
 {

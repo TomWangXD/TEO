@@ -1,13 +1,10 @@
 ﻿@page "/Form/{Gkey?}"
 @using Indium.Infor.EFContexts
+@using TEO.Modules.Repositories;
 @inject ILogger<Functions> _logger
 @inject IJSRuntime _jsRuntime
 @inject NavigationManager navigationManager
-@inject Microsoft.Extensions.Configuration.IConfiguration config
-@inject IDbContextFactory<TEOContext> DocumentDBFactory
-@inject IDbContextFactory<CommonContext> CommonDBFactory
-@inject IDbContextFactory<IND_APPContext> InforDBFactory
-@inject IHttpContextAccessor httpContextAccessor
+@inject TEORepository teoRepo
 @inject MudBlazor.ISnackbar _snackbar
 
 @attribute [Authorize(Policy = "User")]
@@ -22,7 +19,7 @@
     }
     else
     {
-        <FormComponent Editable=true/>
+        <FormComponent @bind-Value=Dataset Editable=true />
     }
 
 </MudContainer>
@@ -31,6 +28,7 @@
 @code {
     private bool Done = false;//value that tells if the OnInitializedAsync is done loading
     private string PageHeader = "New Form";
+    private TEOForm Dataset = new();
 
     // get the parameter if it exists, allows us to look up by GKey
     [Parameter]
@@ -43,10 +41,22 @@
         if (!String.IsNullOrWhiteSpace(Gkey))
         {
             PageHeader = "TEO";
+            Guid key = Guid.Empty;
+            bool canParse = Guid.TryParse(Gkey, out key);
+            if (canParse)
+            {
+                Dataset = await teoRepo.Get(key);
+            }
+            else
+            {
+                PageHeader = "New TEO";
+                Dataset = new();
+            }
         }
         else
         {
             PageHeader = "New TEO";
+            Dataset = new();
         }
 
         // Mark initial load as complete, allow render
