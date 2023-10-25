@@ -15,9 +15,6 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddMudServices();
 
 builder.Services.AddDevExpressBlazor();
-builder.Services.AddScoped<FormState>();
-builder.Services.AddScoped<GlobalState>();
-builder.Services.AddScoped<ErrorState>();
 builder.Services.AddScoped<TimeZoneService>();
 builder.Services.AddScoped<IAuthorizationHandler, ActiveDirectoryAuthorizationHandler>();
 builder.Services.AddScoped<IPermissionService, ActiveDirectoryPermissionService>();

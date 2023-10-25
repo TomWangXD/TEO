@@ -2,7 +2,6 @@
 @using Indium.Infor.EFContexts
 @inject ILogger<Functions> _logger
 @inject IJSRuntime _jsRuntime
-@inject FormState formstate
 @inject NavigationManager navigationManager
 @inject Microsoft.Extensions.Configuration.IConfiguration config
 @inject IDbContextFactory<TEOContext> DocumentDBFactory
@@ -13,27 +12,20 @@
 
 @attribute [Authorize(Policy = "User")]
 
-<PageTitle> - Form</PageTitle>
+<PageTitle>TEO - Form</PageTitle>
 
-<div>
-    <div class="container">
-        <h1>@PageHeader</h1>
-        <hr />
-    </div>
-    <div>
-        @if (!Done)
-        {
-            <div class="container">
-                <LoadingWheel/>
-            </div>
-        }
-        else
-        {
-            <LoadingWheel 
-                Text="I have loaded"/>
-        }
-    </div>
-</div>
+<MudContainer Fixed=true >
+
+    @if (!Done)
+    {
+        <LoadingWheel />
+    }
+    else
+    {
+        <FormComponent />
+    }
+
+</MudContainer>
 
 
 @code {
@@ -44,22 +36,17 @@
     [Parameter]
     public string? Gkey { get; set; }
 
-    //The data of the actual form, the input from the user.
-    private DocumentModel? Dataset = new DocumentModel();
-
 
     protected override async Task OnParametersSetAsync()
     {
         // If Gkey is defined load the entry
         if (!String.IsNullOrWhiteSpace(Gkey))
         {
-            Functions functions = new Functions(formstate, _jsRuntime, navigationManager, config, _logger, DocumentDBFactory, CommonDBFactory, InforDBFactory, _snackbar);
-
+            PageHeader = "TEO";
         }
         else
         {
-            PageHeader = "Form";
-            Dataset = new();
+            PageHeader = "New TEO";
         }
 
         // Mark initial load as complete, allow render
@@ -69,8 +56,6 @@
     {
         try
         {
-            LoginModel login = (LoginModel)formstate.Select("ADInfo");
-            Dataset = new();
 
         }
         catch (Exception ex)

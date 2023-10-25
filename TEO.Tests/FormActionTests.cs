@@ -28,7 +28,6 @@ namespace TEO.Tests.Tests
     [TestClass]
     public class FormActionTests
     {
-        private FormState? MockFormState { get; set; }
         private IJSRuntime? StubJSRuntime { get; set; }
         private IConfiguration StubConfiguration { get; init; } = InitConfiguration();
         private ILogger? StubLogger { get; set; } = null;
@@ -42,7 +41,6 @@ namespace TEO.Tests.Tests
         [TestInitialize]
         public void Init()
         {
-            MockFormState = new FormState();
             StubJSRuntime = null;
 
             StubLogger = new Mock<ILogger>().Object;
@@ -70,11 +68,8 @@ namespace TEO.Tests.Tests
             using var ctx = new Bunit.TestContext();
             var navigationManager = ctx.Services.GetService<NavigationManager>();
 
-            MockFormState = new FormState();
             CreateSampleData CSD = new();
-            MockFormState.Save("ADInfo", CSD.CreateSampleLogin());
 
-            Functions fn = new(MockFormState, StubJSRuntime, navigationManager, StubConfiguration, StubLogger, StubDocumentContextFactory.Object, StubCommonContextFactory.Object, StubIND_APPContextFactory.Object, MockSnackbar);
 
             // Act
             //Do Something here

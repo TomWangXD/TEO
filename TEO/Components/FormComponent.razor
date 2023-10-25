@@ -1,0 +1,293 @@
+﻿@using DevExpress.Blazor.RichEdit
+
+<MudGrid>
+    <MudItem xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
+        <MudImage Src="images/FormLogo.png" Alt="Indium" Elevation="0" Height="100"/>
+    </MudItem>
+    <MudItem xs="9" sm="9" md="9" lg="9" xl="9" xxl="9">
+        <MudDatePicker Label="Expiration Date"
+                       Editable="false"
+                       Date="Value.ExpirationDate"
+                       DateFormat="dd MMM yyyy"
+                       Margin="Margin.Dense"
+                       Variant="Variant.Outlined"
+                       tabindex="-1" />
+    </MudItem>
+    <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
+        <MudText Typo="Typo.h3">Temporary Engineering Order</MudText>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+        Prepared By
+    </MudItem>
+    <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+
+       @* <MudAutocomplete T="int"
+                         Label="Site"
+                         Value="@Value.SiteId"
+                         ValueChanged="OnSiteChange"
+                         SearchFunc="@SearchSites"
+                         Variant="Variant.Outlined"
+                         ShowProgressIndicator="true"
+                         ProgressIndicatorColor="Color.Primary"
+                         MaxItems="null"
+                         Margin="Margin.Dense"
+                         Dense=true
+                         Clearable
+                         ResetValueOnEmptyText="true"
+                         CoerceText="true"
+                         CoerceValue="true"
+                         DebounceInterval="500"
+                         Required="true"
+                         For="@(() => Value.Site)" />*@
+    </MudItem>
+    <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+        <MudTextField @bind-Value="Value.TeoNumber" Label="TEO Number" Variant="Variant.Outlined"></MudTextField>
+    </MudItem>
+    @*Because the Value.StartDate is not nullabel, it needs to be cast to an object that is*@
+    <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+        <MudDatePicker Label="Start Date"
+                       Editable="@Editable"
+                       @bind-Date="@StartDate"
+                       DateFormat="dd MMM yyyy"
+                       Margin="Margin.Dense"
+                       Variant="Variant.Outlined" />
+    </MudItem>
+    <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+        <MudTextField 
+            @bind-Value="@Value.MachineId" 
+            Label="Machine Id" 
+            Variant="Variant.Outlined" 
+            Margin="Margin.Dense" 
+            Disabled=@(!Editable)/>
+
+    </MudItem>
+    <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+        @*Because the Value.StopDate is not nullabel, it needs to be cast to an object that is*@
+        <MudDatePicker Label="Stop Date"
+                       Editable="@Editable"
+                       @bind-Date="@StopDate"
+                       DateFormat="dd MMM yyyy"
+                       Margin="Margin.Dense"
+                       Variant="Variant.Outlined" />
+    </MudItem>
+    <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
+        <MudText Typo="Typo.body1" Class="object-center">
+            This Temporary Engineering Order allows a change to standard operating procedures, equipment, or parameters as described below, only for the duration specified. This TEO is not valid unless completely signed.  Use additional sheets and attach additional information as necessary.
+        </MudText>
+    </MudItem>
+    <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
+        <MudText Typo="Typo.subtitle1">Short Description (Title):</MudText>
+        <DxRichEdit 
+            @ref="@Title"
+            ViewType="ViewType.Simple"
+            DocumentFormat="DocumentFormat.Rtf" 
+            @bind-DocumentContent="@Value.Title"
+                    CssClass="w-100"
+                    ReadOnly=@(!Editable) />
+    </MudItem>
+    <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
+        <MudText Typo="Typo.subtitle1">Description of Order:</MudText>
+        <DxRichEdit @ref="@Description"
+                    ViewType="ViewType.Simple"
+                    DocumentFormat="DocumentFormat.Rtf"
+                    @bind-DocumentContent="@Value.Title"
+                    CssClass="w-100"
+                    ReadOnly=@(!Editable) />
+    </MudItem>
+    <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
+        <MudText Typo="Typo.subtitle1">Evaluation Protocol:</MudText>
+        <DxRichEdit @ref="@EvaluationProtocol"
+                    ViewType="ViewType.Simple"
+                    DocumentFormat="DocumentFormat.Rtf"
+                    @bind-DocumentContent="@Value.Title"
+                    CssClass="w-100"
+                    ReadOnly=@(!Editable) />
+    </MudItem>
+    <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
+        <MudText Typo="Typo.subtitle1">Pass/Fail Criteria:</MudText>
+        <DxRichEdit @ref="@PassFail"
+                    ViewType="ViewType.Simple"
+                    DocumentFormat="DocumentFormat.Rtf"
+                    @bind-DocumentContent="@Value.Title"
+                    CssClass="w-100" 
+                    ReadOnly=@(!Editable)/>
+    </MudItem>
+    <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
+        <MudText Typo="Typo.subtitle1">Handling instructions for resultant material:</MudText>
+        <DxRichEdit @ref="@HandlinInstructions"
+                    ViewType="ViewType.Simple"
+                    DocumentFormat="DocumentFormat.Rtf"
+                    @bind-DocumentContent="@Value.Title"
+                    CssClass="w-100"
+                    ReadOnly=@(!Editable) />
+    </MudItem>
+    <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+        <MudTextField @bind-Value="@Value.IPNRef"
+                      Label="IPN Ref"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense" 
+                      Disabled=@(!Editable) />
+    </MudItem>
+    <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+        <MudTextField @bind-Value="@Value.JobRef"
+                      Label="Job Ref"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Disabled=@(!Editable) />
+    </MudItem>
+    <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+
+        <MudTextField @bind-Value="@Value.MRBNumber"
+                      Label="MRB Number"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense" 
+                      Disabled=@(!Editable) />
+    </MudItem>
+    <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
+        <MudText Typo="Typo.h4">PUT APPROVALS HERE</MudText>
+    </MudItem>
+    <MudItem xs="12" sm="12" md="6" lg="6" xl="6" xxl="6">
+
+        <MudTextField @bind-Value="@Value.JobRef"
+                      Label="Job Ref"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense" 
+                      ReadOnly=true/>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+
+        <MudTextField @bind-Value="@Value.Comments"
+                      Label="General Comments"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Disabled=@(!Editable) 
+                      Lines="3"/>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+
+        <MudTextField @bind-Value="@Value.FinalDispositionNotes"
+                      Label="Final Disposition Notes"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Disabled=@(!Editable)
+                      Lines="3" 
+                      HelperText="to be completed after closing"/>
+    </MudItem>
+    <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
+        Attachments
+    </MudItem>
+    <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
+
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled=@(!_submitting && Editable)>
+            @if (_submitting)
+            {
+                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                <MudText Class="ms-2">Submitting... </MudText>
+            }
+            else
+            {
+                <MudText>Submit TEO</MudText>
+            }
+        </MudButton>
+        
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary">Cancel</MudButton>
+
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary">Close TEO</MudButton>
+    </MudItem>
+
+</MudGrid>
+
+
+@code {
+    [Parameter]
+    public TEOForm Value
+    {
+        get => _value;
+        set
+        {
+            if(!_value.Equals(value))
+            {
+                _value = value;
+                ValueChanged.InvokeAsync(_value);
+            }
+        }
+    }
+    private TEOForm _value = new();
+    [Parameter]
+    public EventCallback<TEOForm> ValueChanged {get; set; }
+
+    [Parameter]
+    public bool Editable
+    {
+        get => _editable;
+        set
+        {
+            if (_editable != value)
+            {
+                _editable = value;
+                EditableChanged.InvokeAsync(_editable);
+            }
+
+        }
+    }
+    private bool _editable = false;
+    private bool _submitting = false;
+    [Parameter]
+    public EventCallback<bool> EditableChanged {get; set; }
+    private CmSiteMaster? SelectedSite
+    private string TeoNum {
+        get => Value.TeoNumber != 0 ? $"{SelectedSite.SiteCode}-{Value.TeoNumber}" : string.Empty;
+    }
+    private DateTime? StartDate
+    {
+        get => Value.StartDate;
+        set
+        {
+            if (Value.StartDate != value)
+            {
+                Value.StartDate = value ?? DateTime.UtcNow;
+            }
+        }
+    }
+    private DateTime? StopDate
+    {
+        get => Value.StopDate;
+        set
+        {
+            if (Value.StopDate != value)
+            {
+                Value.StopDate = value ?? DateTime.UtcNow;
+            }
+        }
+    }
+    
+    private DxRichEdit Title;
+    private DxRichEdit Description;
+    private DxRichEdit EvaluationProtocol;
+    private DxRichEdit PassFail;
+    private DxRichEdit HandlinInstructions;
+
+    //private async Task<IEnumerable<CmSiteMaster>> SearchSites(string value)
+    //{
+    //    string SearchTerm = value?.ToUpper() ?? string.Empty;
+    //    List<CmSiteMaster> _siteLists = await Sites.GetListBy(x =>
+    //        x.SiteCode.ToUpper().Contains(SearchTerm)
+    //        || x.SiteName.ToUpper().Contains(SearchTerm));
+    //    return _siteLists.Select(x => x.SiteCode).ToList();
+    //}
+    private async Task Submit()
+    {
+        _submitting = true;
+        await Task.Delay(1000);
+        _submitting = false;
+
+    }
+    private async Task Cancel()
+    {
+
+    }
+    private async Task CloseTEO()
+    {
+        
+    }
+}
