@@ -1,0 +1,168 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Moq;
+
+using TEO.EFContexts;
+using TEO.EFModels;
+using TEO.Modules.Repositories;
+using TEO.Tests.Mock;
+
+namespace TEORepositories;
+
+[TestClass]
+public class TEORepoTests
+{
+    private Mock<IDbContextFactory<TEOContext>> StubTEOContextFactory { get; set; } = null!;
+
+    [TestInitialize]
+    public void Init()
+    {
+        StubTEOContextFactory = new Mock<IDbContextFactory<TEOContext>>();
+        StubTEOContextFactory.Setup(f => f.CreateDbContext())
+         .Returns(() => new TEOContext(new DbContextOptionsBuilder<TEOContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
+
+		TEOContext teoContext = StubTEOContextFactory.Object.CreateDbContext();
+		teoContext.TEOs.AddRange(CreateTEOData.PopulateTEOs());
+		teoContext.SaveChanges();
+	}
+
+	[TestCleanup]
+	public void Cleanup()
+	{
+		TEOContext teoContext = StubTEOContextFactory.Object.CreateDbContext();
+		teoContext.TEOs.RemoveRange(teoContext.TEOs.ToList());
+		teoContext.SaveChanges();
+	}
+
+	[TestMethod]
+    public async Task GetTest()
+    {
+        // Arrange
+        TEORepository repository = new(StubTEOContextFactory.Object);
+		Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
+
+		// Act
+		TEOForm result = await repository.Get(testGuid);
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.AreEqual(testGuid, result.Gkey);
+    }
+
+	[TestMethod]
+	public async Task GetAllTest()
+	{
+		// Arrange
+		TEORepository repository = new(StubTEOContextFactory.Object);
+
+		// Act
+		List<TEOForm> result = await repository.GetAll();
+
+		// Assert
+		Assert.IsNotNull(result);
+		Assert.IsTrue(result.Count > 5);
+	}
+
+	[TestMethod]
+	public async Task GetByTest()
+	{
+		// Arrange
+		TEORepository repository = new(StubTEOContextFactory.Object);
+
+		// Act
+		TEOForm? result = await repository.GetBy(x => x.Comments == "TestComment");
+
+		// Assert
+		Assert.IsNotNull(result);
+		Assert.AreEqual("TestComment", result.Comments);
+	}
+
+	[TestMethod]
+	public async Task GetLimitedListByTest()
+	{
+		// Arrange
+		TEORepository repository = new(StubTEOContextFactory.Object);
+
+		// Act
+		List<TEOForm> result = await repository.GetLimitedListBy(x => x.Id < 4, 2);
+
+		// Assert
+		Assert.IsNotNull(result);
+		Assert.IsTrue(result.Count == 2);
+	}
+
+	[TestMethod]
+	public async Task GetListByTest()
+	{
+		// Arrange
+		TEORepository repository = new(StubTEOContextFactory.Object);
+
+		// Act
+		List<TEOForm> result = await repository.GetListBy(x => x.Id < 4);
+
+		// Assert
+		Assert.IsNotNull(result);
+		Assert.IsTrue(result.Count > 2);
+	}
+
+	[TestMethod]
+	public async Task CreateTest()
+	{
+		// Arrange
+		TEORepository repository = new(StubTEOContextFactory.Object);
+		Guid testGuid = Guid.NewGuid();
+		TEOForm record = CreateTEOData.CreateTEO(99, testGuid, "Check custom comment");
+
+		// Act
+		TEOForm createdRecord = await repository.Create(record);
+		TEOForm result = await repository.Get(testGuid);
+
+		// Assert
+		Assert.IsNotNull(result);
+		Assert.AreEqual(record, createdRecord);
+		Assert.AreEqual("Check custom comment", result.Comments);
+	}
+
+	[TestMethod]
+	public async Task DeleteTest()
+	{
+		// Arrange
+		TEORepository repository = new(StubTEOContextFactory.Object);
+		Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
+
+		// Act
+		List<TEOForm> before = await repository.GetListBy(x => x.Gkey == testGuid);
+		await repository.Delete(testGuid);
+		List<TEOForm> after = await repository.GetListBy(x => x.Gkey == testGuid);
+
+		// Assert
+		Assert.AreNotEqual(before, after);
+		Assert.IsTrue(before.Count > after.Count);
+	}
+
+	[TestMethod]
+	public async Task UpdateTest()
+	{
+		// Arrange
+		TEORepository repository = new(StubTEOContextFactory.Object);
+		Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
+
+		// Act
+		TEOForm record = await repository.Get(testGuid);
+		string? originalComments = record.Comments;
+
+		record.Comments = "Changed comments";
+		TEOForm createdRecord = await repository.Update(record);
+		TEOForm result = await repository.Get(testGuid);
+
+		// Assert
+		Assert.IsNotNull(result);
+		Assert.AreNotEqual(originalComments, createdRecord.Comments);
+		Assert.AreEqual("Changed comments", result.Comments);
+	}
+}

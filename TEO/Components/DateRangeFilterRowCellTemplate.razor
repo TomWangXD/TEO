@@ -1,0 +1,67 @@
+﻿@using DevExpress.Data.Filtering
+@*This is wrapped in a div for CSS Isolation: https://github.com/dotnet/razor/issues/7606*@
+<div>
+	<MudDateRangePicker @ref="_pickerRef" @bind-DateRange=DateRange
+						DisableToolbar=true
+						IconSize=Size.Small>
+		<PickerActions>
+			<MudButton Class="mr-auto align-self-start" OnClick=@(() => _pickerRef.Clear())>
+				Clear
+			</MudButton>
+			<MudButton OnClick="@(() => _pickerRef.Close(false))">
+				Cancel
+			</MudButton>
+			<MudButton Color="Color.Primary" OnClick="@(() => _pickerRef.Close())">
+				Ok
+			</MudButton>
+		</PickerActions>
+	</MudDateRangePicker>
+</div>
+
+@code {
+	/// <summary>
+	/// Pass the context of FilterRowCellTemplate
+	/// </summary>
+	[Parameter, EditorRequired]
+	public GridDataColumnFilterRowCellTemplateContext FilterCellContext { get; set; } = null!;
+
+	/// <summary>
+	/// Use @bind-DateRange for a Date Range Filter
+	/// </summary>
+	[Parameter]
+	public DateRange? DateRange
+	{
+		get => _dateRange;
+		set
+		{
+			if (_dateRange != value)
+			{
+				_dateRange = value;
+				UpdateContextValue();
+				DateRangeChanged.InvokeAsync(_dateRange);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Use @bind-DateRange for a Date Range Filter
+	/// </summary>
+	[Parameter]
+	public EventCallback<DateRange?> DateRangeChanged { get; set; }
+
+	private DateRange? _dateRange = new();
+	private MudDateRangePicker _pickerRef = null!;
+
+	private void UpdateContextValue()
+	{
+		var fieldName = FilterCellContext.DataColumn.FieldName;
+		if (DateRange?.Start is not null && DateRange?.End is not null)
+		{
+			FilterCellContext.FilterCriteria = CriteriaOperator.Parse($"([{fieldName}] >= ?) && ([{fieldName}] <= ?)", DateRange.Start, DateRange.End);
+		}
+		else
+		{
+			FilterCellContext.FilterCriteria = null;
+		}
+	}
+}

@@ -1,0 +1,23 @@
+﻿/* MudBlazor Date Range in Filter Row */
+/* Using :deep for CSS Isolation: https://github.com/dotnet/razor/issues/7606 */
+::deep .mud-input-control {
+    margin-top: inherit !important;
+}
+
+    ::deep .mud-input-control div {
+        margin-top: inherit !important;
+    }
+
+::deep .mud-input {
+    font-size: inherit !important;
+}
+
+::deep .mud-range-input-seperator {
+    margin: inherit !important;
+}
+
+::deep .mud-input-adornment-end {
+    margin-left: inherit !important;
+    margin-inline-start: inherit !important;
+    margin-inline-end: inherit !important;
+}
