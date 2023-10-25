@@ -1,8 +1,38 @@
 ﻿@page "/admin"
 
+@inject ILogger<Admin> logger
+@inject IDbContextFactory<TEOContext> TEOContextDBFactory;
+
 @attribute [Authorize(Policy = "Admin")]
-<h3>Admin</h3>
+
+<h3>Admin Control</h3>
+<CascadingValue Value="this">
+	<MudTabs Elevation="1" Centered="true" PanelClass="pa-6" Position="Position.Left">
+		<MudTabPanel Text="Approval Control">
+			<div style="padding-top: 20px;" />
+			<ApproverControl ApproverDataset="Approvers" />
+		</MudTabPanel>
+	</MudTabs>
+</CascadingValue>
 
 @code {
+	public List<ApproverExtended> Approvers { get; set; } = new();
 
+	public async Task RefreshState()
+	{
+		await InvokeAsync(StateHasChanged);
+	}
+
+	protected override async Task OnInitializedAsync()
+	{
+		try
+		{
+			TEOContext context = TEOContextDBFactory.CreateDbContext();
+			Approvers = await context.ApproverExtendeds.ToListAsync();
+		}
+		catch(Exception ex)
+		{
+			logger.LogError(ex.ToString());
+		}
+	}
 }

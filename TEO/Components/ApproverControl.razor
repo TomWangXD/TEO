@@ -1,0 +1,124 @@
+﻿@using TEO.Components.Picker
+@using TEO.Modules.Repositories
+
+@inject ILogger<ApproverControl> logger
+@inject EmployeeRepository employeeRepository
+
+
+
+<div style="display: flex; flex-direction: column;">
+	<div>
+		<h5 class="mb-2 mr-2" style="text-align:center">Approver Control</h5>
+	</div>
+
+    <DxGrid Data=ApproverDataset
+            EditMode="GridEditMode.PopupEditForm"
+            EditModelSaving="Save"
+            DataItemDeleting="Delete"
+            PopupEditFormCssClass="popup">
+        <Columns>
+            <DxGridCommandColumn Width="135px"
+                EditButtonVisible=true
+                NewButtonVisible=true
+                DeleteButtonVisible=true />
+
+                    <DxGridDataColumn FieldName="@nameof(ApproverExtended.Employee)" Caption="Approver"/> 
+                    <DxGridDataColumn FieldName="@nameof(ApproverExtended.Site)" Caption="Site"/>
+                    <DxGridDataColumn FieldName="@nameof(ApproverExtended.ApprovalStep)" Caption="Approval Step"/>
+        </Columns>
+        <EditFormTemplate Context="EditFormContext">
+            <DxFormLayout>
+                @{
+                    Approver = (ApproverExtended)EditFormContext.EditModel;
+                }
+                <DxFormLayoutItem Caption="Approver">
+                    <EmployeePicker @bind-Employees="Employee" ReadOnly=false />
+                </DxFormLayoutItem>
+                <DxFormLayoutItem Caption="Site">
+                    <DxComboBox TValue="string"
+                                TData="string"
+                                Data="new List<string>()"
+                                @bind-Value=Approver.Site/>
+                </DxFormLayoutItem>
+                <DxFormLayoutItem Caption="Step">
+                    <DxComboBox TValue="string"
+                                TData="string"
+                                Data="ApprovalSteps.GetApprovalSteps()"
+                                @bind-Value=Approver.ApprovalStep/>
+                </DxFormLayoutItem>
+
+            </DxFormLayout>
+        </EditFormTemplate>
+    </DxGrid>
+</div>
+
+
+<style>
+    .popup {
+        min-width: 900px !important;
+    }
+</style>
+
+@code {
+
+    [Parameter]
+    public List<ApproverExtended> ApproverDataset {get; set;} = new();
+    public ApproverExtended? Approver { get; set; } = new();
+
+    public List<CmEmployeeMaster> Employee
+    {
+        get
+        {
+            if ((ApproverDataset is not null && Approver.EmployeeId != 0) && (_Employee is null || _Employee.Id != Approver?.EmployeeId))
+            {
+                _Employee = employeeRepository.GetByNA(x => x.Id == Approver.EmployeeId) ?? new();
+            }
+            return _Employee is null ? new List<CmEmployeeMaster>() : new List<CmEmployeeMaster>() { _Employee };
+        }
+        set
+        {
+            CmEmployeeMaster? _returnedEmployee = value?.FirstOrDefault() ?? null;
+            if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
+            if (_returnedEmployee is not null)
+            {
+                Approver.EmployeeId = _returnedEmployee?.Id ?? 0;
+                _Employee = _returnedEmployee;
+            }
+            else
+            {
+                _Employee = null;
+                Approver.EmployeeId = 0;
+            }
+        }
+    }
+    public CmEmployeeMaster? _Employee;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+
+    }
+
+    public async Task Save(GridEditModelSavingEventArgs e)
+    {
+        var item = (ApproverExtended)e.EditModel;
+        if(e.IsNew)
+        {
+            
+        }
+        else
+        {
+            
+        }
+    }
+
+    public async Task Delete(GridDataItemDeletingEventArgs e)
+    {
+        var item = (ApproverExtended)e.DataItem;
+    }
+
+} 
