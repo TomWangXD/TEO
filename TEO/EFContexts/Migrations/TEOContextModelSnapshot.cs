@@ -199,6 +199,11 @@ namespace TEO.EFContexts.Migrations
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<DateTime>("StopDate")
                         .HasColumnType("datetime2");
 
@@ -213,6 +218,83 @@ namespace TEO.EFContexts.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TEOs");
+                });
+
+            modelBuilder.Entity("TEO.EFModels.TEOFormExtended", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<string>("Comments")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FinalDispositionNotes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("Gkey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("IPNRef")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobRef")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MRBNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MachineId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PassFailCriteria")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PreparedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("RAndDSignatureNeeded")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ResultantMaterialHandlingInstructions")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Site")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SiteId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("StopDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TeoNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToView("TEOFormExtended");
                 });
 
             modelBuilder.Entity("TEO.EFModels.Approval", b =>
