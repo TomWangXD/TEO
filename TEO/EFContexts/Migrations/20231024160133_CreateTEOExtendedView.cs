@@ -18,6 +18,7 @@ SELECT TOP (1000)
       ,[ModifiedDate]
       ,pb_emp.[FullName] as [PreparedBy]
       ,s.[SiteCode] as [Site]
+      ,[TEOS].[SiteId]
       ,[TeoNumber]
       ,[StartDate]
       ,[StopDate]
