@@ -23,6 +23,13 @@ builder.Services.AddScoped<IAuthorizationHandler, ActiveDirectoryAuthorizationHa
 builder.Services.AddScoped<IPermissionService, ActiveDirectoryPermissionService>();
 builder.Services.AddScoped<User>();
 builder.Services.AddScoped<TEO.Models.Extensions.User>();
+builder.Services.AddScoped<SiteRepository>();
+builder.Services.AddScoped<ApproverRepository>();
+builder.Services.AddScoped<IPNRepository>();
+builder.Services.AddScoped<JobRepository>();
+builder.Services.AddScoped<TEORepository>();
+
+
 
 builder.Services.AddAuthorization(options =>
 {
