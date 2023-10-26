@@ -13,6 +13,21 @@ namespace TEO.Models
         public const string MYP = "MYP";
 
         public static async Task<List<CmSiteMaster>> Get_BPD_RMD_ICD_SiteIds(SiteRepository siteRepository )
+
+
+        public static List<string> GetAllAvailableSites()
+        {
+            return new List<string>()
+            {
+                BPD,
+                RMD,
+                ICD,
+                ECD,
+                MYP
+            };
+        }
+
+        public static async Task<List<CmSiteMaster>> Get_BPD_RMD_ICD_SiteIds(SiteRepository siteRepository)
         {
             return await siteRepository.GetListBy(x => x.SiteCode == BPD || x.SiteCode == RMD || x.SiteCode == ICD);
         }
@@ -33,7 +48,7 @@ namespace TEO.Models
         public static async Task<List<TEOFormExtended>> FilterSearchResultsBasedOnSite(List<TEOFormExtended>TEOS, SiteRepository siteRepository, TEO.Models.Extensions.User user, Indium.Common.Models.User commonUser) 
         {
             if (user.IsAdmin)
-            {
+        {
                 return TEOS;
             }
 
@@ -58,7 +73,7 @@ namespace TEO.Models
                 AllowedTEOS.AddRange(AllowedTEOSForSite);
             }
             //If user is part of MYP, allow them to view TEOS affiliated with this site as well
-            if (MYP_SiteId == user.UserSite) 
+            if (MYP_SiteId == user.UserSite)
             {
                 List<TEOFormExtended> AllowedTEOSForSite = TEOS.Where(x => x.SiteId.Equals(MYP_SiteId)).DistinctBy(x => x).ToList();
                 AllowedTEOS.AddRange(AllowedTEOSForSite);

@@ -1,0 +1,22 @@
+﻿@page "/admin"
+
+@inject ILogger<Admin> logger
+@inject IDbContextFactory<TEOContext> TEOContextDBFactory;
+
+@attribute [Authorize(Policy = "Admin")]
+
+<h3>Admin Control</h3>
+<CascadingValue Value="this">
+	<MudTabs Elevation="1" Centered="true" PanelClass="pa-6" Position="Position.Left">
+		<MudTabPanel Text="Approval Control">
+			<div style="padding-top: 20px;" />
+			<ApproverControl ApproverTableChanged="RefreshState"/>
+		</MudTabPanel>
+	</MudTabs>
+</CascadingValue>
+
+@code {
+
+	public async Task RefreshState() => await InvokeAsync(StateHasChanged);
+
+}
