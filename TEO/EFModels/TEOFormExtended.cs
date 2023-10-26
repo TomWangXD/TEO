@@ -17,6 +17,8 @@
 
         public string Site { get; set; } = string.Empty;
 
+        public int SiteId { get; set; }
+
         public int TeoNumber { get; set; }
 
         public DateTime StartDate { get; set; }

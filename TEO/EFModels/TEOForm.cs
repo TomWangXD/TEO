@@ -16,6 +16,9 @@ public partial class TEOForm
 
 	public DateTime? ModifiedDate { get; set; }
 
+    [MaxLength(150)]
+    public string Status { get; set;  }
+
 	//----------------------------------------------------------
 
 	[Required]

@@ -18,6 +18,12 @@ public class SiteRepository : IReadOnlyRepository<CmSiteMaster, int>
 		CmSiteMaster? value = await context.CmSiteMasters.Where(x => x.Id == key).FirstOrDefaultAsync();
 		return value;
 	}
+	public CmSiteMaster? GetNa(int key)
+    {
+        using CommonContext context = contextFactory.CreateDbContext();
+        CmSiteMaster? value = context.CmSiteMasters.Where(x => x.Id == key).FirstOrDefault();
+        return value;
+    }
 
 	public async Task<List<CmSiteMaster>> GetAll()
 	{
