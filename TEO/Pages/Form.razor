@@ -1,7 +1,7 @@
 ﻿@page "/Form/{Gkey?}"
 @using Indium.Infor.EFContexts
 @using TEO.Modules.Repositories;
-@inject ILogger<Functions> _logger
+@inject ILogger<Form> _logger
 @inject IJSRuntime _jsRuntime
 @inject NavigationManager navigationManager
 @inject TEORepository teoRepo
@@ -19,7 +19,7 @@
     }
     else
     {
-        <FormComponent @bind-Value=Dataset Editable=true />
+        <FormComponent @bind-Value=Dataset Editable=@(!Dataset.Approvals.Any(x => x.ReactionDate is not null)) />
     }
 
 </MudContainer>

@@ -284,23 +284,10 @@
     public EventCallback<TEOForm> ValueChanged {get; set; }
 
     [Parameter]
-    public bool Editable
-    {
-        get => _editable;
-        set
-        {
-            if (_editable != value)
-            {
-                _editable = value;
-                EditableChanged.InvokeAsync(_editable);
-            }
+    public bool Editable { get; set; }
 
-        }
-    }
-    private bool _editable = false;
+
     private bool _submitting = false;
-    [Parameter]
-    public EventCallback<bool> EditableChanged {get; set; }
 
     public List<CmEmployeeMaster>? Employee
     {
@@ -338,7 +325,7 @@
         {
             if (_selectedSite is null && Value.SiteId != 0)
             {
-                _selectedSite = Sites.GetNa(Value.SiteId);
+                _selectedSite = Sites.GetNA(Value.SiteId);
             }
             return _selectedSite;
         }
