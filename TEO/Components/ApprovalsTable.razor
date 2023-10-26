@@ -3,11 +3,12 @@
 @inject EmployeeRepository employeeRepo
 
 <div class="ApprovalsTable">
+	<MudText Typo="Typo.h6">Approvals:</MudText>
 	@if (activeApproval?.Approver == UserId)
 	{
 		<MudGrid>
 			<MudItem xs="12" sm="6">
-				<MudText Typo="Typo.subtitle1">@ActiveApprovalTitle</MudText>
+				<MudText Typo="Typo.subtitle1">@activeApproval?.Title</MudText>
 				<MudTextField Variant="Variant.Outlined" Label="Reaction" @bind-Value="reactionField" />
 			</MudItem>
 			<MudItem xs="12" sm="6">
@@ -37,7 +38,7 @@
 					{
 						<DateTimePicker @bind-Value="model.ReactionDate" Disabled="true" />
 					}
-					else if (ActiveApprovalTitle == model?.Title)
+					else if (activeApproval?.Title == model?.Title)
 					{
 						@:Awaiting Signature
 					}
@@ -55,12 +56,12 @@
 	public EventCallback<List<Approval>> ApprovalsChanged { get; set; }
 
 	[Parameter, EditorRequired]
-	public string? ActiveApprovalTitle { get; set; }
+	public string? CurrentStatus { get; set; }
 
 	[Parameter, EditorRequired]
-	public int UserId { get; set; }
+	public int? UserId { get; set; }
 
-	private Approval? activeApproval => Approvals.FirstOrDefault(x => x.Title == ActiveApprovalTitle);
+	private Approval? activeApproval => Approvals.FirstOrDefault(x => CurrentStatus?.Contains(x.Title) ?? false);
 	private string? reactionField { get; set; }
 
 	private string GetEmployeeName(int? employeeId)

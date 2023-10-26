@@ -9,6 +9,7 @@
 @inject IJSRuntime jsRuntime
 @inject IConfiguration config
 @inject NavigationManager navigationManager
+@inject User user
 
 <MudGrid>
     <MudItem xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
@@ -173,7 +174,7 @@
                        For="@(() => Value.MRBNumber)"/>
     </MudItem>
     <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
-        <MudText Typo="Typo.h4">PUT APPROVALS HERE</MudText>
+        <ApprovalsTable @bind-Approvals="@Value.Approvals" CurrentStatus="@Value.Status" UserId="@(user?.Employee?.Id)"/>
     </MudItem>
     <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
 
