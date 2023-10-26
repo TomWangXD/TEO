@@ -12,8 +12,6 @@ namespace TEO.Models
         public const string ECD = "ECD";
         public const string MYP = "MYP";
 
-        public static async Task<List<CmSiteMaster>> Get_BPD_RMD_ICD_SiteIds(SiteRepository siteRepository )
-
 
         public static List<string> GetAllAvailableSites()
         {
@@ -48,7 +46,7 @@ namespace TEO.Models
         public static async Task<List<TEOFormExtended>> FilterSearchResultsBasedOnSite(List<TEOFormExtended>TEOS, SiteRepository siteRepository, TEO.Models.Extensions.User user, Indium.Common.Models.User commonUser) 
         {
             if (user.IsAdmin)
-        {
+            {
                 return TEOS;
             }
 

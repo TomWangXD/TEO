@@ -94,4 +94,11 @@ public class TEORepository : IRepository<TEOForm, Guid>
 			return document;
 		}
 	}
+	public async Task<List<TEOFormExtended>> GetAllTEOSExtended()
+	{
+        using TEOContext context = contextFactory.CreateDbContext();
+        List<TEOFormExtended> result = await context.TEOExtendeds.OrderBy(x => x.Id).ToListAsync();
+        return result;
+    }
+
 }
