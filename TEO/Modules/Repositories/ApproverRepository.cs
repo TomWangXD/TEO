@@ -98,4 +98,14 @@ public class ApproverRepository : IRepository<Approver, int>
 			return document;
 		}
 	}
+
+	public async Task<List<ApproverExtended>>GetAllExtended()
+	{
+        using TEOContext context = contextFactory.CreateDbContext();
+        List<ApproverExtended> result = await context.ApproverExtendeds
+            .Where(x => !x.IsDeleted)
+            .OrderBy(x => x.ApprovalStep)
+            .ToListAsync();
+        return result;
+    }
 }

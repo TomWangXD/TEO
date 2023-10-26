@@ -2,28 +2,29 @@
 @using TEO.Modules.Repositories
 
 @inject ILogger<ApproverControl> logger
+@inject ISnackbar snackbar
 @inject EmployeeRepository employeeRepository
-
-
+@inject ApproverRepository approverRepository
 
 <div style="display: flex; flex-direction: column;">
 	<div>
 		<h5 class="mb-2 mr-2" style="text-align:center">Approver Control</h5>
 	</div>
 
-    <DxGrid Data=ApproverDataset
+    <DxGrid Data=ApproversDataset
             EditMode="GridEditMode.PopupEditForm"
             EditModelSaving="Save"
             DataItemDeleting="Delete"
-            PopupEditFormCssClass="popup">
+            PopupEditFormCssClass="popup"
+            ShowFilterRow=true>
         <Columns>
             <DxGridCommandColumn Width="135px"
                 EditButtonVisible=true
                 NewButtonVisible=true
                 DeleteButtonVisible=true />
 
-                    <DxGridDataColumn FieldName="@nameof(ApproverExtended.Employee)" Caption="Approver"/> 
-                    <DxGridDataColumn FieldName="@nameof(ApproverExtended.Site)" Caption="Site"/>
+                    <DxGridDataColumn FieldName="@nameof(ApproverExtended.Employee)" Caption="Approver"/>
+                    <DxGridDataColumn FieldName="@nameof(ApproverExtended.Site)" Caption="Site" SortMode="GridColumnSortMode.Value" SortOrder="GridColumnSortOrder.Descending" SortIndex=1 />
                     <DxGridDataColumn FieldName="@nameof(ApproverExtended.ApprovalStep)" Caption="Approval Step"/>
         </Columns>
         <EditFormTemplate Context="EditFormContext">
@@ -61,15 +62,11 @@
 
 @code {
 
-    [Parameter]
-    public List<ApproverExtended> ApproverDataset {get; set;} = new();
-    public ApproverExtended? Approver { get; set; } = new();
-
     public List<CmEmployeeMaster> Employee
     {
         get
         {
-            if ((ApproverDataset is not null && Approver.EmployeeId != 0) && (_Employee is null || _Employee.Id != Approver?.EmployeeId))
+            if ((ApproversDataset is not null && Approver.EmployeeId != 0) && (_Employee is null || _Employee.Id != Approver?.EmployeeId))
             {
                 _Employee = employeeRepository.GetByNA(x => x.Id == Approver.EmployeeId) ?? new();
             }
@@ -93,6 +90,13 @@
     }
     public CmEmployeeMaster? _Employee;
 
+    [Parameter]
+    public EventCallback<List<ApproverExtended>> ApproverTableChanged { get; set; }
+
+    public List<ApproverExtended> ApproversDataset { get; set; } = new();
+    public ApproverExtended? Approver { get; set; } = new();
+
+
     protected override async Task OnInitializedAsync()
     {
 
@@ -100,25 +104,71 @@
 
     protected override async Task OnParametersSetAsync()
     {
-
+        try
+        {
+            ApproversDataset = await approverRepository.GetAllExtended();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex.ToString());
+            snackbar.Add("There was an error fetching the data", Severity.Error);
+        }
     }
 
     public async Task Save(GridEditModelSavingEventArgs e)
     {
         var item = (ApproverExtended)e.EditModel;
-        if(e.IsNew)
+        try
         {
-            
+            if(e.IsNew) 
+            {
+                Employee = new();
+            }
+            Approver document = new(item);
+            await approverRepository.Update(document);
+            snackbar.Add("Changes saved successfully", Severity.Success);
+            await Refresh();
         }
-        else
+        catch(Exception ex)
         {
-            
+            logger.LogError(ex.ToString());
+            snackbar.Add("There was an error saving the changes", Severity.Error);
         }
     }
 
     public async Task Delete(GridDataItemDeletingEventArgs e)
     {
+
         var item = (ApproverExtended)e.DataItem;
+        bool approverIsRemovable = ApproverCanBeRemoved(item);
+        if (approverIsRemovable)
+        {
+            Approver document = new(item);
+            await approverRepository.Delete(document.Id);
+            snackbar.Add("Changed saved successfully", Severity.Success);
+
+            await Refresh();
+        }
+        else
+        {
+            snackbar.Add("There must be at least one approver for every site and step", Severity.Error);
+        }
+    }
+
+    public bool ApproverCanBeRemoved(ApproverExtended approver)
+    {
+        Tuple<string, string> ApproverAndStep = Tuple.Create(approver.Site, approver.ApprovalStep);
+        //If there is more than one approver in the dataset with matching site and step, we can remove the approver
+        if(ApproversDataset.Where(x => x.Site == ApproverAndStep.Item1 && x.ApprovalStep == ApproverAndStep.Item2).ToList().Count > 1)
+        {
+            return true;
+        }
+        return false;
+    }
+
+    public async Task Refresh()
+    {
+       await ApproverTableChanged.InvokeAsync(ApproversDataset);
     }
 
 } 

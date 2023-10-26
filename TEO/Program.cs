@@ -23,6 +23,7 @@ builder.Services.AddScoped<User>();
 builder.Services.AddScoped<SiteRepository>();
 builder.Services.AddScoped<EmployeeRepository>();
 builder.Services.AddScoped<TEORepository>();
+builder.Services.AddScoped<ApproverRepository>();
 builder.Services.AddScoped<TEO.Models.Extensions.User>();
 
 builder.Services.AddAuthorization(options =>
