@@ -54,12 +54,12 @@ public partial class TEOForm
 	public byte[] EvaluationProtocol { get; set; } = null!;
 
 	[Required]
-	[StringLength(1000)]
-	public string PassFailCriteria { get; set; } = null!;
+	[MaxLength(1000)]
+	public byte[] PassFailCriteria { get; set; } = null!;
 
 	[Required]
-	[StringLength(1000)]
-	public string ResultantMaterialHandlingInstructions { get; set; } = null!;
+	[MaxLength(1000)]
+	public byte[] ResultantMaterialHandlingInstructions { get; set; } = null!;
 
 	[StringLength(100)]
 	public string? IPNRef { get; set; } = "GLOBAL";
