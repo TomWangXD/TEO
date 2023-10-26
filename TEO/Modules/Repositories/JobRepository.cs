@@ -13,6 +13,7 @@ public class JobRepository : IReadOnlyRepository<JobMst, string>
 	{
 		contextFactory = _contextFactory;
 	}
+
 	public async Task<JobMst?> Get(string job)
 	{
 		using IND_APPContext context = contextFactory.CreateDbContext();

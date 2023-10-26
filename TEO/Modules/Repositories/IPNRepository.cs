@@ -13,6 +13,7 @@ public class IPNRepository : IReadOnlyRepository<ItemGlbl, string>
 	{
 		contextFactory = _contextFactory;
 	}
+
 	public async Task<ItemGlbl?> Get(string item)
 	{
 		using IND_APPContext context = contextFactory.CreateDbContext();

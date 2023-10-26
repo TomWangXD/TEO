@@ -1,0 +1,90 @@
+﻿@using TEO.Modules.Repositories
+
+@inject EmployeeRepository employeeRepo
+
+<div class="ApprovalsTable">
+	<MudText Typo="Typo.h6">Approvals:</MudText>
+	@if (activeApproval?.Approver == UserId)
+	{
+		<MudGrid>
+			<MudItem xs="12" sm="6">
+				<MudText Typo="Typo.subtitle1">@activeApproval?.Title</MudText>
+				<MudTextField Variant="Variant.Outlined" Label="Reaction" @bind-Value="reactionField" />
+			</MudItem>
+			<MudItem xs="12" sm="6">
+				<MudButton Color="Color.Primary" Variant="Variant.Filled" @onclick="SignApproval">Sign</MudButton>
+			</MudItem>
+		</MudGrid>
+		<br />
+	}
+	<DxGrid Data="Approvals">
+		<Columns>
+			<DxGridDataColumn FieldName="@nameof(Approval.Title)" Caption="Title" />
+			<DxGridDataColumn Caption="Approver">
+				<CellDisplayTemplate>
+					@{
+						Approval? model = context.DataItem as Approval;
+					}
+					@GetEmployeeName(model?.Approver)
+				</CellDisplayTemplate>
+			</DxGridDataColumn>
+			<DxGridDataColumn FieldName="@nameof(Approval.Reaction)" Caption="Reaction" />
+			<DxGridDataColumn Caption="Date">
+				<CellDisplayTemplate>
+					@{
+						Approval? model = context.DataItem as Approval;
+					}
+					@if (model?.ReactionDate is not null)
+					{
+						<DateTimePicker @bind-Value="model.ReactionDate" Disabled="true" />
+					}
+					else if (activeApproval?.Title == model?.Title)
+					{
+						@:Awaiting Signature
+					}
+				</CellDisplayTemplate>
+			</DxGridDataColumn>
+		</Columns>
+	</DxGrid>
+</div>
+
+@code {
+	[Parameter]
+	public List<Approval> Approvals { get; set; } = new();
+
+	[Parameter]
+	public EventCallback<List<Approval>> ApprovalsChanged { get; set; }
+
+	[Parameter, EditorRequired]
+	public string? CurrentStatus { get; set; }
+
+	[Parameter, EditorRequired]
+	public int? UserId { get; set; }
+
+	private Approval? activeApproval => Approvals.FirstOrDefault(x => CurrentStatus?.Contains(x.Title) ?? false);
+	private string? reactionField { get; set; }
+
+	private string GetEmployeeName(int? employeeId)
+	{
+		if (employeeId is not null && employeeId != 0)
+		{
+			CmEmployeeMaster? employee = employeeRepo.GetNA((int)employeeId);
+			return employee?.FullName ?? string.Empty;
+		}
+		return string.Empty;
+	}
+
+	private async void SignApproval()
+	{
+		Approval? signedApproval = Approvals.FirstOrDefault(x => x.Id == activeApproval?.Id);
+		if (signedApproval is null)
+		{
+			return;
+		}
+
+		signedApproval.Reaction = reactionField;
+		signedApproval.ReactionDate = DateTime.UtcNow;
+
+		await ApprovalsChanged.InvokeAsync(Approvals);
+	}
+}
