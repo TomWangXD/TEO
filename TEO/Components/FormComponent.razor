@@ -6,8 +6,15 @@
 @using TEO.Components.Attachments
 @inject SiteRepository Sites
 @inject EmployeeRepository employeeRepository
+@inject TEORepository teoRepository
 @inject IJSRuntime jsRuntime
 @inject IConfiguration config
+@inject ISnackbar snackbar;
+@inject ILogger<FormComponent> logger
+
+@if (Value is not null)
+{
+    <EditForm Model="@Value" OnValidSubmit="@Submit">
 
 <MudGrid>
     <MudItem xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
@@ -138,7 +145,7 @@
     </MudItem>
     <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
         <MudText Typo="Typo.h6">Handling instructions for resultant material:</MudText>
-        <DxRichEdit @ref="@HandlinInstructions"
+        <DxRichEdit @ref="@HandlingInstructions"
                     ViewType="ViewType.Simple"
                     DocumentFormat="DocumentFormat.Rtf"
                     @bind-DocumentContent="@Value.Title"
@@ -215,7 +222,7 @@
     </MudItem>
     <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
 
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled=@(_submitting && !Editable)>
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(_submitting && !Editable)>
             @if (_submitting)
             {
                 <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
@@ -233,7 +240,8 @@
     </MudItem>
 
 </MudGrid>
-
+    </EditForm>
+}
 
 @code {
     [Parameter]
@@ -356,7 +364,7 @@
     private DxRichEdit Description;
     private DxRichEdit EvaluationProtocol;
     private DxRichEdit PassFail;
-    private DxRichEdit HandlinInstructions;
+    private DxRichEdit HandlingInstructions;
 
     private async Task<IEnumerable<CmSiteMaster>> SearchSites(string value)
     {
@@ -381,8 +389,22 @@
     private async Task Submit()
     {
         _submitting = true;
-        await Task.Delay(1000);
-        _submitting = false;
+        //await Task.Delay(1000);
+
+        try
+        {
+            Value.CreatedDate = DateTime.UtcNow.ToLocalTime();
+
+            await teoRepository.Create(Value);
+            snackbar.Add("Form submitted Successfully!", Severity.Success);
+            //await Refresh()
+        }
+        catch(Exception ex)
+        {
+            _submitting = false;
+            logger.LogError(ex.ToString());
+            snackbar.Add("There was an error submitting the form", Severity.Error);
+        }        
 
     }
     private async Task Cancel()

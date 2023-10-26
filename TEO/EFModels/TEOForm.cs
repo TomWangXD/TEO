@@ -51,7 +51,7 @@ public partial class TEOForm
 
 	[Required]
 	[MaxLength(1000)]
-	public byte[] EvalutationProtocol { get; set; } = null!;
+	public byte[] EvaluationProtocol { get; set; } = null!;
 
 	[Required]
 	[StringLength(1000)]
