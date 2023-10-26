@@ -8,6 +8,7 @@
 @inject EmployeeRepository employeeRepository
 @inject IJSRuntime jsRuntime
 @inject IConfiguration config
+@inject NavigationManager navigationManager
 
 <MudGrid>
     <MudItem xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
@@ -227,7 +228,7 @@
             }
         </MudButton>
         
-        <MudButton Variant="Variant.Outlined" Color="Color.Primary">Cancel</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
 
         <MudButton Variant="Variant.Outlined" Color="Color.Primary">Close TEO</MudButton>
     </MudItem>
@@ -387,7 +388,7 @@
     }
     private async Task Cancel()
     {
-
+        navigationManager.NavigateTo("");
     }
     private async Task CloseTEO()
     {
