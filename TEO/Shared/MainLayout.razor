@@ -8,6 +8,8 @@
 @inject NavigationManager NavigationManager
 @inject Indium.Common.EFContexts.CommonContext context
 @inject Microsoft.Extensions.Configuration.IConfiguration _config
+@inject TEO.Models.Extensions.User user
+@inject Indium.Common.Models.User commonUser
 @*@inject Microsoft.Extensions.Logging.ILogger logger
 *@
 <MudThemeProvider Theme="@MudblazorTheme" />
@@ -114,6 +116,8 @@
         {
             MudblazorTheme = IndiumMudBlazorThemes.IndiumLightTheme_Other;
         }
+
+        user.IsAdmin = await commonUser.HasPermissions("IsAdmin");
 
     }
     protected override void OnInitialized()
