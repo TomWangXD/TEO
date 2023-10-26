@@ -5,6 +5,7 @@
 @inject ISnackbar snackbar
 @inject EmployeeRepository employeeRepository
 @inject ApproverRepository approverRepository
+@inject SiteRepository siteRepository
 
 <div style="display: flex; flex-direction: column;">
 	<div>
@@ -15,6 +16,7 @@
             EditMode="GridEditMode.PopupEditForm"
             EditModelSaving="Save"
             DataItemDeleting="Delete"
+            CustomizeEditModel="OnEditFormPopup"
             PopupEditFormCssClass="popup"
             ShowFilterRow=true>
         <Columns>
@@ -24,31 +26,68 @@
                 DeleteButtonVisible=true />
 
                     <DxGridDataColumn FieldName="@nameof(ApproverExtended.Employee)" Caption="Approver"/>
-                    <DxGridDataColumn FieldName="@nameof(ApproverExtended.Site)" Caption="Site" SortMode="GridColumnSortMode.Value" SortOrder="GridColumnSortOrder.Descending" SortIndex=1 />
-                    <DxGridDataColumn FieldName="@nameof(ApproverExtended.ApprovalStep)" Caption="Approval Step"/>
-        </Columns>
-        <EditFormTemplate Context="EditFormContext">
-            <DxFormLayout>
-                @{
-                    Approver = (ApproverExtended)EditFormContext.EditModel;
-                }
-                <DxFormLayoutItem Caption="Approver">
-                    <EmployeePicker @bind-Employees="Employee" ReadOnly=false />
-                </DxFormLayoutItem>
-                <DxFormLayoutItem Caption="Site">
-                    <DxComboBox TValue="string"
-                                TData="string"
-                                Data="new List<string>()"
-                                @bind-Value=Approver.Site/>
-                </DxFormLayoutItem>
-                <DxFormLayoutItem Caption="Step">
-                    <DxComboBox TValue="string"
-                                TData="string"
-                                Data="ApprovalSteps.GetApprovalSteps()"
-                                @bind-Value=Approver.ApprovalStep/>
-                </DxFormLayoutItem>
+                    <DxGridDataColumn FieldName="@nameof(ApproverExtended.Site)" Caption="Site" SortMode="GridColumnSortMode.Value" SortOrder="GridColumnSortOrder.Descending" SortIndex=1>
+                        <FilterRowCellTemplate>
+                            @{
+                                var sites = SiteTEOAccess.GetAllAvailableSites();
+                            }
+                            <DxComboBox TData="string"
+                                        TValue="string"
+                                        Data=sites
+                                        ClearButtonDisplayMode=DataEditorClearButtonDisplayMode.Auto
+                                        Value="@(context.FilterRowValue?.ToString())"
+                                        ValueChanged="(string? obj) => context.FilterRowValue = obj" />
+                        </FilterRowCellTemplate>
+                    </DxGridDataColumn>
+                    <DxGridDataColumn FieldName="@nameof(ApproverExtended.ApprovalStep)" Caption="Approval Step">
+                        <FilterRowCellTemplate>
+                            @{
+                                var steps = ApprovalSteps.GetApprovalSteps();
+                            }
+                            <DxComboBox TData="string"
+                                        TValue="string"
+                                        Data=steps
+                                        ClearButtonDisplayMode=DataEditorClearButtonDisplayMode.Auto
+                                        Value="@(context.FilterRowValue?.ToString())"
+                                        ValueChanged="(string? obj) => context.FilterRowValue = obj" />
+                        </FilterRowCellTemplate>
+                    </DxGridDataColumn>
 
-            </DxFormLayout>
+        </Columns>
+
+        <EditFormTemplate  Context="EditFormContext">
+                <DxFormLayout>
+                    @{
+                        Approver = (ApproverExtended)EditFormContext.EditModel;
+                    }
+                    <DxFormLayoutItem Caption="Approver">
+                        <EmployeePicker @bind-Employees="Employee" ReadOnly=false />
+                        <ValidationMessage For="() => Approver.EmployeeId" /> 
+                    </DxFormLayoutItem>
+
+                    <DxFormLayoutItem Caption="Site">
+                        <DxComboBox TValue="string"
+                                    TData="string"
+                                    Data="SiteTEOAccess.GetAllAvailableSites()"
+                                    Value=Approver.Site
+                                    ValueExpression="(() => Approver.Site)"
+                                    ValueChanged="(async(value) => 
+                                    {
+                                        Approver.Site = value;
+                                        Approver.SiteId = await GetSiteId(value);
+                                    })"/>
+                         <ValidationMessage For="() => Approver.Site" /> 
+                    </DxFormLayoutItem>
+
+                    <DxFormLayoutItem Caption="Step">
+                        <DxComboBox TValue="string"
+                                    TData="string"
+                                    Data="ApprovalSteps.GetApprovalSteps()"
+                                    @bind-Value=Approver.ApprovalStep/>
+                         <ValidationMessage For="() => Approver.ApprovalStep" /> 
+                    </DxFormLayoutItem>
+
+                </DxFormLayout>
         </EditFormTemplate>
     </DxGrid>
 </div>
@@ -120,10 +159,6 @@
         var item = (ApproverExtended)e.EditModel;
         try
         {
-            if(e.IsNew) 
-            {
-                Employee = new();
-            }
             Approver document = new(item);
             await approverRepository.Update(document);
             snackbar.Add("Changes saved successfully", Severity.Success);
@@ -144,7 +179,8 @@
         if (approverIsRemovable)
         {
             Approver document = new(item);
-            await approverRepository.Delete(document.Id);
+            document.IsDeleted = true;
+            await approverRepository.Update(document);
             snackbar.Add("Changed saved successfully", Severity.Success);
 
             await Refresh();
@@ -158,12 +194,27 @@
     public bool ApproverCanBeRemoved(ApproverExtended approver)
     {
         Tuple<string, string> ApproverAndStep = Tuple.Create(approver.Site, approver.ApprovalStep);
+
         //If there is more than one approver in the dataset with matching site and step, we can remove the approver
         if(ApproversDataset.Where(x => x.Site == ApproverAndStep.Item1 && x.ApprovalStep == ApproverAndStep.Item2).ToList().Count > 1)
         {
             return true;
         }
         return false;
+    }
+
+    public async Task OnEditFormPopup(GridCustomizeEditModelEventArgs e)
+    {
+        if(e.IsNew)
+        {
+            Employee = new();
+        }
+    }
+
+    public async Task<int>GetSiteId (string siteCode)
+    {
+        CmSiteMaster? site = await siteRepository.GetBy(x => x.SiteCode == siteCode);
+        return site is not null ? site.Id : throw new ArgumentException("Cannot fetch site data base on provided site");
     }
 
     public async Task Refresh()

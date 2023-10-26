@@ -14,7 +14,7 @@ namespace TEO.EFContexts.Migrations
                 ,emp.[FullName] AS [Employee]
 	            ,[TEO].[EmployeeId]
                 ,s.[SiteCode] AS [Site]
-	            ,[TEO].[SiteId]
+	            ,[TEO].[SiteId] 
                 ,[TEO].[ApprovalStep]
                 ,[TEO].[IsDeleted]
             FROM [TEO].[dbo].[Approvers] as TEO

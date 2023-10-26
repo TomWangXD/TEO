@@ -104,7 +104,7 @@ public class ApproverRepository : IRepository<Approver, int>
         using TEOContext context = contextFactory.CreateDbContext();
         List<ApproverExtended> result = await context.ApproverExtendeds
             .Where(x => !x.IsDeleted)
-            .OrderBy(x => x.ApprovalStep)
+            .OrderBy(x => x.Site)
             .ToListAsync();
         return result;
     }
