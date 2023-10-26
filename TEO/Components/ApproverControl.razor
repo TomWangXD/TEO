@@ -181,7 +181,7 @@
             Approver document = new(item);
             document.IsDeleted = true;
             await approverRepository.Update(document);
-            snackbar.Add("Changed saved successfully", Severity.Success);
+            snackbar.Add("Changes saved successfully", Severity.Success);
 
             await Refresh();
         }
