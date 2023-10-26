@@ -55,7 +55,11 @@ builder.Services.Configure<DevExpress.Blazor.Configuration.GlobalOptions>(option
 
 builder.Services.AddDbContextFactory<CommonContext>(options =>
 {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("common"));
+    string? _connectionstring = builder.Configuration.GetConnectionString("common");
+    if (_connectionstring is not null)
+    {
+        options.UseSqlServer(_connectionstring);
+    }
 
     options.EnableSensitiveDataLogging(false);
 }, ServiceLifetime.Transient);
@@ -63,14 +67,22 @@ builder.Services.AddDbContextFactory<CommonContext>(options =>
 
 builder.Services.AddDbContextFactory<TEOContext>(options =>
 {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("app"));
+    string? _connectionstring = builder.Configuration.GetConnectionString("app");
+    if (_connectionstring is not null)
+    {
+        options.UseSqlServer(_connectionstring);
+    }
 
     options.EnableSensitiveDataLogging(false);
 }, ServiceLifetime.Transient);
 
 builder.Services.AddDbContextFactory<IND_APPContext>(options =>
 {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("syteline"));
+    string? _connectionstring = builder.Configuration.GetConnectionString("syteline");
+    if (_connectionstring is not null)
+    {
+        options.UseSqlServer(_connectionstring);
+    };
 
     options.EnableSensitiveDataLogging(false);
 }, ServiceLifetime.Transient);

@@ -19,7 +19,7 @@
     }
     else
     {
-        <FormComponent @bind-Value=Dataset Editable=true />
+        <FormComponent @bind-Value=Dataset Editable=_editable />
     }
 
 </MudContainer>
@@ -29,6 +29,7 @@
     private bool Done = false;//value that tells if the OnInitializedAsync is done loading
     private string PageHeader = "New Form";
     private TEOForm Dataset = new();
+    private bool _editable = false;
 
     // get the parameter if it exists, allows us to look up by GKey
     [Parameter]
