@@ -30,6 +30,7 @@ builder.Services.AddScoped<ApproverRepository>();
 builder.Services.AddScoped<IPNRepository>();
 builder.Services.AddScoped<JobRepository>();
 builder.Services.AddScoped<TEORepository>();
+builder.Services.AddScoped<FilteredDatasetService>();
 
 
 
