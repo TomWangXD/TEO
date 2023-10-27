@@ -11,10 +11,7 @@
 @inject IConfiguration config
 @inject ISnackbar snackbar;
 @inject ILogger<FormComponent> logger
-@inject NavigationManager navigationManager
-@inject IDbContextFactory<TEOContext> documentDBFactory
-@inject IDbContextFactory<CommonContext> commonContextFactory
-
+@inject User user
 
 @if (Value is not null)
 {
@@ -29,7 +26,7 @@
     <MudItem xs="9" sm="9" md="9" lg="9" xl="9" xxl="9">
         <MudDatePicker Label="Expiration Date"
                        ReadOnly=true
-                       Date="ExperationDate"
+                       Date="ExpirationDate"
                        DateFormat="dd MMM yyyy"
                        Margin="Margin.Dense"
                        Variant="Variant.Outlined"
@@ -335,9 +332,9 @@
     }
     private CmSiteMaster? _selectedSite = null;
     private string TeoNum {
-        get => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber}" : string.Empty;
+        get => Value.TeoNumber != "0" ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber}" : string.Empty;
     }
-    private DateTime? ExperationDate
+    private DateTime? ExpirationDate
     {
         get => Value.ExpirationDate == DateTime.MinValue.AddDays(90) ? null : Value.StartDate;
     }
@@ -354,7 +351,7 @@
     }
     private DateTime? StopDate
     {
-        get => Value.StopDate == DateTime.MinValue ? null : Value.StartDate;
+        get => Value.StopDate == DateTime.MinValue ? null : Value.StopDate;
         set
         {
             if (Value.StopDate != value)
@@ -423,9 +420,10 @@
 
         try
         {
+            Value.TeoNumber = TeoNum;
             Value.CreatedDate = DateTime.UtcNow.ToLocalTime();
-            //Value.CreatedBy = _employee.Id;
-            Value.Status = "New"; // PLACEHOLDER UNTIL STATUS'S ARE KNOWN
+            Value.CreatedBy = user.Employee.Id;
+            Value.Status = Statuses.STATUS_PENDING_NEW;
             await Title.SaveDocumentAsync();
             await Description.SaveDocumentAsync();
             await EvaluationProtocol.SaveDocumentAsync();

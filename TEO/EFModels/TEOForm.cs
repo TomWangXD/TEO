@@ -28,7 +28,7 @@ public partial class TEOForm
 	public int SiteId { get; set; }
 
 	[Required]
-	public int TeoNumber { get; set; }
+	public string TeoNumber { get; set; }
 
 	[Required]
 	public DateTime StartDate { get; set; }
