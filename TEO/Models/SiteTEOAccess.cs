@@ -12,7 +12,21 @@ namespace TEO.Models
         public const string ECD = "ECD";
         public const string MYP = "MYP";
 
-        public static async Task<List<CmSiteMaster>> Get_BPD_RMD_ICD_SiteIds(SiteRepository siteRepository )
+
+
+        public static List<string> GetAllAvailableSites()
+        {
+            return new List<string>()
+            {
+                BPD,
+                RMD,
+                ICD,
+                ECD,
+                MYP
+            };
+        }
+
+        public static async Task<List<CmSiteMaster>> Get_BPD_RMD_ICD_SiteIds(SiteRepository siteRepository)
         {
             return await siteRepository.GetListBy(x => x.SiteCode == BPD || x.SiteCode == RMD || x.SiteCode == ICD);
         }
