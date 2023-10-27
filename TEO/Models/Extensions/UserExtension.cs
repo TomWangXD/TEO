@@ -11,6 +11,7 @@ namespace TEO.Models.Extensions
 
         public IDbContextFactory<CommonContext> _CommonDBFactory;
         public int? UserSite { get; set; }
+        public bool IsAdmin { get; set; }
 
 
         public int? GetUserSite(Indium.Common.Models.User user)

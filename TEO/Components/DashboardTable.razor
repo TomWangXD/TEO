@@ -20,7 +20,7 @@
             ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
             AllowSelectRowByClick=true
             PageSize=20
-            SelectedDataItemChanged="@((object item) => NavigateToForm((TEOFormExtended)item))">
+            SelectedDataItemChanged="@((object item) => TEO.Models.Extensions.NavigationManagerExtensions.NavigateToForm(navigationManager, (TEOFormExtended)item))">
         <Columns>
             <DxGridDataColumn FieldName="@nameof(TEOFormExtended.CreatedBy)" Caption="Created By" MinWidth="100" />
             <DxGridDataColumn FieldName="@nameof(TEOFormExtended.PreparedBy)" Caption="Prepared By" MinWidth="100" />
@@ -59,17 +59,4 @@
 
     [Parameter]
     public List<TEOFormExtended> Dataset { get; set; } = new();
-
-    public async Task NavigateToForm(TEOFormExtended dataset)
-    {
-
-        if (user.UserSite == dataset.SiteId || await commonUser.HasPermissions("IsAdmin"))
-        {
-            TEO.Models.Extensions.NavigationManagerExtensions.NavigateToForm(navigationManager, (TEOFormExtended)dataset);
-        }
-        else
-        {
-            _snackbar.Add("User not authorized to view this form", Severity.Error);
-        }
-    }
 }

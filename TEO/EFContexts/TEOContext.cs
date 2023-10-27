@@ -20,6 +20,7 @@ public partial class TEOContext : DbContext
     public virtual DbSet<Approval> Approvals { get; set; } = null!;
 
 	public virtual DbSet<Approver> Approvers { get; set; } = null!;
+    public virtual DbSet<ApproverExtended> ApproverExtendeds { get; set; } = null!;
 
 	public virtual DbSet<Attachment> Attachments { get; set; } = null!;
 
