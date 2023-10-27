@@ -28,4 +28,8 @@
         width: 150px;
         height: auto;
     }
+
+    .hide-on-print{
+        display:none;
+    }
 }

@@ -252,24 +252,27 @@
 
                 <ValidationMessage For="() => Value.Attachments" />
             </MudItem>
-            <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
 
-                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(_submitting && !Editable)>
-                    @if (_submitting)
-                    {
-                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                        <MudText Class="ms-2">Submitting... </MudText>
-                    }
-                    else
-                    {
-                        <MudText>Submit TEO</MudText>
-                    }
-                </MudButton>
+            <div class="hide-on-print">
+                <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
 
-                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
+                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(_submitting && !Editable)>
+                        @if (_submitting)
+                        {
+                            <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                            <MudText Class="ms-2">Submitting... </MudText>
+                        }
+                        else
+                        {
+                            <MudText>Submit TEO</MudText>
+                        }
+                    </MudButton>
 
-                <MudButton Variant="Variant.Outlined" Color="Color.Primary">Close TEO</MudButton>
-            </MudItem>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
+
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary">Close TEO</MudButton>
+                </MudItem>
+            </div>
 
         </MudGrid>
         <ValidationSummary />
