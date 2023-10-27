@@ -61,6 +61,10 @@ img.print-only {
     display: none;
 }
 
+.display-on-print {
+    display: none;
+}
+
 @media print {
     html, body {
         height: 100%;
