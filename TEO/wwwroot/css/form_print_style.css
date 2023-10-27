@@ -1,0 +1,31 @@
+﻿
+
+@media print{
+
+    .break-after {
+        display: block;
+        break-after: page;
+        position: relative;
+    }
+
+    .break-before {
+        display: block;
+        break-before: page;
+        position: relative;
+    }
+
+    img.print-only {
+        display: block;
+        width: 150px;
+        height: auto;
+        margin-left: 20px;
+    }
+
+    .fixed-logo {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 150px;
+        height: auto;
+    }
+}
