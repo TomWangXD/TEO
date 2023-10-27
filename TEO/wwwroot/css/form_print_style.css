@@ -8,12 +8,6 @@
         position: relative;
     }
 
-    .break-before {
-        display: block;
-        break-before: page;
-        position: relative;
-    }
-
     img.print-only {
         display: block;
         width: 150px;
@@ -31,5 +25,14 @@
 
     .hide-on-print{
         display:none;
+    }
+
+    .display-on-print{
+        display:block !important;
+    }
+
+    .teo-header {
+        font-size: 38px !important;
+        font-weight: bold !important;
     }
 }

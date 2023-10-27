@@ -17,11 +17,13 @@
         OnInvalidSubmit="InvalidSubmit">
         <DataAnnotationsValidator />
         <MudGrid>
+            <div class="hide-on-print">
                 <MudItem xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
 
                     @*ikik this is annoying but its here for when printing becomes a thing -- needs to have the indium logo. We can hide it later if we desire*@
                     <MudImage Src="images/FormLogo.png" Alt="Indium" Elevation="0" Height="100" />
                 </MudItem>
+            </div>
             <MudItem xs="9" sm="9" md="9" lg="9" xl="9" xxl="9">
                 <MudDatePicker Label="Expiration Date"
                                ReadOnly=true
@@ -33,7 +35,7 @@
                 <ValidationMessage For="() => Value.ExpirationDate" />
             </MudItem>
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
-                <MudText Typo="Typo.h3">Temporary Engineering Order</MudText>
+                <MudText Class="display-on-print teo-header"Typo="Typo.h3">Temporary Engineering Order</MudText>
             </MudItem>
             <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
                 <EmployeePicker Label="Prepared By" @bind-Employees="@Employee" ReadOnly=@(!Editable) />
