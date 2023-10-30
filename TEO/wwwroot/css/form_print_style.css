@@ -1,0 +1,55 @@
+﻿
+
+
+@media print{
+
+    .print-form-container{
+        width: 90% !important;
+    }
+
+    .break-after {
+        display: block;
+        break-after: page;
+        position: relative;
+    }
+
+    img.print-only {
+        display: block;
+        width: 70px;
+        height: auto;
+        margin-left: 20px;
+    }
+
+    .fixed-logo {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 0px;
+        height: auto;
+    }
+
+    .hide-on-print{
+        display:none;
+    }
+
+    .display-on-print{
+        display:block !important;
+    }
+
+    .teo-header {
+        font-size: 38px !important;
+        font-weight: bold !important;
+    }
+    .dx-office-ribbon {
+        border-bottom-color: inherit !important;
+        display: none !important;
+       
+    }
+    .rich-edit-style{
+        height: 65% !important;
+        margin-bottom: -110px !important;
+    }
+    .print-reduce-spacing {
+        margin-bottom: -100px !important;
+    }
+}
