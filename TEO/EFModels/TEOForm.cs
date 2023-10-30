@@ -1,4 +1,5 @@
-﻿using TEO.Modules.CustomValidations;
+﻿using Org.BouncyCastle.Bcpg.OpenPgp;
+using TEO.Modules.CustomValidations;
 
 namespace TEO.EFModels;
 
@@ -101,7 +102,27 @@ public partial class TEOForm
     [StringLength(1000)]
 	public string? FinalDispositionNotes { get; set; }
 
+    [NotMapped]
+    public string? EngineeingEmails { get; set; }
+    [NotMapped]
+    public string? ProductionEmails { get; set; }
+    [NotMapped]
+    public string? RAndDEmails { get; set; }
+    [NotMapped]
+    public string? QualityEmails { get; set; }
+    [NotMapped]
+    public string? CreatedByEmail { get; set; }
+
 	public virtual List<Attachment> Attachments { get; set; } = new();
 
 	public virtual List<Approval> Approvals { get; set; } = new();
+
+    public TEOForm()
+    {
+
+    }
+    public TEOForm(ElsaDocument elsa)
+    {
+
+    }
 }
