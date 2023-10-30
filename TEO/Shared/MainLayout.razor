@@ -8,6 +8,8 @@
 @inject NavigationManager NavigationManager
 @inject Indium.Common.EFContexts.CommonContext context
 @inject Microsoft.Extensions.Configuration.IConfiguration _config
+@inject TEO.Models.Extensions.User user
+@inject Indium.Common.Models.User commonUser
 @*@inject Microsoft.Extensions.Logging.ILogger logger
 *@
 <MudThemeProvider Theme="@MudblazorTheme" />
@@ -39,7 +41,7 @@
                     </main>
                 </Template>
             </DxGridLayoutItem>
-            <DxGridLayoutItem Area="footer" CssClass="layout-item">
+            <DxGridLayoutItem Area="footer" CssClass="layout-item hide-on-print">
                 <Template>
                     <Footer ApplicationID=@AppId />
                 </Template>
@@ -68,6 +70,12 @@
             Name = "Form",
             Text = "Form",
             NavigateUrl = "Form"
+        },
+        new() {
+            Key = "2",
+            Name = "Admin",
+            Text = "Admin",
+            NavigateUrl = "Admin"
         }
     };
     private int? AppId = null;
@@ -114,6 +122,8 @@
         {
             MudblazorTheme = IndiumMudBlazorThemes.IndiumLightTheme_Other;
         }
+
+        user.IsAdmin = await commonUser.HasPermissions("IsAdmin");
 
     }
     protected override void OnInitialized()

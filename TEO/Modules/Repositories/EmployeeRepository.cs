@@ -11,16 +11,26 @@ public class EmployeeRepository : IReadOnlyRepository<CmEmployeeMaster, int>
     {
         contextFactory = _contextFactory;
     }
+
     public async Task<CmEmployeeMaster?> Get(int key)
     {
         using CommonContext context = contextFactory.CreateDbContext();
-        CmEmployeeMaster? value = await context.CmEmployeeMasters.Where(x => x.Id == key).FirstOrDefaultAsync();
+		CmEmployeeMaster? value = await context.CmEmployeeMasters
+			.Where(x => x.Id == key)
+			.Include(x => x.Dept)
+			.AsNoTracking()
+			.FirstOrDefaultAsync();
         return value;
     }
-    public CmEmployeeMaster? GetNa(int key)
+
+	public CmEmployeeMaster? GetNA(int key)
     {
         using CommonContext context = contextFactory.CreateDbContext();
-        CmEmployeeMaster? value = context.CmEmployeeMasters.Where(x => x.Id == key).FirstOrDefault();
+		CmEmployeeMaster? value = context.CmEmployeeMasters
+			.Where(x => x.Id == key)
+			.Include(x => x.Dept)
+			.AsNoTracking()
+			.FirstOrDefault();
         return value;
     }
 

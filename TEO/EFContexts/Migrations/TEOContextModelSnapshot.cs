@@ -82,6 +82,7 @@ namespace TEO.EFContexts.Migrations
                     b.ToTable("Approvers");
                 });
 
+
             modelBuilder.Entity("TEO.EFModels.Attachment", b =>
                 {
                     b.Property<int>("Id")

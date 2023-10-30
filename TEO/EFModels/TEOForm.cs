@@ -1,4 +1,6 @@
-﻿namespace TEO.EFModels;
+﻿using TEO.Modules.CustomValidations;
+
+namespace TEO.EFModels;
 
 [Table("TEOs")]
 public partial class TEOForm
@@ -22,23 +24,35 @@ public partial class TEOForm
 	//----------------------------------------------------------
 
 	[Required]
+    [Display(Name = "Prepared By")]
+    [NotDefault]
 	public int PreparedBy { get; set; }
 
 	[Required]
-	public int SiteId { get; set; }
+    [Display(Name = "Site")]
+    [NotDefault]
+    public int SiteId { get; set; }
 
 	[Required]
-	public int TeoNumber { get; set; }
+    [Display(Name = "TEO Number")]
+    [NotDefault]
+    public int TeoNumber { get; set; }
 
 	[Required]
-	public DateTime StartDate { get; set; }
+    [Display(Name = "Start Date")]
+    [NotDefault]
+    public DateTime StartDate { get; set; }
 
 	[Required]
-	public DateTime StopDate { get; set; }
+    [Display(Name = "Stop Date")]
+    [NotDefault]
+    public DateTime StopDate { get; set; }
 
-	public DateTime ExpirationDate => StartDate.AddDays(90);
+    [Display(Name = "Expiration Date")]
+    public DateTime ExpirationDate => StartDate.AddDays(90);
 
-	[StringLength(20)]
+    [Display(Name = "Machine Id")]
+    [StringLength(20)]
 	public string? MachineId { get; set; }
 
 	[Required]
@@ -46,36 +60,45 @@ public partial class TEOForm
 	public byte[] Title { get; set; } = null!;
 
 	[Required]
-	[MaxLength(1000)]
+    [Display(Name = "Description")]
+    [MaxLength(1000)]
 	public byte[] OrderDescription { get; set; } = null!;
 
 	[Required]
-	[MaxLength(1000)]
-	public byte[] EvaluationProtocol { get; set; } = null!;
+    [Display(Name = "Evaluation Protocol")]
+    [MaxLength(1000)]
+	public byte[] EvalutationProtocol { get; set; } = null!;
 
 	[Required]
-	[MaxLength(1000)]
-	public byte[] PassFailCriteria { get; set; } = null!;
+    [Display(Name = "Pass/Faill Criteria")]
+    [StringLength(1000)]
+	public string PassFailCriteria { get; set; } = null!;
 
 	[Required]
-	[MaxLength(1000)]
-	public byte[] ResultantMaterialHandlingInstructions { get; set; } = null!;
+    [Display(Name = "Handling Instructions for Resultant Material")]
+    [StringLength(1000)]
+	public string ResultantMaterialHandlingInstructions { get; set; } = null!;
 
-	[StringLength(100)]
+    [Display(Name = "IPN Ref")]
+    [StringLength(100)]
 	public string? IPNRef { get; set; } = "GLOBAL";
 
-	[StringLength(100)]
+    [Display(Name = "Job Ref")]
+    [StringLength(100)]
 	public string? JobRef { get; set; }
 
-	[StringLength(100)]
+    [Display(Name = "MRB Number")]
+    [StringLength(100)]
 	public string? MRBNumber { get; set; }
 
 	[StringLength(1000)]
 	public string? Comments { get; set; }
 
-	public bool RAndDSignatureNeeded { get; set; } = false;
+    [Display(Name = "R&D Signature Needed")]
+    public bool RAndDSignatureNeeded { get; set; } = false;
 
-	[StringLength(1000)]
+    [Display(Name = "Final Disposition Notes")]
+    [StringLength(1000)]
 	public string? FinalDispositionNotes { get; set; }
 
 	public virtual List<Attachment> Attachments { get; set; } = new();

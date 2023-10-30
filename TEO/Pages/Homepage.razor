@@ -9,6 +9,11 @@
 @inject IDbContextFactory<CommonContext> CommonDBFactory
 @inject IDbContextFactory<IND_APPContext> InforDBFactory
 @inject MudBlazor.ISnackbar _snackbar
+@inject SiteRepository siteRepository
+@inject TEORepository teoRepository
+@inject Indium.Common.Models.User commonUser
+@inject TEO.Models.Extensions.User user
+@inject FilteredDatasetService filteredDatasetService
 
 @attribute [Authorize(Policy = "User")]
 
@@ -23,7 +28,7 @@
         }
         else
         {
-           <DashboardTable Dataset="@Dataset"/>
+           <DashboardTable Dataset="@filteredDatasetService.AllowedTEOS"/>
         }
     </div>
 </div>
@@ -32,12 +37,12 @@
 @code {
 
     private bool Done = false; 
-    private List<TEOFormExtended> Dataset = new(); 
 
     protected override async Task OnParametersSetAsync()
     {
         try
         {
+            await GetDataset();
             Done = true;
 
         }
@@ -48,19 +53,10 @@
             await _jsRuntime.InvokeVoidAsync("console.error", ex.ToString());
         }
     }
-    protected override async Task OnInitializedAsync()
+
+    private async Task GetDataset()
     {
-        try
-        {
-            TEOContext context = DocumentDBFactory.CreateDbContext();
-            CommonContext commonContext = CommonDBFactory.CreateDbContext();
-            Dataset = await context.TEOExtendeds.ToListAsync();
-        }
-        catch (Exception ex)
-        {
-            _snackbar.Add("An Error Occurred", MudBlazor.Severity.Error);
-            _logger.LogError(ex.ToString());
-            await _jsRuntime.InvokeVoidAsync("console.error", ex.ToString());
-        }
+        filteredDatasetService.AllowedTEOS = await teoRepository.GetAllTEOSExtended();
+        filteredDatasetService.AllowedTEOS = await SiteTEOAccess.FilterSearchResultsBasedOnSite(filteredDatasetService.AllowedTEOS, siteRepository, user, commonUser);
     }
 }
