@@ -277,16 +277,15 @@
                             <MudText>Submit TEO</MudText>
                         }
                     </MudButton>
-                </div>
-            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
-            @if (CanCloseTeo())
-            {
-                <MudButton Variant="Variant.Outlined" Color="Color.Primary">Close TEO</MudButton>
-            }
-            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Print">Print</MudButton>
-        </MudItem>
-
-        </MudGrid>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
+                    @if (CanCloseTeo())
+                    {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary">Close TEO</MudButton>
+                    }
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Print">Print</MudButton>
+                </MudItem>
+            </div>
+       </MudGrid>
         <ValidationSummary />
     </EditForm>
 </div>
