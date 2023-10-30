@@ -7,6 +7,7 @@
 -- ---------------------
 --  08/14/2023 
 --  10/23/2023 - NED - Modified for TEO
+-- 10/30/2023 - fixed 
 -- ===============================================================================
 
 USE [master]
@@ -22,16 +23,15 @@ BEGIN
 	PRINT 'Existing login dropped'
 END
 GO
-/* For security reasons the login is created disabled and with a random password. */
-/****** Object:  Login [svc_TEO]    Script Date: 2023-10-23 2:28:28 PM ******/
-CREATE LOGIN [svc_TEO] WITH PASSWORD=0x0200C56C304A431ABCE6101D5D8B3016719E6D9414D2A4C1777D4EC4F7E8988249143296F4A20ABBFA91AE9AF6ECD3C5A1FCEDD54977CC3F707EF0EB8D08BC5C3BA5EA890EEC HASHED, SID = 0x71A93C4FB57E5E44BE157B12B7729F79, DEFAULT_DATABASE=[master], DEFAULT_LANGUAGE=[us_english], CHECK_EXPIRATION=OFF, CHECK_POLICY=OFF
+--If password is changed, updated login with gui and run 'EXEC sp_help_revlogin' to get updated hash 
+-- Login: svc_TEO
+CREATE LOGIN [svc_TEO] WITH PASSWORD = 0x0200284EB01B9C171C7389315A083FD8F7968417BE5CBBFC5DC6A812A20E03C5B9D457DA0FBA11EB4465F4656CB3DBD8B667DDF05A7E0EE62878AFAA4439B9FD986985890BD7 HASHED, SID = 0xB12F2C5BEEC17041BF7E619CFFBA7D93, DEFAULT_DATABASE = [master], CHECK_POLICY = OFF, CHECK_EXPIRATION = OFF
 GO
 PRINT 'Login created'
 
----Micrometer DB
---USE [TEO]
---GO
---PRINT 'Using TEO Table'
+USE [TEO]
+GO
+PRINT 'Using TEO Table'
 
 IF EXISTS 
     (SELECT [name] 
