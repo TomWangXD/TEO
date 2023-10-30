@@ -24,7 +24,6 @@
         public int SiteId { get; set; }
 
         public int TeoNumber { get; set; }
-        public DateTime ExpirationDate { get; set; }
 
         public DateTime StartDate { get; set; }
 
