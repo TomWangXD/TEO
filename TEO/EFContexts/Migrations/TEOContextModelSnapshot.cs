@@ -82,6 +82,38 @@ namespace TEO.EFContexts.Migrations
                     b.ToTable("Approvers");
                 });
 
+            modelBuilder.Entity("TEO.EFModels.ApproverExtended", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<string>("ApprovalStep")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Employee")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Site")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SiteId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToView("ApproverExtended");
+                });
 
             modelBuilder.Entity("TEO.EFModels.Attachment", b =>
                 {
@@ -208,9 +240,8 @@ namespace TEO.EFContexts.Migrations
                     b.Property<DateTime>("StopDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("TeoNumber")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("TeoNumber")
+                        .HasColumnType("int");
 
                     b.Property<byte[]>("Title")
                         .IsRequired()
@@ -235,6 +266,9 @@ namespace TEO.EFContexts.Migrations
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
@@ -270,6 +304,9 @@ namespace TEO.EFContexts.Migrations
                     b.Property<string>("PreparedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PreparedById")
+                        .HasColumnType("int");
 
                     b.Property<bool>("RAndDSignatureNeeded")
                         .HasColumnType("bit");

@@ -4,22 +4,26 @@
 
 namespace TEO.EFContexts.Migrations
 {
-    public partial class CreateTEOExtendedView : Migration
+    public partial class AddingView : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+
             migrationBuilder.Sql(@"CREATE VIEW[dbo].[TEOFormExtended] AS (
 SELECT TOP (1000) 
 	  [TEOS].[Id]
       ,[TEOS].[Gkey]
       ,cb_emp.[FullName] as [CreatedBy]
+      ,[TEOS].[CreatedBy] as [CreatedById]
       ,[CreatedDate]
       ,mb_emp.[FullName] as [ModifiedBy]
       ,[ModifiedDate]
       ,pb_emp.[FullName] as [PreparedBy]
+      ,[TEOS].[PreparedBy] as [PreparedById]
       ,s.[SiteCode] as [Site]
       ,[TEOS].[SiteId]
       ,[TeoNumber]
+      ,DATEADD(day, 90, [StartDate]) AS [ExperationDate]
       ,[StartDate]
       ,[StopDate]
       ,[MachineId]
@@ -46,6 +50,7 @@ SELECT TOP (1000)
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("DROP VIEW [dbo].[TEOFormExtended]");
             migrationBuilder.Sql("DROP VIEW [dbo].[TEOFormExtended]");
         }
     }
