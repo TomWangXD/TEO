@@ -11,6 +11,8 @@
 @inject IConfiguration config
 @inject NavigationManager navigationManager
 @inject User user
+@inject ILogger<FormComponent> logger
+@inject ISnackbar snackbar
 
 <div class="-print-form-container">
     <EditForm 
@@ -29,7 +31,7 @@
             <MudItem xs="9" sm="9" md="9" lg="9" xl="9" xxl="9">
                 <MudDatePicker Label="Expiration Date"
                                ReadOnly=true
-                               Date="ExperationDate"
+                               Date="ExpirationDate"
                                DateFormat="dd MMM yyyy"
                                Margin="Margin.Dense"
                                Variant="Variant.Outlined"
@@ -140,18 +142,18 @@
                     <DxRichEdit @ref="@Description"
                                 ViewType="ViewType.Simple"
                                 DocumentFormat="DocumentFormat.Rtf"
-                                @bind-DocumentContent="@Value.Title"
+                                @bind-DocumentContent="@Value.OrderDescription"
                              CssClass="w-100 rich-edit-style"
                                 ReadOnly=@(!Editable)
                                 BarMode="BarMode.Toolbar" />
                 </MudItem>
              <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="print-reduce-spacing">
                     <MudText Typo="Typo.h6">Evaluation Protocol:</MudText>
-                    <ValidationMessage For="() => Value.EvalutationProtocol" />
+                    <ValidationMessage For="() => Value.EvaluationProtocol" />
                     <DxRichEdit @ref="@EvaluationProtocol"
                                 ViewType="ViewType.Simple"
                                 DocumentFormat="DocumentFormat.Rtf"
-                                @bind-DocumentContent="@Value.Title"
+                                @bind-DocumentContent="@Value.EvaluationProtocol"
                                 CssClass="w-100 rich-edit-style"
                                 ReadOnly=@(!Editable)
                                 BarMode="BarMode.Toolbar" />
@@ -166,7 +168,7 @@
                     <DxRichEdit @ref="@PassFail"
                                 ViewType="ViewType.Simple"
                                 DocumentFormat="DocumentFormat.Rtf"
-                                @bind-DocumentContent="@Value.Title"
+                                @bind-DocumentContent="@Value.PassFailCriteria"
                                 CssClass="w-100 rich-edit-style"
                                 ReadOnly=@(!Editable)
                                 BarMode="BarMode.Toolbar" />
@@ -174,10 +176,10 @@
                 <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="print-reduce-spacing">
                     <MudText Typo="Typo.h6">Handling instructions for resultant material:</MudText>
                     <ValidationMessage For="() => Value.ResultantMaterialHandlingInstructions" />
-                    <DxRichEdit @ref="@HandlinInstructions"
+                    <DxRichEdit @ref="@HandlingInstructions"
                                 ViewType="ViewType.Simple"
                                 DocumentFormat="DocumentFormat.Rtf"
-                                @bind-DocumentContent="@Value.Title"
+                @bind-DocumentContent="@Value.ResultantMaterialHandlingInstructions"
                                 CssClass="w-100 rich-edit-style"
                                 ReadOnly=@(!Editable)
                                 BarMode="BarMode.Toolbar" />
