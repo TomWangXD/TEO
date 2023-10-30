@@ -23,7 +23,7 @@ SELECT TOP (1000)
       ,s.[SiteCode] as [Site]
       ,[TEOS].[SiteId]
       ,[TeoNumber]
-      ,DATEADD(day, 90, [StartDate]) AS [ExperationDate]
+      ,DATEADD(day, 90, [StartDate]) AS [ExpirationDate]
       ,[StartDate]
       ,[StopDate]
       ,[MachineId]
