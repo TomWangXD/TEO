@@ -11,6 +11,8 @@
 @inject IConfiguration config
 @inject NavigationManager navigationManager
 @inject User user
+@inject TEO.Models.Extensions.User userNew
+@inject TEORepository TeoRepo
 @inject ILogger<FormComponent> logger
 @inject ISnackbar snackbar
 
@@ -279,15 +281,15 @@
                             <MudText>Submit TEO</MudText>
                         }
                     </MudButton>
-
                     <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
-
-                    <MudButton Variant="Variant.Outlined" Color="Color.Primary">Close TEO</MudButton>
+                    @if (CanCloseTeo())
+                    {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary">Close TEO</MudButton>
+                    }
                     <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Print">Print</MudButton>
                 </MudItem>
             </div>
-
-        </MudGrid>
+       </MudGrid>
         <ValidationSummary />
     </EditForm>
 </div>
@@ -491,9 +493,25 @@
     {
         navigationManager.NavigateTo("");
     }
+    private bool CanCloseTeo()
+    {
+        DateTime now = DateTime.UtcNow;
+        //TODO: Change this to Active status once Status objects are set up
+        if (Value.Status == "Active" && Value.StartDate < now && now < Value.ExpirationDate)
+            return true;
+        return false;
+    }
     private async Task CloseTEO()
     {
-
+        bool isAdmin = userNew.IsAdmin ;
+        if (CanCloseTeo() && isAdmin)
+        {
+            //TODO: Change this to Closed Status object once they are set up
+            Value.Status = "Closed";
+            Value.ModifiedBy = user.Employee.Id;
+            Value.ModifiedDate = DateTime.UtcNow;
+            Value = await TeoRepo.Update(Value);
+        }
     }
     private void InvalidSubmit()
     {
