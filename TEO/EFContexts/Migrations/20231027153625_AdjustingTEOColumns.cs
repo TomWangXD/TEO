@@ -9,6 +9,9 @@ namespace TEO.EFContexts.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropColumn(
+                name: "ExpirationDate",
+                table: "TEOs");
 
             migrationBuilder.RenameColumn(
                 name: "EvalutationProtocol",
@@ -18,7 +21,7 @@ namespace TEO.EFContexts.Migrations
             migrationBuilder.AlterColumn<string>(
                 name: "TeoNumber",
                 table: "TEOs",
-                type: "nvarchar(20)",
+                type: "nvarchar(max)",
                 nullable: false,
                 oldClrType: typeof(int),
                 oldType: "int");
@@ -78,6 +81,13 @@ namespace TEO.EFContexts.Migrations
                 oldClrType: typeof(byte[]),
                 oldType: "varbinary(1000)",
                 oldMaxLength: 1000);
+
+            migrationBuilder.AddColumn<DateTime>(
+                name: "ExpirationDate",
+                table: "TEOs",
+                type: "datetime2",
+                nullable: false,
+                defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
         }
     }
 }

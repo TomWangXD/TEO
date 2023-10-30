@@ -12,6 +12,7 @@
 @inject ISnackbar snackbar;
 @inject ILogger<FormComponent> logger
 @inject User user
+@inject NavigationManager navigationManager
 
 @if (Value is not null)
 {
@@ -332,11 +333,11 @@
     }
     private CmSiteMaster? _selectedSite = null;
     private string TeoNum {
-        get => Value.TeoNumber != "0" ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber}" : string.Empty;
+        get => Value.Id != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.Id}" : string.Empty; //Changed this from Value.TeoNumber to Value.Id. SQL can't have 2 incrementing columns, so using the columns that already increments
     }
     private DateTime? ExpirationDate
     {
-        get => Value.ExpirationDate == DateTime.MinValue.AddDays(90) ? null : Value.StartDate;
+        get => Value.ExpirationDate == DateTime.MinValue.AddDays(90) ? null : Value.StartDate.AddDays(90);
     }
     private DateTime? StartDate
     {
@@ -362,7 +363,6 @@
     }
 
     byte[] documentContent;
-    //string filePath = "\\\\app-dev\\D$\\inetpub\\UploadedDocuments\\TEO\\Description.rtf";
 
     private DxRichEdit Title;
     private DxRichEdit Description;
@@ -410,33 +410,25 @@
         }
     }
 
-
-
-
     private async Task Submit()
     {
         _submitting = true;
-        //await Task.Delay(1000);
 
         try
         {
-            Value.TeoNumber = TeoNum;
             Value.CreatedDate = DateTime.UtcNow.ToLocalTime();
             Value.CreatedBy = user.Employee.Id;
-            Value.Status = Statuses.STATUS_PENDING_NEW;
+            Value.Status = Statuses.STATUS_PENDING_NEW; //Currently only set up for a new form
             await Title.SaveDocumentAsync();
             await Description.SaveDocumentAsync();
             await EvaluationProtocol.SaveDocumentAsync();
             await PassFail.SaveDocumentAsync();
             await HandlingInstructions.SaveDocumentAsync();
 
-
-            //Value.EvaluationProtocol = EvaluationProtocol;
-
             await teoRepository.Create(Value);
             
             snackbar.Add("Form submitted Successfully!", Severity.Success);
-            //await Refresh()
+            navigationManager.NavigateTo(string.Empty);
         }
         catch(Exception ex)
         {

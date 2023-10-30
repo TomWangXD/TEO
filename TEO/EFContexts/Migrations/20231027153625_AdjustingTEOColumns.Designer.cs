@@ -138,9 +138,6 @@ namespace TEO.EFContexts.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("getutcdate()");
 
-                    b.Property<DateTime>("ExpirationDate")
-                        .HasColumnType("datetime2");
-
                     b.Property<byte[]>("EvaluationProtocol")
                         .IsRequired()
                         .HasMaxLength(1000)
@@ -241,9 +238,6 @@ namespace TEO.EFContexts.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("ExpirationDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("FinalDispositionNotes")
