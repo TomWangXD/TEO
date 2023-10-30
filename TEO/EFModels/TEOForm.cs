@@ -68,17 +68,17 @@ public partial class TEOForm
 	[Required]
     [Display(Name = "Evaluation Protocol")]
     [MaxLength(1000)]
-	public byte[] EvalutationProtocol { get; set; } = null!;
+	public byte[] EvaluationProtocol { get; set; } = null!;
 
 	[Required]
     [Display(Name = "Pass/Faill Criteria")]
-    [StringLength(1000)]
-	public string PassFailCriteria { get; set; } = null!;
+    [MaxLength(1000)]
+	public byte[] PassFailCriteria { get; set; } = null!;
 
 	[Required]
     [Display(Name = "Handling Instructions for Resultant Material")]
-    [StringLength(1000)]
-	public string ResultantMaterialHandlingInstructions { get; set; } = null!;
+    [MaxLength(1000)]
+	public byte[] ResultantMaterialHandlingInstructions { get; set; } = null!;
 
     [Display(Name = "IPN Ref")]
     [StringLength(100)]
