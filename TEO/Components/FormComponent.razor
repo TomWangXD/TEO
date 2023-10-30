@@ -277,15 +277,21 @@
                         }
                         else
                         {
-                            <MudText>Submit TEO</MudText>
+                            <MudText>@SubmissionToggle</MudText>
                         }
                     </MudButton>
+
+                    @if(Value.Status != Statuses.NEW)
+                    {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Reject">Reject</MudButton>                        
+                    }
+
                     <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
                     @if (CanCloseTeo())
                     {
                         <MudButton Variant="Variant.Outlined" Color="Color.Primary">Close TEO</MudButton>
                     }
-                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Print">Print</MudButton>
+                    <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="Print">Print</MudButton>
                 </MudItem>
             </div>
        </MudGrid>
@@ -365,6 +371,7 @@
 
     private CmEmployeeMaster? _employee = null;
     private string PreparedByForPrint = string.Empty;
+    private string SubmissionToggle = "Submit";
 
     [Required]
     private CmSiteMaster? SelectedSite
@@ -475,14 +482,13 @@
         {
             Value.CreatedDate = DateTime.UtcNow.ToLocalTime();
             Value.CreatedBy = user.Employee.Id;
-            Value.Status = Statuses.NEW; //Currently only set up for a new form
             await Title.SaveDocumentAsync();
             await Description.SaveDocumentAsync();
             await EvaluationProtocol.SaveDocumentAsync();
             await PassFail.SaveDocumentAsync();
             await HandlingInstructions.SaveDocumentAsync();
 
-            await dl.Approve(Value);
+            await dl.Approve(Value, user, Statuses.APPROVED);
 
             snackbar.Add("Form submitted Successfully!", Severity.Success);
             navigationManager.NavigateTo(string.Empty);
@@ -495,15 +501,21 @@
         }        
 
     }
+    private async Task Reject()
+    {
+        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, config, logger);
+        await dl.Reject(Value, user, Statuses.REJECTED);
+    }
+
     private async Task Cancel()
     {
-        navigationManager.NavigateTo("");
+        navigationManager.NavigateTo(string.Empty);
     }
     private bool CanCloseTeo()
     {
         DateTime now = DateTime.UtcNow;
-        //TODO: Change this to Active status once Status objects are set up
-        if (Value.Status == "Active" && Value.StartDate < now && now < Value.ExpirationDate)
+
+        if (Value.Status == Statuses.ACTIVE && Value.StartDate < now && now < Value.ExpirationDate)
             return true;
         return false;
     }
@@ -512,8 +524,7 @@
         bool isAdmin = userNew.IsAdmin ;
         if (CanCloseTeo() && isAdmin)
         {
-            //TODO: Change this to Closed Status object once they are set up
-            Value.Status = "Closed";
+            Value.Status = Statuses.CLOSED;
             Value.ModifiedBy = user.Employee.Id;
             Value.ModifiedDate = DateTime.UtcNow;
             Value = await TeoRepo.Update(Value);
@@ -528,8 +539,17 @@
     {
         await jsRuntime.InvokeVoidAsync("printPage");
     }
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnParametersSetAsync()
     {
+        if(Value.Id == 0)
+        {
+            SubmissionToggle =  "Submit";
+            Value.Status = Statuses.NEW;
+        }
+        else
+        {
+            SubmissionToggle = "Approve";
+        }
         
     }
 }

@@ -297,9 +297,9 @@ namespace TEO.EFContexts.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("PassFailCriteria")
+                    b.Property<byte[]>("PassFailCriteria")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<string>("PreparedBy")
                         .IsRequired()
@@ -311,9 +311,9 @@ namespace TEO.EFContexts.Migrations
                     b.Property<bool>("RAndDSignatureNeeded")
                         .HasColumnType("bit");
 
-                    b.Property<string>("ResultantMaterialHandlingInstructions")
+                    b.Property<byte[]>("ResultantMaterialHandlingInstructions")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<string>("Site")
                         .IsRequired()

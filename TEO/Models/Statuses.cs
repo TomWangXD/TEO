@@ -21,6 +21,8 @@ namespace TEO.Models
 
         public const string CLOSED = "Closed";
         public const string COMPLETE = "Complete";
-        public const string SIGNED = "Signed";
+        public const string APPROVED = "Approved";
+        public const string REJECTED = "Rejected";
+        public const string ACTIVE = "Active";
     }
 }

@@ -64,6 +64,9 @@ namespace TEO.DataTransferObjects
         public string? CreatedByEmail { get; set; }
         public string EmailAPI { get; set; }
         public string AppLocation { get; set; }
+        public List<Attachment> Attachments { get; set; } = new();
+
+        public List<Approval> Approvals { get; set; } = new();
 
         public ElsaDocument()
         {
@@ -97,6 +100,8 @@ namespace TEO.DataTransferObjects
             Comments = teo.Comments;
             FinalDispositionNotes = teo.FinalDispositionNotes;
             RAndDSignatureNeeded = teo.RAndDSignatureNeeded;
+            Attachments = teo.Attachments;
+            Approvals = teo.Approvals;
         }
     }
 }

@@ -88,7 +88,8 @@ public class TEORepository : IRepository<TEOForm, Guid>
 		else
 		{
 			using TEOContext context = contextFactory.CreateDbContext();
-			context.Entry(document).State = EntityState.Modified;
+			//context.Entry(document).State = EntityState.Modified;
+		    context.Update(document);
 			await context.SaveChangesAsync();
 
 			return document;
