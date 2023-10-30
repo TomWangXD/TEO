@@ -10,6 +10,7 @@
 @inject IConfiguration config
 @inject NavigationManager navigationManager
 @inject User user
+@inject TEO.Models.Extensions.User userNew
 @inject TEORepository TeoRepo
 
 <div class="-print-form-container">
@@ -456,7 +457,7 @@
     }
     private async Task CloseTEO()
     {
-        bool isAdmin = await user.HasPermissions("Admin");
+        bool isAdmin = userNew.IsAdmin ;
         if (CanCloseTeo() && isAdmin)
         {
             //TODO: Change this to Closed Status object once they are set up
