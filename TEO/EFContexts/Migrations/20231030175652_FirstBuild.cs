@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace TEO.EFContexts.Migrations
 {
-    public partial class InitialMigration : Migration
+    public partial class FirstBuild : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -17,7 +17,8 @@ namespace TEO.EFContexts.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     EmployeeId = table.Column<int>(type: "int", nullable: false),
                     SiteId = table.Column<int>(type: "int", nullable: false),
-                    ApprovalStep = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
+                    ApprovalStep = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -35,6 +36,7 @@ namespace TEO.EFContexts.Migrations
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "getutcdate()"),
                     ModifiedBy = table.Column<int>(type: "int", nullable: true),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     PreparedBy = table.Column<int>(type: "int", nullable: false),
                     SiteId = table.Column<int>(type: "int", nullable: false),
                     TeoNumber = table.Column<int>(type: "int", nullable: false),
@@ -43,9 +45,9 @@ namespace TEO.EFContexts.Migrations
                     MachineId = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
                     Title = table.Column<byte[]>(type: "varbinary(1000)", maxLength: 1000, nullable: false),
                     OrderDescription = table.Column<byte[]>(type: "varbinary(1000)", maxLength: 1000, nullable: false),
-                    EvalutationProtocol = table.Column<byte[]>(type: "varbinary(1000)", maxLength: 1000, nullable: false),
-                    PassFailCriteria = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: false),
-                    ResultantMaterialHandlingInstructions = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: false),
+                    EvaluationProtocol = table.Column<byte[]>(type: "varbinary(1000)", maxLength: 1000, nullable: false),
+                    PassFailCriteria = table.Column<byte[]>(type: "varbinary(1000)", maxLength: 1000, nullable: false),
+                    ResultantMaterialHandlingInstructions = table.Column<byte[]>(type: "varbinary(1000)", maxLength: 1000, nullable: false),
                     IPNRef = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     JobRef = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     MRBNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
