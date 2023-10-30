@@ -47,7 +47,7 @@ internal static class CreateTEOData
 		{
 			 Id = id,
 			 Gkey = gkey ?? Guid.NewGuid(),
-			 //TeoNumber = id,
+			 TeoNumber = id,
 			 Comments = comments ?? "I am a comment",
 			 StartDate = DateTime.UtcNow,
 			 StopDate = DateTime.UtcNow.AddDays(10)

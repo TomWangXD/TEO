@@ -413,6 +413,7 @@
     private async Task Submit()
     {
         _submitting = true;
+        await Task.Delay(1000);
 
         try
         {
