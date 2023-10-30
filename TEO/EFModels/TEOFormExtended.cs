@@ -33,9 +33,9 @@
 
         public string? MachineId { get; set; }
 
-        public string PassFailCriteria { get; set; } = null!;
+        public byte[] PassFailCriteria { get; set; } = null!;
 
-        public string ResultantMaterialHandlingInstructions { get; set; } = null!;
+        public byte[] ResultantMaterialHandlingInstructions { get; set; } = null!;
 
         public string? IPNRef { get; set; } = "GLOBAL";
 

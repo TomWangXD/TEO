@@ -31,16 +31,17 @@ namespace TEO.DataTransferObjects
         public DateTime ExpirationDate { get; set; }
 
         public string? MachineId { get; set; }
+        public bool RAndDSignatureNeeded { get; set; }
 
         public byte[] Title { get; set; } = null!;
 
         public byte[] OrderDescription { get; set; } = null!;
 
-        public byte[] EvalutationProtocol { get; set; } = null!;
+        public byte[] EvaluationProtocol { get; set; } = null!;
 
-        public string PassFailCriteria { get; set; } = null!;
+        public byte[] PassFailCriteria { get; set; } = null!;
 
-        public string ResultantMaterialHandlingInstructions { get; set; } = null!;
+        public byte[] ResultantMaterialHandlingInstructions { get; set; } = null!;
 
         public string? IPNRef { get; set; }
 
@@ -49,8 +50,6 @@ namespace TEO.DataTransferObjects
         public string? MRBNumber { get; set; }
 
         public string? Comments { get; set; }
-
-        public bool RAndDSignatureNeeded { get; set; } = false;
 
         public string? FinalDispositionNotes { get; set; }
 
@@ -73,7 +72,31 @@ namespace TEO.DataTransferObjects
 
         public ElsaDocument(TEOForm teo)
         {
-
+            Id = teo.Id;
+            Gkey = teo.Gkey;
+            CreatedBy = teo.CreatedBy;
+            CreatedDate = teo.CreatedDate;
+            ModifiedBy = teo.ModifiedBy;
+            ModifiedDate = teo.ModifiedDate;
+            Status = teo.Status;
+            PreparedBy = teo.PreparedBy;
+            SiteId = teo.SiteId;
+            TeoNumber = teo.TeoNumber;
+            StartDate = teo.StartDate;
+            StopDate = teo.StopDate;
+            ExpirationDate = teo.ExpirationDate;
+            MachineId = teo.MachineId;
+            Title = teo.Title;
+            EvaluationProtocol = teo.EvaluationProtocol;
+            OrderDescription = teo.OrderDescription;
+            PassFailCriteria = teo.PassFailCriteria;
+            ResultantMaterialHandlingInstructions = teo.ResultantMaterialHandlingInstructions;
+            IPNRef = teo.IPNRef;
+            JobRef = teo.JobRef;
+            MRBNumber = teo.MRBNumber;
+            Comments = teo.Comments;
+            FinalDispositionNotes = teo.FinalDispositionNotes;
+            RAndDSignatureNeeded = teo.RAndDSignatureNeeded;
         }
     }
 }

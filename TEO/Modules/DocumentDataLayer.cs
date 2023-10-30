@@ -1,21 +1,21 @@
 ﻿
+using NPOI.OpenXmlFormats.Dml;
+
 namespace TEO.Modules
 {
     public class DocumentDataLayer
     {
-        private readonly IDbContextFactory<TEOContext> _contextFactory;
         private readonly EmployeeRepository _employeeRepository;
+        private readonly TEORepository _teoRepository;
         private readonly ApproverRepository _approverRepository;
-        private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IConfiguration _config;
         public readonly ILogger _logger;
 
-        public DocumentDataLayer(IDbContextFactory<TEOContext> contextFactory, EmployeeRepository employeeRepository, ApproverRepository approverRepository, IHttpContextAccessor httpContextAccessor, IConfiguration config, ILogger logger)
+        public DocumentDataLayer(TEORepository teoRepository, EmployeeRepository employeeRepository, ApproverRepository approverRepository, IConfiguration config, ILogger logger)
         {
-            _contextFactory = contextFactory;
+            _teoRepository = teoRepository;
             _employeeRepository = employeeRepository;
             _approverRepository = approverRepository;
-            _httpContextAccessor = httpContextAccessor;
             _config = config;
             _logger = logger;
         }
@@ -75,7 +75,14 @@ namespace TEO.Modules
             elsaDocument.AppLocation = _config["AppLocation"] ?? "";
             elsaDocument.EmailAPI = _config["APIs:EmailAPI"] ?? "";
             content = await GetWorkflowEngineResponseAsync(elsaDocument);
-            elsaDocument = await ParseWorkflowEngineResponseAsync<ElsaDocument>(content);
+            try
+            {
+                elsaDocument = await ParseWorkflowEngineResponseAsync<ElsaDocument>(content);
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+            }
 
             TEOForm updatedDocument = new(elsaDocument);
             updatedDocument = await SaveProject(updatedDocument);
@@ -94,7 +101,7 @@ namespace TEO.Modules
                 System.Text.Encoding.UTF8,
                 "application/json"
             );
-            HttpResponseMessage response = await client.PostAsync(_config["APIs:WorkflowEngine"] + _config["WorkflowEndpoints:Default"], content);
+            HttpResponseMessage response = await client.PostAsync(_config["APIs:WorkflowEngine"] + "/TEOWorkflow", content);
             if (!response.IsSuccessStatusCode)
             {
                 throw new Exception("Invalid response from workflow engine");
@@ -109,9 +116,9 @@ namespace TEO.Modules
             return JsonConvert.DeserializeObject<T>(stringContent);
         }
 
-        public async Task<TEOForm>SaveProject(TEOForm document)
+        public async Task<TEOForm> SaveProject(TEOForm document)
         {
-            return new TEOForm();
+            return await _teoRepository.Update(document);
         }
 
 

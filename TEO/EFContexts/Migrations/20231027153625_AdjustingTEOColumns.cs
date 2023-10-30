@@ -9,9 +9,6 @@ namespace TEO.EFContexts.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "ExpirationDate",
-                table: "TEOs");
 
             migrationBuilder.RenameColumn(
                 name: "EvalutationProtocol",
@@ -26,25 +23,46 @@ namespace TEO.EFContexts.Migrations
                 oldClrType: typeof(int),
                 oldType: "int");
 
-            migrationBuilder.AlterColumn<byte[]>(
-                name: "ResultantMaterialHandlingInstructions",
+            migrationBuilder.AddColumn<byte[]>(
+                name: "NewResultantMaterialHandlingInstructions",
                 table: "TEOs",
                 type: "varbinary(1000)",
                 maxLength: 1000,
                 nullable: false,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(1000)",
-                oldMaxLength: 1000);
+                defaultValue: "");
 
-            migrationBuilder.AlterColumn<byte[]>(
-                name: "PassFailCriteria",
+            migrationBuilder.Sql("UPDATE TEOs SET NewResultantMaterialHandlingInstructions = CAST(ResultantMaterialHandlingInstructions AS varbinary(1000))");
+
+            migrationBuilder.DropColumn(
+                name: "ResultantMaterialHandlingInstructions",
+                table: "TEOs");
+
+            migrationBuilder.RenameColumn(
+                name: "NewResultantMaterialHandlingInstructions",
+                table: "TEOs",
+                newName: "ResultantMaterialHandlingInstructions");
+
+
+            migrationBuilder.AddColumn<byte[]>(
+                name: "NewPassFailCriteria",
                 table: "TEOs",
                 type: "varbinary(1000)",
                 maxLength: 1000,
                 nullable: false,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(1000)",
-                oldMaxLength: 1000);
+                defaultValue: "");
+
+
+            migrationBuilder.Sql("UPDATE TEOs SET NewPassFailCriteria = CAST(PassFailCriteria AS varbinary(1000))");
+            
+            
+            migrationBuilder.DropColumn(
+                name: "PassFailCriteria",
+                table: "TEOs");
+
+            migrationBuilder.RenameColumn(
+                name: "NewPassFailCriteria",
+                table: "TEOs",
+                newName: "PassFailCriteria");
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
@@ -62,32 +80,45 @@ namespace TEO.EFContexts.Migrations
                 oldClrType: typeof(string),
                 oldType: "nvarchar(max)");
 
-            migrationBuilder.AlterColumn<string>(
+
+            migrationBuilder.AddColumn<string>(
+                name: "NewResultantMaterialHandlingInstructions",
+                table: "TEOs",
+                type: "nvarchar(1000)",
+                maxLength: 1000,
+                nullable: false,
+                defaultValue: "");
+
+            migrationBuilder.Sql("UPDATE TEOs SET NewResultantMaterialHandlingInstructions = CAST(ResultantMaterialHandlingInstructions AS nvarchar(1000))");
+
+            migrationBuilder.DropColumn(
                 name: "ResultantMaterialHandlingInstructions",
-                table: "TEOs",
-                type: "nvarchar(1000)",
-                maxLength: 1000,
-                nullable: false,
-                oldClrType: typeof(byte[]),
-                oldType: "varbinary(1000)",
-                oldMaxLength: 1000);
+                table: "TEOs");
 
-            migrationBuilder.AlterColumn<string>(
+            migrationBuilder.RenameColumn(
+                name: "NewResultantMaterialHandlingInstructions",
+                table: "TEOs",
+                newName: "ResultantMaterialHandlingInstructions");
+
+            migrationBuilder.AddColumn<string>(
+                       name: "NewPassFailCriteria",
+                       table: "TEOs",
+                       type: "nvarchar(1000)",
+                       maxLength: 1000,
+                       nullable: false,
+                       defaultValue: "");
+
+            migrationBuilder.Sql("UPDATE TEOs SET NewPassFailCriteria = CAST(PassFailCriteria AS nvarchar(1000))");
+
+            migrationBuilder.DropColumn(
                 name: "PassFailCriteria",
-                table: "TEOs",
-                type: "nvarchar(1000)",
-                maxLength: 1000,
-                nullable: false,
-                oldClrType: typeof(byte[]),
-                oldType: "varbinary(1000)",
-                oldMaxLength: 1000);
+                table: "TEOs");
 
-            migrationBuilder.AddColumn<DateTime>(
-                name: "ExpirationDate",
+            migrationBuilder.RenameColumn(
+                name: "NewPassFailCriteria",
                 table: "TEOs",
-                type: "datetime2",
-                nullable: false,
-                defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
+                newName: "PassFailCriteria");
+
         }
     }
 }
