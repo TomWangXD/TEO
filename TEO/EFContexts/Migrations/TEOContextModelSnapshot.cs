@@ -137,7 +137,7 @@ namespace TEO.EFContexts.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("getutcdate()");
 
-                    b.Property<byte[]>("EvalutationProtocol")
+                    b.Property<byte[]>("EvaluationProtocol")
                         .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("varbinary(1000)");
@@ -178,10 +178,10 @@ namespace TEO.EFContexts.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("varbinary(1000)");
 
-                    b.Property<string>("PassFailCriteria")
+                    b.Property<byte[]>("PassFailCriteria")
                         .IsRequired()
                         .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasColumnType("varbinary(1000)");
 
                     b.Property<int>("PreparedBy")
                         .HasColumnType("int");
@@ -189,10 +189,10 @@ namespace TEO.EFContexts.Migrations
                     b.Property<bool>("RAndDSignatureNeeded")
                         .HasColumnType("bit");
 
-                    b.Property<string>("ResultantMaterialHandlingInstructions")
+                    b.Property<byte[]>("ResultantMaterialHandlingInstructions")
                         .IsRequired()
                         .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasColumnType("varbinary(1000)");
 
                     b.Property<int>("SiteId")
                         .HasColumnType("int");
@@ -208,8 +208,9 @@ namespace TEO.EFContexts.Migrations
                     b.Property<DateTime>("StopDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("TeoNumber")
-                        .HasColumnType("int");
+                    b.Property<string>("TeoNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<byte[]>("Title")
                         .IsRequired()
