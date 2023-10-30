@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace TEO.EFContexts.Migrations
 {
-    public partial class InitalBuild : Migration
+    public partial class FirstBuild : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {

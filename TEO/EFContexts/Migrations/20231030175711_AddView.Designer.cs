@@ -12,8 +12,8 @@ using TEO.EFContexts;
 namespace TEO.EFContexts.Migrations
 {
     [DbContext(typeof(TEOContext))]
-    [Migration("20231030170545_InitalBuild")]
-    partial class InitalBuild
+    [Migration("20231030175711_AddView")]
+    partial class AddView
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {

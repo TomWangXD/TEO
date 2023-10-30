@@ -50,11 +50,11 @@ public class DocumentDesignTimeDbContextFactory : IDesignTimeDbContextFactory<TE
         var optionsBuilder = new DbContextOptionsBuilder<TEOContext>();
         if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Local")
         {
-            optionsBuilder.UseSqlServer("Server=localhost;Database=InspectionLogList;Trusted_Connection=True;MultipleActiveResultSets=True;");
+            optionsBuilder.UseSqlServer("Server=localhost;Database=TEO;Trusted_Connection=True;MultipleActiveResultSets=True;");
         }
         else
         {
-            optionsBuilder.UseSqlServer("Server=app-db-dev;Database=InspectionLogList;Trusted_Connection=True;MultipleActiveResultSets=True;");
+            optionsBuilder.UseSqlServer("Server=app-db-dev;Database=TEO;Trusted_Connection=True;MultipleActiveResultSets=True;");
         }
 
         return new TEOContext(optionsBuilder.Options);
