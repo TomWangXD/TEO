@@ -17,7 +17,7 @@ namespace TEO.Models
             _commonDBFactory = commonDBFactory;
             _config = config;
         }
-        public string Site { get; set; }
+        public string Site { get; set; } = string.Empty;
         public string PreparerEmail { get; set; } = string.Empty;
         public DateTime SevenDaysBefore => ExpirationDate.AddDays(-7);
         public DateTime TwoDaysAfter => ExpirationDate.AddDays(2);
@@ -25,6 +25,8 @@ namespace TEO.Models
         public DateTime SixDaysAfter => ExpirationDate.AddDays(6);
         public string FullTeoNum => $"{Site}-{TeoNumber}";
         public string AppLocation => _config["AppLocation"] ?? string.Empty;
+        public string EmailApi => _config["APIs:EmailAPI"] ?? string.Empty;
+        public string ExpirationDateString => ExpirationDate.ToString("dd MMM yyyy  hh:mm tt (K) ");
 
 
         public TEOFormElsaLong Init(TEOForm form)
@@ -55,9 +57,16 @@ namespace TEO.Models
             FinalDispositionNotes = form.FinalDispositionNotes;
             Attachments = form.Attachments;
             Approvals = form.Approvals;
-            CommonContext context = _commonDBFactory.CreateDbContext();
-            Site = context.CmSiteMasters.Where(x => x.Id == form.Id).Select(x => x.SiteCode).FirstOrDefault() ?? string.Empty;
-            PreparerEmail = context.CmEmployeeMasters.Where(x => x.Id == PreparedBy).Select(x => x.Email).FirstOrDefault() ?? string.Empty;
+            try
+            {
+                CommonContext context = _commonDBFactory.CreateDbContext();
+                Site = context.CmSiteMasters.Where(x => x.Id == form.Id).Select(x => x.SiteCode).FirstOrDefault() ?? string.Empty;
+                PreparerEmail = context.CmEmployeeMasters.Where(x => x.Id == PreparedBy).Select(x => x.Email).FirstOrDefault() ?? string.Empty;
+            }
+            catch (Exception ex)
+            {
+                
+            }
             return this;
         }
         public TEOForm ToForm()
@@ -92,6 +101,39 @@ namespace TEO.Models
                 Approvals = this.Approvals
             };
          
+        }
+        public async Task<TEOForm> SendToElsa()
+        {
+            HttpContent response = await GetWorkflowEngineResponseAsync<TEOFormElsaLong>(this);
+            TEOForm ResponseForm = await ParseWorkflowEngineResponseAsync<TEOFormElsaLong>(response);
+            return ResponseForm;
+
+        }
+
+        public async Task<HttpContent> GetWorkflowEngineResponseAsync<T>(T item)
+        {
+            HttpClient client = new(new HttpClientHandler() { UseDefaultCredentials = true });
+            client.DefaultRequestHeaders.Accept.Clear();
+            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+            StringContent content = new(
+                System.Text.Json.JsonSerializer.Serialize(item),
+                System.Text.Encoding.UTF8,
+                "application/json"
+            );
+            HttpResponseMessage response = await client.PostAsync(_config["APIs:WorkflowEngine"] + _config["WorkflowEndpoints:Default"], content);
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new Exception("Invalid response from workflow engine");
+            }
+            return response.Content;
+        }
+
+        public async Task<TEOForm> ParseWorkflowEngineResponseAsync<T>(HttpContent content)
+        {
+            String stringContent = await content.ReadAsStringAsync();
+
+            return JsonConvert.DeserializeObject<TEOForm>(stringContent);
         }
 
     }
