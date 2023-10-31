@@ -82,6 +82,38 @@ namespace TEO.EFContexts.Migrations
                     b.ToTable("Approvers");
                 });
 
+            modelBuilder.Entity("TEO.EFModels.ApproverExtended", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<string>("ApprovalStep")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Employee")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Site")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SiteId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToView("ApproverExtended");
+                });
 
             modelBuilder.Entity("TEO.EFModels.Attachment", b =>
                 {
@@ -137,7 +169,7 @@ namespace TEO.EFContexts.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("getutcdate()");
 
-                    b.Property<byte[]>("EvalutationProtocol")
+                    b.Property<byte[]>("EvaluationProtocol")
                         .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("varbinary(1000)");
@@ -178,10 +210,10 @@ namespace TEO.EFContexts.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("varbinary(1000)");
 
-                    b.Property<string>("PassFailCriteria")
+                    b.Property<byte[]>("PassFailCriteria")
                         .IsRequired()
                         .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasColumnType("varbinary(1000)");
 
                     b.Property<int>("PreparedBy")
                         .HasColumnType("int");
@@ -189,10 +221,10 @@ namespace TEO.EFContexts.Migrations
                     b.Property<bool>("RAndDSignatureNeeded")
                         .HasColumnType("bit");
 
-                    b.Property<string>("ResultantMaterialHandlingInstructions")
+                    b.Property<byte[]>("ResultantMaterialHandlingInstructions")
                         .IsRequired()
                         .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasColumnType("varbinary(1000)");
 
                     b.Property<int>("SiteId")
                         .HasColumnType("int");
@@ -235,6 +267,9 @@ namespace TEO.EFContexts.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
@@ -269,6 +304,9 @@ namespace TEO.EFContexts.Migrations
                     b.Property<string>("PreparedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PreparedById")
+                        .HasColumnType("int");
 
                     b.Property<bool>("RAndDSignatureNeeded")
                         .HasColumnType("bit");

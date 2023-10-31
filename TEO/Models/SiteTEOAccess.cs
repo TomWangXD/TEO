@@ -13,7 +13,6 @@ namespace TEO.Models
         public const string MYP = "MYP";
 
 
-
         public static List<string> GetAllAvailableSites()
         {
             return new List<string>()
@@ -72,7 +71,7 @@ namespace TEO.Models
                 AllowedTEOS.AddRange(AllowedTEOSForSite);
             }
             //If user is part of MYP, allow them to view TEOS affiliated with this site as well
-            if (MYP_SiteId == user.UserSite) 
+            if (MYP_SiteId == user.UserSite)
             {
                 List<TEOFormExtended> AllowedTEOSForSite = TEOS.Where(x => x.SiteId.Equals(MYP_SiteId)).DistinctBy(x => x).ToList();
                 AllowedTEOS.AddRange(AllowedTEOSForSite);

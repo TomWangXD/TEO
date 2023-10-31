@@ -4,7 +4,7 @@
 
 namespace TEO.EFContexts.Migrations
 {
-    public partial class CreateTEOExtendedView : Migration
+    public partial class AddView : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -13,13 +13,16 @@ SELECT TOP (1000)
 	  [TEOS].[Id]
       ,[TEOS].[Gkey]
       ,cb_emp.[FullName] as [CreatedBy]
+      ,[TEOS].[CreatedBy] as [CreatedById]
       ,[CreatedDate]
       ,mb_emp.[FullName] as [ModifiedBy]
       ,[ModifiedDate]
       ,pb_emp.[FullName] as [PreparedBy]
+      ,[TEOS].[PreparedBy] as [PreparedById]
       ,s.[SiteCode] as [Site]
       ,[TEOS].[SiteId]
       ,[TeoNumber]
+      ,DATEADD(day, 90, [StartDate]) AS [ExperationDate]
       ,[StartDate]
       ,[StopDate]
       ,[MachineId]
@@ -42,6 +45,7 @@ SELECT TOP (1000)
   ON s.Id = [TEOS].SiteId
 
   )");
+
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)

@@ -10,8 +10,10 @@
 @inject IDbContextFactory<IND_APPContext> InforDBFactory
 @inject MudBlazor.ISnackbar _snackbar
 @inject SiteRepository siteRepository
+@inject TEORepository teoRepository
 @inject Indium.Common.Models.User commonUser
 @inject TEO.Models.Extensions.User user
+@inject FilteredDatasetService filteredDatasetService
 
 @attribute [Authorize(Policy = "User")]
 
@@ -26,7 +28,7 @@
         }
         else
         {
-           <DashboardTable Dataset="@Dataset"/>
+           <DashboardTable Dataset="@filteredDatasetService.AllowedTEOS"/>
         }
     </div>
 </div>
@@ -35,7 +37,6 @@
 @code {
 
     private bool Done = false; 
-    private List<TEOFormExtended> Dataset = new(); 
 
     protected override async Task OnParametersSetAsync()
     {
@@ -55,8 +56,7 @@
 
     private async Task GetDataset()
     {
-        TEOContext context = DocumentDBFactory.CreateDbContext();
-        Dataset = await context.TEOExtendeds.ToListAsync();
-        Dataset = await SiteTEOAccess.FilterSearchResultsBasedOnSite(Dataset, siteRepository, user, commonUser);
+        filteredDatasetService.AllowedTEOS = await teoRepository.GetAllTEOSExtended();
+        filteredDatasetService.AllowedTEOS = await SiteTEOAccess.FilterSearchResultsBasedOnSite(filteredDatasetService.AllowedTEOS, siteRepository, user, commonUser);
     }
 }

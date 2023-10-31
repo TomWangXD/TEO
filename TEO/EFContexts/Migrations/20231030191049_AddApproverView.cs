@@ -4,17 +4,17 @@
 
 namespace TEO.EFContexts.Migrations
 {
-    public partial class CreateApproverExtendedView : Migration
+    public partial class AddApproverView : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.Sql(@"CREATE VIEW [dbo].[ApproverExtended] AS (
                 SELECT TOP (1000)
-	            [TEO].[Id]
+                [TEO].[Id]
                 ,emp.[FullName] AS [Employee]
-	            ,[TEO].[EmployeeId]
+                ,[TEO].[EmployeeId]
                 ,s.[SiteCode] AS [Site]
-	            ,[TEO].[SiteId] 
+                ,[TEO].[SiteId] 
                 ,[TEO].[ApprovalStep]
                 ,[TEO].[IsDeleted]
             FROM [TEO].[dbo].[Approvers] as TEO
@@ -25,6 +25,7 @@ namespace TEO.EFContexts.Migrations
             ORDER BY s.[SiteCode] ASC
             )");
         }
+
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
