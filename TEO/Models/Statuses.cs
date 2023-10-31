@@ -13,5 +13,6 @@ namespace TEO.Models
         public const string COMPLETED = "Completed";
         public const string ERROR = "Document Error";
         public const string APPROVED = "Approved";
+        public const string CLOSED = "Closed";
     }
 }

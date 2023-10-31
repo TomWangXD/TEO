@@ -37,7 +37,6 @@
         <PackageReference Include="System.Runtime.InteropServices" Version="4.3.0" />
     </ItemGroup>
     <ItemGroup>
-        <Folder Include="Controllers\" />
         <Folder Include="EFContexts\Migrations\" />
         <Folder Include="Workflow\" />
     </ItemGroup>

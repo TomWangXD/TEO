@@ -10,10 +10,12 @@ namespace TEO.Models
 {
     public class TEOFormElsaLong : TEOForm
     {
+        private readonly ILogger _logger;
         private readonly IDbContextFactory<CommonContext> _commonDBFactory;
         private readonly IConfiguration _config;
-        public TEOFormElsaLong(IDbContextFactory<CommonContext> commonDBFactory, IConfiguration config)
+        public TEOFormElsaLong(ILogger<TEOFormElsaLong> logger, IDbContextFactory<CommonContext> commonDBFactory, IConfiguration config)
         {
+            _logger = logger;
             _commonDBFactory = commonDBFactory;
             _config = config;
         }
@@ -65,7 +67,7 @@ namespace TEO.Models
             }
             catch (Exception ex)
             {
-                
+                _logger.LogError(ex.ToString());
             }
             return this;
         }
@@ -104,9 +106,14 @@ namespace TEO.Models
         }
         public async Task<TEOForm> SendToElsa()
         {
+            TEOForm Retort = this.ToForm();
             HttpContent response = await GetWorkflowEngineResponseAsync<TEOFormElsaLong>(this);
-            TEOForm ResponseForm = await ParseWorkflowEngineResponseAsync<TEOFormElsaLong>(response);
-            return ResponseForm;
+            TEOFormElsaLong? ResponseForm = await ParseWorkflowEngineResponseAsync<TEOFormElsaLong>(response);
+            if (ResponseForm is not null)
+            {
+                Retort = ResponseForm.ToForm();
+            }
+            return Retort;
 
         }
 
@@ -129,11 +136,11 @@ namespace TEO.Models
             return response.Content;
         }
 
-        public async Task<TEOForm> ParseWorkflowEngineResponseAsync<T>(HttpContent content)
+        public async Task<TEOFormElsaLong?> ParseWorkflowEngineResponseAsync<T>(HttpContent content)
         {
             String stringContent = await content.ReadAsStringAsync();
 
-            return JsonConvert.DeserializeObject<TEOForm>(stringContent);
+            return JsonConvert.DeserializeObject<TEOFormElsaLong>(stringContent);
         }
 
     }
