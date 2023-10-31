@@ -1,6 +1,7 @@
 ﻿using Indium.Common.Models.SDRequestResponse;
 using Indium.Common.Models.SDTemplateResponse;
 using Indium.Components.Form;
+using Microsoft.AspNetCore.Components;
 using NPOI.SS.Formula.Functions;
 using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
@@ -13,18 +14,20 @@ namespace TEO.Models
         private readonly ILogger _logger;
         private readonly IDbContextFactory<CommonContext> _commonDBFactory;
         private readonly IConfiguration _config;
-        public TEOFormElsaLong(ILogger<TEOFormElsaLong> logger, IDbContextFactory<CommonContext> commonDBFactory, IConfiguration config)
+        private readonly NavigationManager _navMan;
+        public TEOFormElsaLong(ILogger<TEOFormElsaLong> logger, IDbContextFactory<CommonContext> commonDBFactory, IConfiguration config, NavigationManager navMan)
         {
             _logger = logger;
             _commonDBFactory = commonDBFactory;
             _config = config;
+            _navMan = navMan;
         }
         public string Site { get; set; } = string.Empty;
         public string PreparerEmail { get; set; } = string.Empty;
-        public DateTime SevenDaysBefore => ExpirationDate.AddDays(-7);
-        public DateTime TwoDaysAfter => ExpirationDate.AddDays(2);
-        public DateTime FourDaysAfter => ExpirationDate.AddDays(4);
-        public DateTime SixDaysAfter => ExpirationDate.AddDays(6);
+        public string SevenDaysBefore => ExpirationDate.AddDays(-7).ToString("u").Replace(" ", "T");
+        public string TwoDaysAfter => ExpirationDate.AddDays(2).ToString("u").Replace(" ", "T");
+        public string FourDaysAfter => ExpirationDate.AddDays(4).ToString("u").Replace(" ", "T");
+        public string SixDaysAfter => ExpirationDate.AddDays(6).ToString("u").Replace(" ", "T");
         public string FullTeoNum => $"{Site}-{TeoNumber}";
         public string AppLocation => _config["AppLocation"] ?? string.Empty;
         public string EmailApi => _config["APIs:EmailAPI"] ?? string.Empty;
@@ -128,10 +131,10 @@ namespace TEO.Models
                 System.Text.Encoding.UTF8,
                 "application/json"
             );
-            HttpResponseMessage response = await client.PostAsync(_config["APIs:WorkflowEngine"] + _config["WorkflowEndpoints:Default"], content);
+            HttpResponseMessage response = await client.PostAsync(_config["APIs:WorkflowEngine"] + _config["WorkflowEndpoints:Reminders"], content);
             if (!response.IsSuccessStatusCode)
             {
-                throw new Exception("Invalid response from workflow engine");
+                throw new Exception($"Unable to set long running TEO reminders for TEO {Gkey}");
             }
             return response.Content;
         }

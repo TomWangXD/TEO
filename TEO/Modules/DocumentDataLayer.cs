@@ -7,14 +7,16 @@
         private readonly ApproverRepository _approverRepository;
         private readonly IConfiguration _config;
         public readonly ILogger _logger;
+        private readonly TEOFormElsaLong _elsaReminders;
 
-        public DocumentDataLayer(TEORepository teoRepository, EmployeeRepository employeeRepository, ApproverRepository approverRepository, IConfiguration config, ILogger logger)
+        public DocumentDataLayer(TEORepository teoRepository, EmployeeRepository employeeRepository, ApproverRepository approverRepository, IConfiguration config, ILogger logger, TEOFormElsaLong elsaReminders)
         {
             _teoRepository = teoRepository;
             _employeeRepository = employeeRepository;
             _approverRepository = approverRepository;
             _config = config;
             _logger = logger;
+            _elsaReminders = elsaReminders;
         }
 
         public async Task<TEOForm> Approve(TEOForm document, User user, string reaction)
@@ -63,6 +65,11 @@
             }
 
             TEOForm result = await UpdateObjectStatus(elsaDocument);
+            if(result is not null && result.Status == Statuses.ACTIVE)
+            {
+                _elsaReminders.Init(result);
+                result = await _elsaReminders.SendToElsa();
+            }
             return result;
         }
 
