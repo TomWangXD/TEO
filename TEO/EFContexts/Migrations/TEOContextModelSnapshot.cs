@@ -82,38 +82,6 @@ namespace TEO.EFContexts.Migrations
                     b.ToTable("Approvers");
                 });
 
-            modelBuilder.Entity("TEO.EFModels.ApproverExtended", b =>
-                {
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
-
-                    b.Property<string>("ApprovalStep")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Employee")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("EmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Site")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("SiteId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.ToView("ApproverExtended");
-                });
 
             modelBuilder.Entity("TEO.EFModels.Attachment", b =>
                 {
@@ -299,6 +267,10 @@ namespace TEO.EFContexts.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<byte[]>("PassFailCriteria")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
                     b.Property<string>("PreparedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -308,6 +280,10 @@ namespace TEO.EFContexts.Migrations
 
                     b.Property<bool>("RAndDSignatureNeeded")
                         .HasColumnType("bit");
+
+                    b.Property<byte[]>("ResultantMaterialHandlingInstructions")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<string>("Site")
                         .IsRequired()
