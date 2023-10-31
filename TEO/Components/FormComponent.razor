@@ -22,7 +22,7 @@
         Model="@Value" 
         OnValidSubmit="Submit"
         OnInvalidSubmit="InvalidSubmit">
-@*         <DataAnnotationsValidator /> *@
+        <DataAnnotationsValidator />
         <MudGrid>
             <div class="hide-on-print">
                 <MudItem xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
@@ -38,7 +38,7 @@
                                DateFormat="dd MMM yyyy"
                                Margin="Margin.Dense"
                                Variant="Variant.Outlined"
-                               tabindex="0" />
+                               tabindex="-1" />
                 <ValidationMessage For="() => Value.ExpirationDate" />
             </MudItem>
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
@@ -82,8 +82,9 @@
                 <MudTextField T="string" Value="TeoNum"
                               Label="TEO Number"
                               Margin="Margin.Dense"
-                              ReadOnly=false
+                              ReadOnly=true
                               Variant="Variant.Outlined"></MudTextField>
+                              <ValidationMessage For="() => Value.TeoNumber" />
             </MudItem>
             @*Because the Value.StartDate is not nullabel, it needs to be cast to an object that is*@
             <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">

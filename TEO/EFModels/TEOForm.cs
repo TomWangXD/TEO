@@ -34,6 +34,7 @@ public partial class TEOForm
     [NotDefault]
     public int SiteId { get; set; }
 
+    [Required]
     [Display(Name = "TEO Number")]
     [NotDefault]
     public int TeoNumber { get; set; }
@@ -55,26 +56,26 @@ public partial class TEOForm
     [StringLength(20)]
 	public string? MachineId { get; set; }
 
-
-	[MaxLength(1000)]
+    [Required]
+    [MaxLength(1000)]
 	public byte[] Title { get; set; } = null!;
 
-
+    [Required]
     [Display(Name = "Description")]
     [MaxLength(1000)]
 	public byte[] OrderDescription { get; set; } = null!;
 
-
+    [Required]
     [Display(Name = "Evaluation Protocol")]
     [MaxLength(1000)]
 	public byte[] EvaluationProtocol { get; set; } = null!;
 
-
+    [Required]
     [Display(Name = "Pass/Faill Criteria")]
     [MaxLength(1000)]
 	public byte[] PassFailCriteria { get; set; } = null!;
 
-
+    [Required]
     [Display(Name = "Handling Instructions for Resultant Material")]
     [MaxLength(1000)]
 	public byte[] ResultantMaterialHandlingInstructions { get; set; } = null!;
@@ -100,17 +101,6 @@ public partial class TEOForm
     [Display(Name = "Final Disposition Notes")]
     [StringLength(1000)]
 	public string? FinalDispositionNotes { get; set; }
-
-    [NotMapped]
-    public string? EngineeingEmails { get; set; }
-    [NotMapped]
-    public string? ProductionEmails { get; set; }
-    [NotMapped]
-    public string? RAndDEmails { get; set; }
-    [NotMapped]
-    public string? QualityEmails { get; set; }
-    [NotMapped]
-    public string? CreatedByEmail { get; set; }
 
 	public virtual List<Attachment> Attachments { get; set; } = new();
 
