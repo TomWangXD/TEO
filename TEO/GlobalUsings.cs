@@ -21,7 +21,6 @@ global using System.Net.Http;
 global using System.Net.Http.Headers;
 global using System.Reflection;
 global using System.Threading.Tasks;
-global using TEO.DataTransferObjects;
 global using TEO.EFContexts;
 global using TEO.EFModels;
 global using TEO.Models;

@@ -23,7 +23,7 @@
 
         public int SiteId { get; set; }
 
-        public int TeoNumber { get; set; }
+        public string TeoNumber { get; set; } = string.Empty;
 
         public DateTime StartDate { get; set; }
 
@@ -32,10 +32,6 @@
         public DateTime ExpirationDate => StartDate.AddDays(90);
 
         public string? MachineId { get; set; }
-
-        public string PassFailCriteria { get; set; } = null!;
-
-        public string ResultantMaterialHandlingInstructions { get; set; } = null!;
 
         public string? IPNRef { get; set; } = "GLOBAL";
 

@@ -240,8 +240,10 @@ namespace TEO.EFContexts.Migrations
                     b.Property<DateTime>("StopDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("TeoNumber")
-                        .HasColumnType("int");
+                    b.Property<string>("TeoNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<byte[]>("Title")
                         .IsRequired()
@@ -297,10 +299,6 @@ namespace TEO.EFContexts.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("PassFailCriteria")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("PreparedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -310,10 +308,6 @@ namespace TEO.EFContexts.Migrations
 
                     b.Property<bool>("RAndDSignatureNeeded")
                         .HasColumnType("bit");
-
-                    b.Property<string>("ResultantMaterialHandlingInstructions")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Site")
                         .IsRequired()
@@ -328,8 +322,9 @@ namespace TEO.EFContexts.Migrations
                     b.Property<DateTime>("StopDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("TeoNumber")
-                        .HasColumnType("int");
+                    b.Property<string>("TeoNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
