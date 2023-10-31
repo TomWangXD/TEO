@@ -33,6 +33,10 @@
 
         public string? MachineId { get; set; }
 
+        public byte[] PassFailCriteria { get; set; } = null!;
+
+        public byte[] ResultantMaterialHandlingInstructions { get; set; } = null!;
+
         public string? IPNRef { get; set; } = "GLOBAL";
 
         public string? JobRef { get; set; }

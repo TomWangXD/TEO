@@ -54,26 +54,26 @@ public partial class TEOForm
     [StringLength(20)]
 	public string? MachineId { get; set; }
 
-	[Required]
-	[MaxLength(1000)]
+    [Required]
+    [MaxLength(1000)]
 	public byte[] Title { get; set; } = null!;
 
-	[Required]
+    [Required]
     [Display(Name = "Description")]
     [MaxLength(1000)]
 	public byte[] OrderDescription { get; set; } = null!;
 
-	[Required]
+    [Required]
     [Display(Name = "Evaluation Protocol")]
     [MaxLength(1000)]
 	public byte[] EvaluationProtocol { get; set; } = null!;
 
-	[Required]
+    [Required]
     [Display(Name = "Pass/Faill Criteria")]
     [MaxLength(1000)]
 	public byte[] PassFailCriteria { get; set; } = null!;
 
-	[Required]
+    [Required]
     [Display(Name = "Handling Instructions for Resultant Material")]
     [MaxLength(1000)]
 	public byte[] ResultantMaterialHandlingInstructions { get; set; } = null!;
@@ -103,4 +103,36 @@ public partial class TEOForm
 	public virtual List<Attachment> Attachments { get; set; } = new();
 
 	public virtual List<Approval> Approvals { get; set; } = new();
+
+    public TEOForm()
+    {
+
+    }
+    public TEOForm(ElsaDocument elsa)
+    {
+            Id = elsa.Id;
+            Gkey = elsa.Gkey;
+            CreatedBy = elsa.CreatedBy;
+            CreatedDate = elsa.CreatedDate;
+            ModifiedBy = elsa.ModifiedBy;
+            ModifiedDate = elsa.ModifiedDate;
+            Status = elsa.Status;
+            PreparedBy = elsa.PreparedBy;
+            SiteId = elsa.SiteId;
+            TeoNumber = elsa.TeoNumber;
+            StartDate = elsa.StartDate;
+            StopDate = elsa.StopDate;
+            MachineId = elsa.MachineId;
+            Title = elsa.Title;
+            EvaluationProtocol = elsa.EvaluationProtocol;
+            OrderDescription = elsa.OrderDescription;
+            PassFailCriteria = elsa.PassFailCriteria;
+            ResultantMaterialHandlingInstructions = elsa.ResultantMaterialHandlingInstructions;
+            IPNRef = elsa.IPNRef;
+            JobRef = elsa.JobRef;
+            MRBNumber = elsa.MRBNumber;
+            Comments = elsa.Comments;
+            RAndDSignatureNeeded = elsa.RAndDSignatureNeeded;
+            FinalDispositionNotes = elsa.FinalDispositionNotes;
+    }
 }
