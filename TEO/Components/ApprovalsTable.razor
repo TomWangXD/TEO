@@ -4,7 +4,7 @@
 
 <div class="ApprovalsTable">
 	<MudText Typo="Typo.h6">Approvals:</MudText>
-	@if (activeApproval?.Approver == UserId)
+	@if (activeApproval?.Approver == UserId && activeApproval?.ReactionDate is null)
 	{
 		<MudGrid>
 			<MudItem xs="12" sm="6">
