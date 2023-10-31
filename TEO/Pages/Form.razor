@@ -2,7 +2,7 @@
 
 @using Indium.Infor.EFContexts
 @using TEO.Modules.Repositories;
-@inject ILogger<Functions> _logger
+@inject ILogger<Form> _logger
 @inject IJSRuntime _jsRuntime
 @inject NavigationManager navigationManager
 @inject TEORepository teoRepo
@@ -27,7 +27,7 @@
     else if(isUserPermittedToViewForm == true)
     {
         
-        <FormComponent @bind-Value=Dataset Editable=true />
+        <FormComponent @bind-Value=Dataset />
     }
     else
     {
@@ -107,5 +107,4 @@
         }
         isUserPermittedToViewForm = filteredDatasetService.AllowedTEOS?.Any(x => x.Gkey.ToString() == Gkey);
     }
-
 }

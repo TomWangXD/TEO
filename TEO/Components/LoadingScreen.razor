@@ -6,7 +6,7 @@
 @inject NavigationManager Navigator
 @inject IHttpContextAccessor httpContextAccessor
 @inject CommonContext commonContext
-@inject ILogger<Startup> logger
+@inject ILogger<LoadingScreen> logger
 
 @if (isLoaded)
 {
@@ -35,14 +35,6 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-
-        //this allows pre-loading without loading any pages, or compassionates
-        Startup startup = new Startup(JSRuntime, formstate, config,httpContextAccessor, commonContext,logger  );
-        AdInfo = await startup.SetAdInfo(authenticationStateTask);
-        var result = await startup.PreLoad();
-
         isLoaded = true;
-
-
     }
 }

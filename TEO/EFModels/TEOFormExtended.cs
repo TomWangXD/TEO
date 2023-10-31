@@ -23,7 +23,7 @@
 
         public int SiteId { get; set; }
 
-        public int TeoNumber { get; set; }
+        public string TeoNumber { get; set; } = string.Empty;
 
         public DateTime StartDate { get; set; }
 
