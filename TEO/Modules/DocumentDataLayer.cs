@@ -1,8 +1,4 @@
-﻿
-using Microsoft.EntityFrameworkCore.Migrations;
-using NPOI.OpenXmlFormats.Dml;
-
-namespace TEO.Modules
+﻿namespace TEO.Modules
 {
     public class DocumentDataLayer
     {

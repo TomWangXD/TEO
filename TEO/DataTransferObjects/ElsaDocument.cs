@@ -1,5 +1,4 @@
-﻿using TEO.Modules.CustomValidations;
-
+﻿
 namespace TEO.DataTransferObjects
 {
     public class ElsaDocument
@@ -22,7 +21,7 @@ namespace TEO.DataTransferObjects
 
         public int SiteId { get; set; }
 
-        public int TeoNumber { get; set; }
+        public string TeoNumber { get; set; }
 
         public DateTime StartDate { get; set; }
 
