@@ -33,10 +33,9 @@ public partial class TEOForm
     [NotDefault]
     public int SiteId { get; set; }
 
-	[Required]
     [Display(Name = "TEO Number")]
-    [NotDefault]
-    public int TeoNumber { get; set; }
+    [StringLength(20)]
+    public string TeoNumber { get; set; } = string.Empty;
 
 	[Required]
     [Display(Name = "Start Date")]
