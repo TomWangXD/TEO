@@ -108,4 +108,16 @@
         isUserPermittedToViewForm = filteredDatasetService.AllowedTEOS?.Any(x => x.Gkey.ToString() == Gkey);
     }
 
+    //Looks at the list of TEOS user is allowed to view. If the passed in gkey matches a gkey in the list, allow user to view
+    private async Task SetFormAccessBasedOnUser()
+    {
+        //If user is navigating from anywhere other than homepage, determine their TEO accessability by filtering TEOS
+        if (filteredDatasetService.AllowedTEOS is null || filteredDatasetService.AllowedTEOS.Count() == 0)
+        {
+            filteredDatasetService.AllowedTEOS = await teoRepository.GetAllTEOSExtended();
+            filteredDatasetService.AllowedTEOS = await SiteTEOAccess.FilterSearchResultsBasedOnSite(filteredDatasetService.AllowedTEOS, siteRepository, user, commonUser);
+        }
+        isUserPermittedToViewForm = filteredDatasetService.AllowedTEOS?.Any(x => x.Gkey.ToString() == Gkey);
+    }
+
 }
