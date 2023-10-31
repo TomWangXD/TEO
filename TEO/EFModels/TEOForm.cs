@@ -144,6 +144,7 @@ public partial class TEOForm
             JobRef = elsa.JobRef;
             MRBNumber = elsa.MRBNumber;
             Comments = elsa.Comments;
+            RAndDSignatureNeeded = elsa.RAndDSignatureNeeded;
             FinalDispositionNotes = elsa.FinalDispositionNotes;
     }
 }

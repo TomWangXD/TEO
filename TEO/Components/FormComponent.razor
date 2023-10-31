@@ -269,24 +269,27 @@
             <div class="hide-on-print">
                 <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
 
-                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(_submitting && !Editable)>
-                        @if (_submitting)
-                        {
-                            <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                            <MudText Class="ms-2">Submitting... </MudText>
-                        }
-                        else
-                        {
-                            <MudText>@SubmissionToggle</MudText>
-                        }
-                    </MudButton>
-
-                    @if(Value.Status != Statuses.NEW)
+                    @if (Value.Status == Statuses.NEW || Value.Status != Statuses.NEW && isUserApprover)
                     {
-                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Reject">Reject</MudButton>                        
+                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(_submitting && !Editable)>
+                            @if (_submitting)
+                            {
+                                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                                <MudText Class="ms-2">Submitting... </MudText>
+                            }
+                            else
+                            {
+                                <MudText>@SubmissionToggle</MudText>
+                            }
+                        </MudButton>
                     }
 
-                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
+                    @if(Value.Status != Statuses.NEW && isUserApprover)
+                    {
+                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="Reject">Reject</MudButton>                        
+                    }
+
+                    <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
                     @if (CanCloseTeo())
                     {
                         <MudButton Variant="Variant.Outlined" Color="Color.Primary">Close TEO</MudButton>
@@ -425,6 +428,7 @@
     }
 
     byte[] documentContent;
+    private bool isUserApprover = false;
 
     private DxRichEdit Title;
     private DxRichEdit Description;
@@ -475,13 +479,22 @@
     private async Task Submit()
     {
         _submitting = true;
-        await Task.Delay(1000);
+
         DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, config, logger);
 
         try
         {
-            Value.CreatedDate = DateTime.UtcNow.ToLocalTime();
-            Value.CreatedBy = user.Employee.Id;
+            if (Value.Id == 0)
+            {
+                Value.CreatedDate = DateTime.UtcNow.ToLocalTime();
+                Value.CreatedBy = user.Employee.Id;
+            }
+            else
+            {
+                Value.ModifiedBy = user.Employee.Id;
+                Value.ModifiedDate = DateTime.UtcNow.ToLocalTime();
+            }
+
             await Title.SaveDocumentAsync();
             await Description.SaveDocumentAsync();
             await EvaluationProtocol.SaveDocumentAsync();
@@ -504,7 +517,11 @@
     private async Task Reject()
     {
         DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, config, logger);
-        await dl.Reject(Value, user, Statuses.REJECTED);
+
+        await dl.Approve(Value, user, Statuses.REJECTED);
+
+        snackbar.Add("Form rejected!", Severity.Info);
+        navigationManager.NavigateTo(string.Empty);
     }
 
     private async Task Cancel()
@@ -541,15 +558,30 @@
     }
     protected override async Task OnParametersSetAsync()
     {
-        if(Value.Id == 0)
+        try
         {
-            SubmissionToggle =  "Submit";
-            Value.Status = Statuses.NEW;
+            if (Value.Id == 0)
+            {
+                SubmissionToggle = "Submit";
+                Value.Status = Statuses.NEW;
+            }
+            else
+            {
+                SubmissionToggle = "Approve";
+                isUserApprover = await CanUserViewButtons();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            SubmissionToggle = "Approve";
+            logger.LogError(ex.ToString());
         }
-        
     }
+
+    private async Task<bool> CanUserViewButtons()
+    {
+        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, config, logger);
+        bool result = await dl.IsUserCurrentApprover(Value, user);
+        return result;
+    }
+
 }

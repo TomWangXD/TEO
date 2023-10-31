@@ -53,7 +53,7 @@ namespace TEO.DataTransferObjects
 
         public string? FinalDispositionNotes { get; set; }
 
-        public string? EngineeingEmails { get; set; }
+        public string? EngineeringEmails { get; set; }
 
         public string? ProductionEmails { get; set; }
 

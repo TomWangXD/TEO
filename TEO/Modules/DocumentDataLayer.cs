@@ -24,20 +24,20 @@ namespace TEO.Modules
         public async Task<TEOForm> Approve(TEOForm document, User user, string reaction)
         {
 
-
             ElsaDocument elsaDocument = new(document);
-
+            
             if (reaction == Statuses.APPROVED)
             {
                 switch (elsaDocument.Status)
                 {
                     case Statuses.NEW:
                         elsaDocument.Status = Statuses.SUBMITTED;
-                        elsaDocument.EngineeingEmails = await GetApproverEmails("Engineering");
+                        elsaDocument.EngineeringEmails = await GetApproverEmails("Engineering");
                         break;
                     case Statuses.PENDING_ENGINEERING:
                         elsaDocument.Status = Statuses.APPROVED_ENGINEERING;
                         elsaDocument.ProductionEmails = await GetApproverEmails("Production");
+                        
                         break;
                     case Statuses.PENDING_PRODUCTION:
                         elsaDocument.Status = Statuses.APPROVED_PRODUCTION;
@@ -57,6 +57,7 @@ namespace TEO.Modules
             else
             {
                 elsaDocument.Status = Statuses.REJECTED;
+                elsaDocument.CreatedByEmail = await GetCreatedByEmail(elsaDocument.CreatedBy);
             }
 
 
@@ -93,16 +94,8 @@ namespace TEO.Modules
             elsaDocument.AppLocation = _config["AppLocation"] ?? "";
             elsaDocument.EmailAPI = _config["APIs:EmailAPI"] ?? "";
 
-            
             content = await GetWorkflowEngineResponseAsync(elsaDocument);
-            try
-            {
-                elsaDocument = await ParseWorkflowEngineResponseAsync<ElsaDocument>(content);
-            }
-            catch(Exception ex)
-            {
-                Console.WriteLine(ex.ToString());
-            }
+            elsaDocument = await ParseWorkflowEngineResponseAsync<ElsaDocument>(content);
 
             TEOForm updatedDocument = new(elsaDocument);
 
@@ -164,6 +157,11 @@ namespace TEO.Modules
             document.Status = Statuses.REJECTED;
             document.Approvals.Add(SetApproval(document, user, reaction));
             await _teoRepository.Update(document);
+        }
+        public async Task<bool> IsUserCurrentApprover(TEOForm dataset, User user)
+        {
+            List<int> CurrentApprovers = (await _approverRepository.GetListBy(x => dataset.Status.Contains(x.ApprovalStep) && x.SiteId == dataset.SiteId)).Select(y => y.EmployeeId).ToList();
+            return CurrentApprovers.Any(x => x.Equals(user.Employee?.Id));
         }
     }
 }
