@@ -91,8 +91,8 @@ namespace TEO.Modules
             elsaDocument.AppLocation = _config["AppLocation"] ?? "";
             elsaDocument.EmailAPI = _config["APIs:EmailAPI"] ?? "";
 
-            //content = await GetWorkflowEngineResponseAsync(elsaDocument);
-            //elsaDocument = await ParseWorkflowEngineResponseAsync<ElsaDocument>(content);
+            content = await GetWorkflowEngineResponseAsync(elsaDocument);
+            elsaDocument = await ParseWorkflowEngineResponseAsync<ElsaDocument>(content);
 
             TEOForm updatedDocument = new(elsaDocument);
 
