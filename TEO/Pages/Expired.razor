@@ -1,4 +1,4 @@
-﻿@page "/Expired/{Gkey}"
+﻿@*@page "/Expired/{Gkey}"
 @inject TEORepository _repo
 @inject ILogger<Expired> _logger
 
@@ -36,3 +36,4 @@
         await base.OnParametersSetAsync();
     }
 }
+*@

@@ -7,9 +7,10 @@ using TEO.Modules.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
-//builder.Services.AddControllers(); //this may need to be changed back to AddControllersWithViews
 // Add services to the container.
-builder.Services.AddRazorPages();
+builder.Services.AddMvc(); // We cant use AddRazorPages because we also need a Controller
+//Check out the differences between Mvc, ControllersWithViews, Controller, and RazorPages:
+// https://dotnettutorials.net/wp-content/uploads/2019/03/word-image-16-1024x302.png
 builder.Services.AddServerSideBlazor();
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
@@ -115,7 +116,13 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.MapRazorPages();
-//app.MapControllers();
+
+app.UseAuthorization();
+
+app.UseEndpoints(endpoints =>
+{
+    endpoints.MapControllers();
+});
 
 app.MapBlazorHub();
 app.MapFallbackToPage("/_Host");
