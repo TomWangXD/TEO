@@ -40,13 +40,13 @@ namespace TEO.EFContexts.Migrations
                     b.Property<DateTime?>("ReactionDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("TEOId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
+                    b.Property<string>("Step")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("TEOId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -82,6 +82,38 @@ namespace TEO.EFContexts.Migrations
                     b.ToTable("Approvers");
                 });
 
+            modelBuilder.Entity("TEO.EFModels.ApproverExtended", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<string>("ApprovalStep")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Employee")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Site")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SiteId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToView("ApproverExtended");
+                });
 
             modelBuilder.Entity("TEO.EFModels.Attachment", b =>
                 {

@@ -100,7 +100,20 @@ public partial class TEOForm
     [StringLength(1000)]
 	public string? FinalDispositionNotes { get; set; }
 
-	public virtual List<Attachment> Attachments { get; set; } = new();
+    [NotMapped]
+    [Required(ErrorMessage = "Please select an engineering approver")]
+    public int? EngineeringApprover { get; set; }
+    [NotMapped]
+    [Required(ErrorMessage = "Please select a production approver")]
+    public int? ProductionApprover { get; set; }
+    [NotMapped]
+    [Required(ErrorMessage = "Please select a quality approver")]
+    public int? QualityApprover { get; set; }
+    [NotMapped]
+    [ValidateRAndDApprover]
+    public int? RAndDApprover { get; set; }
+
+    public virtual List<Attachment> Attachments { get; set; } = new();
 
 	public virtual List<Approval> Approvals { get; set; } = new();
 
@@ -132,6 +145,10 @@ public partial class TEOForm
             JobRef = elsa.JobRef;
             MRBNumber = elsa.MRBNumber;
             Comments = elsa.Comments;
+            EngineeringApprover = elsa.EngineeringApprover;
+            ProductionApprover = elsa.ProductionApprover;
+            QualityApprover = elsa.QualityApprover;
+            RAndDApprover = elsa.RAndDApprover;
             RAndDSignatureNeeded = elsa.RAndDSignatureNeeded;
             FinalDispositionNotes = elsa.FinalDispositionNotes;
     }
