@@ -760,10 +760,4 @@
         }
     }
 
-    private async Task<bool> CanUserViewButtons()
-    {
-        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, config, logger, elsaReminders);
-        bool result = await dl.IsUserCurrentApprover(Value, user);
-        return result;
-    }
 }
