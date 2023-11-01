@@ -4,22 +4,9 @@
 
 <div class="ApprovalsTable">
 	<MudText Typo="Typo.h6">Approvals:</MudText>
-	@if (activeApproval?.Approver == UserId && activeApproval?.ReactionDate is null)
-	{
-		<MudGrid>
-			<MudItem xs="12" sm="6">
-				<MudText Typo="Typo.subtitle1">@activeApproval?.Title</MudText>
-				<MudTextField Variant="Variant.Outlined" Label="Reaction" @bind-Value="reactionField" />
-			</MudItem>
-			<MudItem xs="12" sm="6">
-				<MudButton Color="Color.Primary" Variant="Variant.Filled" @onclick="SignApproval">Sign</MudButton>
-			</MudItem>
-		</MudGrid>
-		<br />
-	}
 	<DxGrid Data="Approvals">
 		<Columns>
-			<DxGridDataColumn FieldName="@nameof(Approval.Title)" Caption="Title" />
+			<DxGridDataColumn FieldName="@nameof(Approval.Step)" Caption="Step" />
 			<DxGridDataColumn Caption="Approver">
 				<CellDisplayTemplate>
 					@{
@@ -38,7 +25,7 @@
 					{
 						<DateTimePicker @bind-Value="model.ReactionDate" Disabled="true" />
 					}
-					else if (activeApproval?.Title == model?.Title)
+					else if (activeApproval?.Step == model?.Step)
 					{
 						@:Awaiting Signature
 					}
@@ -61,7 +48,7 @@
 	[Parameter, EditorRequired]
 	public int? UserId { get; set; }
 
-	private Approval? activeApproval => Approvals.FirstOrDefault(x => CurrentStatus?.Contains(x.Title) ?? false);
+	private Approval? activeApproval => Approvals.FirstOrDefault(x => CurrentStatus?.Contains(x.Step) ?? false);
 	private string? reactionField { get; set; }
 
 	private string GetEmployeeName(int? employeeId)
@@ -72,19 +59,5 @@
 			return employee?.FullName ?? string.Empty;
 		}
 		return string.Empty;
-	}
-
-	private async void SignApproval()
-	{
-		Approval? signedApproval = Approvals.FirstOrDefault(x => x.Id == activeApproval?.Id);
-		if (signedApproval is null)
-		{
-			return;
-		}
-
-		signedApproval.Reaction = reactionField;
-		signedApproval.ReactionDate = DateTime.UtcNow;
-
-		await ApprovalsChanged.InvokeAsync(Approvals);
 	}
 }

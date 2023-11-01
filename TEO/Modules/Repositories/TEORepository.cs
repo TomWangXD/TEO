@@ -1,4 +1,5 @@
-﻿using System.Linq.Expressions;
+﻿using System.Data;
+using System.Linq.Expressions;
 using Indium.Common.Modules.Repositories;
 
 namespace TEO.Modules.Repositories;
@@ -39,7 +40,13 @@ public class TEORepository : IRepository<TEOForm, Guid>
 			.Include(x => x.Attachments)
 			.Include(x => x.Approvals)
 			.FirstAsync();
-		return value;
+
+		value.EngineeringApprover = value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING).Select(x => x.Approver).FirstOrDefault();
+        value.ProductionApprover  = value.Approvals.Where(x => x.Step == ApprovalSteps.PRODUCTION).Select(x => x.Approver).FirstOrDefault();
+        value.QualityApprover = value.Approvals.Where(x => x.Step == ApprovalSteps.QUALITY).Select(x => x.Approver).FirstOrDefault();
+        value.RAndDApprover = value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D).Select(x => x.Approver).FirstOrDefault();
+
+        return value;
 	}
 
 	public async Task<List<TEOForm>> GetAll()

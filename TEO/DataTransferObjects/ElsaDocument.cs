@@ -63,6 +63,14 @@ namespace TEO.DataTransferObjects
         public string? CreatedByEmail { get; set; }
         public string EmailAPI { get; set; }
         public string AppLocation { get; set; }
+
+        public int? EngineeringApprover { get; set; }
+
+        public int? ProductionApprover { get; set; }
+
+        public int? QualityApprover { get; set; }
+
+        public int? RAndDApprover { get; set; }
         public List<Attachment> Attachments { get; set; } = new();
 
         public List<Approval> Approvals { get; set; } = new();
@@ -99,6 +107,10 @@ namespace TEO.DataTransferObjects
             Comments = teo.Comments;
             FinalDispositionNotes = teo.FinalDispositionNotes;
             RAndDSignatureNeeded = teo.RAndDSignatureNeeded;
+            EngineeringApprover = teo.EngineeringApprover;
+            ProductionApprover = teo.ProductionApprover;
+            QualityApprover = teo.QualityApprover;
+            RAndDApprover = teo.RAndDApprover;
             Attachments = teo.Attachments;
             Approvals = teo.Approvals;
         }

@@ -13,7 +13,7 @@ public partial class Approval
 
 	[Required]
 	[StringLength(100)]
-	public string Title { get; set; } = null!;
+	public string Step { get; set; } = null!;
 
 	[StringLength(100)]
 	public string? Reaction { get; set; }
