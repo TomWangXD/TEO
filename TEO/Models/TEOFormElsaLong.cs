@@ -25,6 +25,7 @@ namespace TEO.Models
         public string Site { get; set; } = string.Empty;
         public string PreparerEmail { get; set; } = string.Empty;
         public string SevenDaysBefore => ExpirationDate.AddDays(-7).ToString("u").Replace(" ", "T");
+        public string DayOf => ExpirationDate.ToString("u").Replace(" ", "T");
         public string TwoDaysAfter => ExpirationDate.AddDays(2).ToString("u").Replace(" ", "T");
         public string FourDaysAfter => ExpirationDate.AddDays(4).ToString("u").Replace(" ", "T");
         public string SixDaysAfter => ExpirationDate.AddDays(6).ToString("u").Replace(" ", "T");
