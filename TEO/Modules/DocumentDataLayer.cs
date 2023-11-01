@@ -1,18 +1,22 @@
-﻿namespace TEO.Modules
+﻿using System.Data;
+
+namespace TEO.Modules
 {
     public class DocumentDataLayer
     {
         private readonly EmployeeRepository _employeeRepository;
         private readonly TEORepository _teoRepository;
         private readonly ApproverRepository _approverRepository;
+        private readonly ApprovalRepository _approvalRepository;
         private readonly IConfiguration _config;
         public readonly ILogger _logger;
 
-        public DocumentDataLayer(TEORepository teoRepository, EmployeeRepository employeeRepository, ApproverRepository approverRepository, IConfiguration config, ILogger logger)
+        public DocumentDataLayer(TEORepository teoRepository, EmployeeRepository employeeRepository, ApproverRepository approverRepository, ApprovalRepository approvalRepository, IConfiguration config, ILogger logger)
         {
             _teoRepository = teoRepository;
             _employeeRepository = employeeRepository;
             _approverRepository = approverRepository;
+            _approvalRepository = approvalRepository;
             _config = config;
             _logger = logger;
         }
@@ -21,63 +25,52 @@
         {
 
             ElsaDocument elsaDocument = new(document);
-            
+
             if (reaction == Statuses.APPROVED)
             {
                 switch (elsaDocument.Status)
                 {
                     case Statuses.NEW:
                         elsaDocument.Status = Statuses.SUBMITTED;
-                        elsaDocument.EngineeringEmails = await GetApproverEmails("Engineering");
+                        elsaDocument.EngineeringEmails = await GetEmail(document.EngineeringApprover);
+
                         break;
                     case Statuses.PENDING_ENGINEERING:
                         elsaDocument.Status = Statuses.APPROVED_ENGINEERING;
-                        elsaDocument.ProductionEmails = await GetApproverEmails("Production");
-                        
+                        elsaDocument.ProductionEmails = await GetEmail(document.ProductionApprover);
+                        UpdateApproval(elsaDocument.Approvals, ApprovalSteps.ENGINEERING, Statuses.APPROVED);
                         break;
                     case Statuses.PENDING_PRODUCTION:
                         elsaDocument.Status = Statuses.APPROVED_PRODUCTION;
-                        //if (R & D is needed)
-                        elsaDocument.RAndDEmails = await GetApproverEmails("R&D");
+                        elsaDocument.RAndDEmails = document.RAndDSignatureNeeded ? await GetEmail(document.RAndDApprover) : await GetEmail(document.QualityApprover);
+                        UpdateApproval(elsaDocument.Approvals, ApprovalSteps.PRODUCTION, Statuses.APPROVED);
                         break;
                     case Statuses.PENDING_R_AND_D:
                         elsaDocument.Status = Statuses.APPROVED_R_AND_D;
-                        elsaDocument.QualityEmails = await GetApproverEmails("Quality");
+                        elsaDocument.QualityEmails = await GetEmail(document.QualityApprover);
+                        UpdateApproval(elsaDocument.Approvals, ApprovalSteps.R_AND_D, Statuses.APPROVED);
                         break;
                     case Statuses.PENDING_QUALITY:
                         elsaDocument.Status = Statuses.APPROVED_QUALITY;
-                        elsaDocument.CreatedByEmail = await GetCreatedByEmail(elsaDocument.CreatedBy);
+                        elsaDocument.CreatedByEmail = await GetEmail(elsaDocument.CreatedBy);
+                        UpdateApproval(elsaDocument.Approvals, ApprovalSteps.QUALITY, Statuses.APPROVED);
                         break;
                 }
             }
             else
             {
                 elsaDocument.Status = Statuses.REJECTED;
-                elsaDocument.CreatedByEmail = await GetCreatedByEmail(elsaDocument.CreatedBy);
-            }
-
-
-            if (document.Id != 0)
-            {
-                document.Approvals.Add(SetApproval(document, user, reaction));
+                elsaDocument.CreatedByEmail = await GetEmail(elsaDocument.CreatedBy);
+                UpdateApproval(elsaDocument.Approvals, string.Empty, Statuses.REJECTED);
             }
 
             TEOForm result = await UpdateObjectStatus(elsaDocument);
             return result;
         }
 
-        public async Task<string>GetApproverEmails(string step)
+        public async Task<string?> GetEmail(int? approverId)
         {
-            List<int> ApproverIds = ApproverIds = (await _approverRepository.GetListBy(x => x.ApprovalStep == step)).Select(y => y.EmployeeId).ToList();
-            List<string?> ApproverEmails = ApproverEmails = (await _employeeRepository.GetListBy(x => ApproverIds.Contains(x.Id))).Select(y => y.Email).ToList();
-
-            return String.Join(',', ApproverEmails).ToString();
-        }
-
-        public async Task<string> GetCreatedByEmail(int createdById)
-        {
-            string? createdByEmail = (await _employeeRepository.GetBy(x => x.Id == createdById)).Email;
-            return createdByEmail ?? throw new Exception("Created by not found");
+            return (await _employeeRepository.GetBy(x => x.Id == approverId) ?? throw new Exception("Employee not found")).Email;
         }
 
         public async Task<TEOForm> UpdateObjectStatus(ElsaDocument elsaDocument)
@@ -96,10 +89,9 @@
             TEOForm updatedDocument = new(elsaDocument);
 
             updatedDocument.Attachments = Attachments;
-            updatedDocument.Approvals = Approvals;
+            updatedDocument.Approvals = updatedDocument.Id == 0 ? await SetNewApprovals(updatedDocument) : Approvals;
 
             updatedDocument = await SaveProject(updatedDocument);
-
 
             return updatedDocument;
         }
@@ -135,30 +127,47 @@
             return await _teoRepository.Update(document);
         }
 
-        public Approval SetApproval(TEOForm document, User user, string reaction)
+        public List<Approval> UpdateApproval(List<Approval> approvals, string step, string reaction)
+        {
+            Approval? currentApproval = reaction == Statuses.APPROVED ? approvals.Where(x => x.Step == step).FirstOrDefault() : approvals.Where(x => string.IsNullOrEmpty(x.Reaction)).FirstOrDefault();
+
+            if(currentApproval is not null)
+            {
+                currentApproval.Reaction = reaction;
+                currentApproval.ReactionDate = DateTime.UtcNow;
+            }
+            return approvals;
+        }
+
+        public Approval SetNewApproval(int approver, int teoId, string step)
         {
             return new Approval()
             {
                 Id = 0,
-                TEOId = document.Id,
-                Approver = user.Employee.Id,
-                Title = document.Title.ToString(),
-                Reaction = reaction == Statuses.APPROVED? Statuses.APPROVED : Statuses.REJECTED,
-                ReactionDate = DateTime.UtcNow
+                TEOId = teoId,
+                Approver = approver,
+                Step = step,
+                Reaction = string.Empty,
+                ReactionDate = null
             };
         }
 
-        public async Task Reject(TEOForm document, User user, string reaction)
+        public async Task<List<Approval>> SetNewApprovals(TEOForm dataset)
         {
-            document.Status = Statuses.REJECTED;
-            document.Approvals.Add(SetApproval(document, user, reaction));
-            await _teoRepository.Update(document);
+            List<Approval> approvals = new List<Approval>
+            {
+                SetNewApproval(dataset.EngineeringApprover ?? 0, dataset.Id, ApprovalSteps.ENGINEERING),
+                SetNewApproval(dataset.ProductionApprover ?? 0, dataset.Id, ApprovalSteps.PRODUCTION),
+                SetNewApproval(dataset.QualityApprover ?? 0, dataset.Id, ApprovalSteps.QUALITY)
+            };
+
+            if (dataset.RAndDSignatureNeeded)
+            {
+                approvals.Add(SetNewApproval(dataset.RAndDApprover ?? 0, dataset.Id, ApprovalSteps.R_AND_D));
+            }
+            return approvals;
         }
-        public async Task<bool> IsUserCurrentApprover(TEOForm dataset, User user)
-        {
-            List<int> CurrentApprovers = (await _approverRepository.GetListBy(x => dataset.Status.Contains(x.ApprovalStep) && x.SiteId == dataset.SiteId)).Select(y => y.EmployeeId).ToList();
-            return CurrentApprovers.Any(x => x.Equals(user.Employee?.Id));
-        }
+
     }
 }
 

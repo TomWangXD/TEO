@@ -26,3 +26,4 @@ global using TEO.EFModels;
 global using TEO.Models;
 global using TEO.Modules.Repositories;
 global using TEO.DataTransferObjects;
+global using TEO.Models.Attributes;
