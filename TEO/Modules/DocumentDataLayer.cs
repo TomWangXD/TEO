@@ -67,6 +67,7 @@ namespace TEO.Modules
             }
 
             TEOForm result = await UpdateObjectStatus(elsaDocument);
+            //TODO MAKE SURE TO REMOVE THE NEXT LINE -- ADDED FOR FASTER TESTING
             result.Status = Statuses.ACTIVE;
             if(result is not null && result.Status == Statuses.ACTIVE)
             {
@@ -90,9 +91,9 @@ namespace TEO.Modules
 
             elsaDocument.AppLocation = _config["AppLocation"] ?? "";
             elsaDocument.EmailAPI = _config["APIs:EmailAPI"] ?? "";
-
-            content = await GetWorkflowEngineResponseAsync(elsaDocument);
-            elsaDocument = await ParseWorkflowEngineResponseAsync<ElsaDocument>(content);
+            //TODO UNCOMMENT FOLLOWING TWO LINES -- REMOVED FOR FAST TESTING
+            //content = await GetWorkflowEngineResponseAsync(elsaDocument);
+            //elsaDocument = await ParseWorkflowEngineResponseAsync<ElsaDocument>(content);
 
             TEOForm updatedDocument = new(elsaDocument);
 
