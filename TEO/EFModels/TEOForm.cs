@@ -1,4 +1,4 @@
-﻿using TEO.Modules.CustomValidations;
+﻿using TEO.Models.Attributes;
 
 namespace TEO.EFModels;
 
@@ -40,12 +40,14 @@ public partial class TEOForm
 	[Required]
     [Display(Name = "Start Date")]
     [NotDefault]
+    [ValidateDates(nameof(StartDate))]
     public DateTime StartDate { get; set; }
 
 	[Required]
     [Display(Name = "Stop Date")]
     [NotDefault]
-    public DateTime StopDate { get; set; }
+	[ValidateDates(nameof(StopDate))]
+	public DateTime StopDate { get; set; }
 
     [Display(Name = "Expiration Date")]
     public DateTime ExpirationDate => StartDate.AddDays(90);
