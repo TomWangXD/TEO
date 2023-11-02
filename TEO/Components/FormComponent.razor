@@ -227,51 +227,47 @@
             </MudItem>
 
              <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
-                 <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.ENGINEERING"Label="Engineering" @bind-Employees="@EngineeringApprover" ReadOnly=@(!Editable) />
+                 <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.ENGINEERING" Label="Engineering" @bind-Employees="@EngineeringApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.ENGINEERING)) />
                  <ValidationMessage For="() => Value.EngineeringApprover" />
             </MudItem>
 
              @*  PRINT ONLY *@
              <MudItem Class="display-on-print" xs="6" sm="6" md="6" lg="6" xl="6" xxl="6">
                  <MudTextField Label="Engineering" T="string" @bind-Text="_EngineeringApproverForPrint" ReadOnly=@(!Editable) />
-                 <ValidationMessage For="() => Value.PreparedBy" />
              </MudItem>
 
              <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
-                <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.PRODUCTION" Label="Production" @bind-Employees="@ProductionApprover" ReadOnly=@(!Editable) />
+                <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.PRODUCTION" Label="Production" @bind-Employees="@ProductionApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.PRODUCTION))/>
                 <ValidationMessage For="() => Value.ProductionApprover" />
             </MudItem>
 
              @*  PRINT ONLY *@
              <MudItem Class="display-on-print" xs="6" sm="6" md="6" lg="6" xl="6" xxl="6">
                  <MudTextField Label="Production" T="string" @bind-Text="_ProductionApproverForPrint" ReadOnly=@(!Editable) />
-                 <ValidationMessage For="() => Value.PreparedBy" />
              </MudItem>
 
 
             @if(Value.RAndDSignatureNeeded)
             {
                 <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
-                    <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.R_AND_D" Label="R & D" @bind-Employees="@RAndDApprover" ReadOnly=@(!Editable) />
+                    <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.R_AND_D" Label="R & D" @bind-Employees="@RAndDApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.R_AND_D)) />
                     <ValidationMessage For="() => Value.RAndDApprover" />
                 </MudItem>
 
             @*  PRINT ONLY *@
              <MudItem Class="display-on-print" xs="6" sm="6" md="6" lg="6" xl="6" xxl="6">
                  <MudTextField Label="R&D" T="string" @bind-Text="_RAndDApproverForPrint" ReadOnly=@(!Editable) />
-                 <ValidationMessage For="() => Value.PreparedBy" />
              </MudItem>
             }
 
             <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
-                 <ApproverPicker  SiteId="Value.SiteId" Step="@ApprovalSteps.QUALITY" Label="Quality" @bind-Employees="@QualityApprover" ReadOnly=@(!Editable) />
+                <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.QUALITY" Label="Quality" @bind-Employees="@QualityApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.QUALITY)) />
                 <ValidationMessage For="() => Value.QualityApprover" />
             </MudItem>
 
              @*  PRINT ONLY *@
             <MudItem Class="display-on-print" xs="6" sm="6" md="6" lg="6" xl="6" xxl="6">
                  <MudTextField Label="Quality" T="string" @bind-Text="_QualityApproverForPrint" ReadOnly=@(!Editable) />
-                 <ValidationMessage For="() => Value.PreparedBy" />
              </MudItem>
 
 
@@ -359,6 +355,28 @@
     </EditForm>
 </div>
 
+<DxPopup Visible="@showApproverChangePopup"
+         HeaderText="Warning"
+         Closed="CancelApproverChanges">
+    <BodyContentTemplate Context="popupCtx">
+        <p>Caution: Making these changes will alter the originally selected approver, and will notify the newly selected approver. Do you wish to proceed?</p>
+        <div class="modal-button">
+            <DxButton SizeMode="SizeMode.Large" Click="ExecuteApproverChanges">Proceed</DxButton>
+            <DxButton SizeMode="SizeMode.Large" Click="CancelApproverChanges">Cancel</DxButton>
+        </div>
+    </BodyContentTemplate>
+</DxPopup>
+
+<style>
+    .modal-button {
+        display: flex;
+        justify-content: center;
+    }
+
+    .modal-button button {
+        margin: 0 10px;
+    }
+</style>
 
 @code {
     [Parameter]
@@ -437,6 +455,20 @@
             if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
             if (_returnedEmployee is not null)
             {
+                if (Value.Id != 0)
+                {
+                    if (!approverCancelInProgress)
+                    {
+                        showApproverChangePopup = true;
+                        NewApproverStep = ApprovalSteps.ENGINEERING;
+                    }
+                    else
+                    {
+                        approverCancelInProgress = false;
+                    }
+                }
+
+
                 Value.EngineeringApprover = _returnedEmployee.Id;
                 _EngineeringApprover = _returnedEmployee;
             }
@@ -470,6 +502,19 @@
             if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
             if (_returnedEmployee is not null)
             {
+                if(Value.Id != 0)
+                {
+                    if (!approverCancelInProgress)
+                    {
+                        showApproverChangePopup = true;
+                        NewApproverStep = ApprovalSteps.PRODUCTION;
+                    }
+                    else
+                    {
+                        approverCancelInProgress = false;
+                    }
+                }
+
                 Value.ProductionApprover = _returnedEmployee.Id;
                 _ProductionApprover = _returnedEmployee;
             }
@@ -503,6 +548,19 @@
             if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
             if (_returnedEmployee is not null)
             {
+                if(Value.Id != 0)
+                {
+                    if (!approverCancelInProgress)
+                    {
+                        showApproverChangePopup = true;
+                        NewApproverStep = ApprovalSteps.QUALITY;
+                    }
+                    else
+                    {
+                        approverCancelInProgress = false;
+                    }
+                }
+
                 Value.QualityApprover = _returnedEmployee.Id;
                 _QualityApprover = _returnedEmployee;
             }
@@ -536,6 +594,19 @@
             if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
             if (_returnedEmployee is not null)
             {
+                if(Value.Id != 0)
+                {
+                    if (!approverCancelInProgress)
+                    {
+                        showApproverChangePopup = true;
+                        NewApproverStep = ApprovalSteps.R_AND_D;
+                    }
+                    else
+                    {
+                        approverCancelInProgress = false;
+                    }
+                }
+
                 Value.RAndDApprover = _returnedEmployee.Id;
                 _RAndDApprover = _returnedEmployee;
             }
@@ -603,12 +674,15 @@
 
     private byte[] documentContent;
     private bool isUserApprover = false;
+    private bool showApproverChangePopup = false;
+    private bool approverCancelInProgress = false;
 
     private string PreparedByForPrint = string.Empty;
     private string _EngineeringApproverForPrint = string.Empty;
     private string _ProductionApproverForPrint = string.Empty;
     private string _QualityApproverForPrint = string.Empty;
     private string _RAndDApproverForPrint = string.Empty;
+    private string NewApproverStep = string.Empty;
     private string SubmissionToggle = "Submit";
 
     private DxRichEdit Title;
@@ -616,6 +690,8 @@
     private DxRichEdit EvaluationProtocol;
     private DxRichEdit PassFail;
     private DxRichEdit HandlingInstructions;
+
+    public TaskCompletionSource<bool>? _TaskCompletionSource;
 
     DocumentFormat format = DocumentFormat.Rtf;
 
@@ -702,7 +778,7 @@
 
         await dl.Approve(Value, user, Statuses.REJECTED);
 
-        snackbar.Add("Form rejected!", Severity.Info);
+        snackbar.Add("Form rejected!", Severity.Success);
         navigationManager.NavigateTo(string.Empty);
     }
 
@@ -738,6 +814,52 @@
     {
         await jsRuntime.InvokeVoidAsync("printPage");
     }
+
+    public bool CanApproverEdit(string step)
+    {
+        if(Value.Status.Contains(Statuses.NEW))
+        {
+            return true;
+        }
+
+        bool result =  Value.Approvals.Any(x => x.Approver == user.Employee?.Id)
+                        && !Value.Status.Contains(Statuses.REJECTED)
+                        && Value.Approvals.Where(y => y.Step == step && string.IsNullOrEmpty(y.Reaction)).Any();
+        return result;
+    }
+
+    public void CancelApproverChanges()
+    {
+        approverCancelInProgress = true;
+
+        Value.EngineeringApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING).Select(y => y.Approver).First();
+        Value.ProductionApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.PRODUCTION).Select(y => y.Approver).First();
+        Value.QualityApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.QUALITY).Select(y => y.Approver).First();
+        Value.RAndDApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D).Select(y => y.Approver).First();
+
+        snackbar.Add("Approver edit canceled", Severity.Info);
+
+        showApproverChangePopup = false;
+    }
+
+    public async Task ExecuteApproverChanges()
+    {
+        try
+        {
+            showApproverChangePopup = false;
+
+            snackbar.Add("Notifying approver and saving changes...");
+            DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, config, logger);
+            await dl.SaveNewApproverAndNotify(Value, NewApproverStep);
+            snackbar.Add("Approver successfully changed", Severity.Success);
+        }
+
+        catch(Exception ex)
+        {
+            logger.LogError(ex.ToString());
+        }
+    }
+
     protected override async Task OnParametersSetAsync()
     {
         try
