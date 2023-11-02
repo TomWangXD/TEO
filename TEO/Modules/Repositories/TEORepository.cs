@@ -7,15 +7,18 @@ namespace TEO.Modules.Repositories;
 public class TEORepository : IRepository<TEOForm, Guid>
 {
 	private readonly IDbContextFactory<TEOContext> contextFactory;
+	private readonly CloseTeo closeTeo;
 
-	public TEORepository(IDbContextFactory<TEOContext> _contextFactory)
+	public TEORepository(IDbContextFactory<TEOContext> _contextFactory, CloseTeo _closeTeo)
 	{
 		contextFactory = _contextFactory;
-	}
+        closeTeo = _closeTeo;
+    }
 
 	public async Task<TEOForm> Create(TEOForm document)
 	{
-		using TEOContext context = contextFactory.CreateDbContext();
+
+        using TEOContext context = contextFactory.CreateDbContext();
 		context.TEOs.Add(document);
 		await context.SaveChangesAsync();
 
@@ -34,8 +37,9 @@ public class TEORepository : IRepository<TEOForm, Guid>
 	}
 
 	public async Task<TEOForm> Get(Guid key)
-	{
-		using TEOContext context = contextFactory.CreateDbContext();
+    {
+        await closeTeo.CheckForClosed();
+        using TEOContext context = contextFactory.CreateDbContext();
 		TEOForm value = await context.TEOs.Where(x => x.Gkey == key)
 			.Include(x => x.Attachments)
 			.Include(x => x.Approvals)
@@ -50,15 +54,17 @@ public class TEORepository : IRepository<TEOForm, Guid>
 	}
 
 	public async Task<List<TEOForm>> GetAll()
-	{
-		using TEOContext context = contextFactory.CreateDbContext();
+    {
+        await closeTeo.CheckForClosed();
+        using TEOContext context = contextFactory.CreateDbContext();
 		List<TEOForm> result = await context.TEOs.OrderBy(x => x.Id).ToListAsync();
 		return result;
 	}
 
 	public async Task<TEOForm> GetBy(Expression<Func<TEOForm, bool>> selector)
-	{
-		using TEOContext context = contextFactory.CreateDbContext();
+    {
+        await closeTeo.CheckForClosed();
+        using TEOContext context = contextFactory.CreateDbContext();
 		TEOForm result = await context.TEOs.Where(selector)
 			.Include(x => x.Attachments)
 			.Include(x => x.Approvals)
@@ -67,8 +73,9 @@ public class TEORepository : IRepository<TEOForm, Guid>
 	}
 
 	public async Task<List<TEOForm>> GetLimitedListBy(Expression<Func<TEOForm, bool>> selector, int take)
-	{
-		using TEOContext context = contextFactory.CreateDbContext();
+    {
+        await closeTeo.CheckForClosed();
+        using TEOContext context = contextFactory.CreateDbContext();
 		List<TEOForm> result = await context.TEOs.Where(selector)
 			.Include(x => x.Attachments)
 			.Include(x => x.Approvals)
@@ -77,8 +84,9 @@ public class TEORepository : IRepository<TEOForm, Guid>
 	}
 
 	public async Task<List<TEOForm>> GetListBy(Expression<Func<TEOForm, bool>> selector)
-	{
-		using TEOContext context = contextFactory.CreateDbContext();
+    {
+        await closeTeo.CheckForClosed();
+        using TEOContext context = contextFactory.CreateDbContext();
 		List<TEOForm> result = await context.TEOs.Where(selector)
 			.Include(x => x.Attachments)
 			.Include(x => x.Approvals)
@@ -87,8 +95,8 @@ public class TEORepository : IRepository<TEOForm, Guid>
 	}
 
 	public async Task<TEOForm> Update(TEOForm document)
-	{
-		if (document.Id == 0)
+    {
+        if (document.Id == 0)
 		{
 			return await Create(document);
 		}
@@ -103,7 +111,8 @@ public class TEORepository : IRepository<TEOForm, Guid>
 		}
 	}
 	public async Task<List<TEOFormExtended>> GetAllTEOSExtended()
-	{
+    {
+        await closeTeo.CheckForClosed();
         using TEOContext context = contextFactory.CreateDbContext();
         List<TEOFormExtended> result = await context.TEOExtendeds.OrderBy(x => x.Id).ToListAsync();
         return result;

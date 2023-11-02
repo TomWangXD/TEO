@@ -3,14 +3,13 @@ using Indium.Common.Modules.Auth;
 using Indium.Infor.EFContexts;
 using Microsoft.AspNetCore.Authorization;
 using MudBlazor.Services;
-using TEO.Modules.Repositories;
+using TEO.Modules;
 
 var builder = WebApplication.CreateBuilder(args);
 
+//builder.Services.AddControllers(); //this may need to be changed back to AddControllersWithViews
 // Add services to the container.
-builder.Services.AddMvc(); // We cant use AddRazorPages because we also need a Controller
-//Check out the differences between Mvc, ControllersWithViews, Controller, and RazorPages:
-// https://dotnettutorials.net/wp-content/uploads/2019/03/word-image-16-1024x302.png
+builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
@@ -34,6 +33,7 @@ builder.Services.AddScoped<JobRepository>();
 builder.Services.AddScoped<TEORepository>();
 builder.Services.AddScoped<FilteredDatasetService>();
 builder.Services.AddScoped<TEOFormElsaLong>();
+builder.Services.AddScoped<CloseTeo>();
 
 
 
@@ -117,13 +117,7 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.MapRazorPages();
-
-app.UseAuthorization();
-
-app.UseEndpoints(endpoints =>
-{
-    endpoints.MapControllers();
-});
+//app.MapControllers();
 
 app.MapBlazorHub();
 app.MapFallbackToPage("/_Host");
