@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Indium.Common.EFContexts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Moq;
@@ -19,6 +21,7 @@ namespace TEORepositories;
 public class TEORepoTests
 {
     private Mock<IDbContextFactory<TEOContext>> StubTEOContextFactory { get; set; } = null!;
+	private Mock<IConfiguration> StubConfig { get; set; } = null!;
 
     [TestInitialize]
     public void Init()
@@ -27,9 +30,12 @@ public class TEORepoTests
         StubTEOContextFactory.Setup(f => f.CreateDbContext())
          .Returns(() => new TEOContext(new DbContextOptionsBuilder<TEOContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
 
-		TEOContext teoContext = StubTEOContextFactory.Object.CreateDbContext();
+        TEOContext teoContext = StubTEOContextFactory.Object.CreateDbContext();
 		teoContext.TEOs.AddRange(CreateTEOData.PopulateTEOs());
 		teoContext.SaveChanges();
+
+		StubConfig = new Mock<IConfiguration>();
+
 	}
 
 	[TestCleanup]
@@ -38,7 +44,9 @@ public class TEORepoTests
 		TEOContext teoContext = StubTEOContextFactory.Object.CreateDbContext();
 		teoContext.TEOs.RemoveRange(teoContext.TEOs.ToList());
 		teoContext.SaveChanges();
-	}
+
+
+    }
 
 	[TestMethod]
     public async Task GetTest()
@@ -46,7 +54,7 @@ public class TEORepoTests
         // Arrange	
 
 		ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
-		TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
+		TEORepository repository = new(StubTEOContextFactory.Object, StubConfig.Object, cTEO);
 		Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
 
 		// Act
@@ -62,7 +70,7 @@ public class TEORepoTests
 	{
         // Arrange
         ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
-        TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
+        TEORepository repository = new(StubTEOContextFactory.Object, StubConfig.Object, cTEO);
 
         // Act
         List<TEOForm> result = await repository.GetAll();
@@ -77,7 +85,7 @@ public class TEORepoTests
 	{
         // Arrange
         ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
-        TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
+        TEORepository repository = new(StubTEOContextFactory.Object, StubConfig.Object, cTEO);
 
         // Act
         TEOForm? result = await repository.GetBy(x => x.Comments == "TestComment");
@@ -92,7 +100,7 @@ public class TEORepoTests
 	{
         // Arrange
         ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
-        TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
+        TEORepository repository = new(StubTEOContextFactory.Object, StubConfig.Object, cTEO);
 
         // Act
         List<TEOForm> result = await repository.GetLimitedListBy(x => x.Id < 4, 2);
@@ -107,7 +115,7 @@ public class TEORepoTests
 	{
         // Arrange
         ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
-        TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
+        TEORepository repository = new(StubTEOContextFactory.Object, StubConfig.Object, cTEO);
 
         // Act
         List<TEOForm> result = await repository.GetListBy(x => x.Id < 4);
@@ -122,7 +130,7 @@ public class TEORepoTests
 	{
         // Arrange
         ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
-        TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
+        TEORepository repository = new(StubTEOContextFactory.Object, StubConfig.Object, cTEO);
         Guid testGuid = Guid.NewGuid();
 		TEOForm record = CreateTEOData.CreateTEO(99, testGuid, "Check custom comment");
 
@@ -141,7 +149,7 @@ public class TEORepoTests
 	{
         // Arrange
         ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
-        TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
+        TEORepository repository = new(StubTEOContextFactory.Object, StubConfig.Object, cTEO);
         Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
 
 		// Act
@@ -159,7 +167,7 @@ public class TEORepoTests
 	{
         // Arrange
         ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
-        TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
+        TEORepository repository = new(StubTEOContextFactory.Object, StubConfig.Object, cTEO);
         Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
 
 		// Act
