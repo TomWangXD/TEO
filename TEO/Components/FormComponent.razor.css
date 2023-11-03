@@ -1,0 +1,24 @@
+﻿::deep .rich-edit-title {
+    height: 130px !important;
+    overflow: scroll;
+}
+
+::deep .rich-edit-description {
+    height: 260px !important;
+    overflow: scroll;
+}
+
+::deep .rich-edit-evaluationprotocol {
+    height: 160px !important;
+    overflow: scroll;
+}
+
+::deep .rich-edit-passfail {
+    height: 160px !important;
+    overflow: scroll;
+}
+
+::deep .rich-edit-instructions {
+    height: 240px !important;
+    overflow: scroll;
+}
