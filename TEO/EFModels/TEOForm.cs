@@ -42,10 +42,13 @@ public partial class TEOForm
     [NotDefault]
     [ValidateDates(nameof(StartDate))]
     public DateTime StartDate { get; set; }
-
+    
+    [Required]
     [Display(Name = "Expiration Date")]
-    //TODO: When this gets merged change the validateDates to be experations
-    public DateTime ExpirationDate => StartDate.AddDays(90);
+    [NotDefault]
+    [ValidateDates(nameof(StopDate))]
+    [DateNotAfterDate(Name = nameof(StartDate), Days = 90)]
+    public DateTime ExpirationDate { get; set; }
 
     [Display(Name = "Machine Id")]
     [StringLength(20)]

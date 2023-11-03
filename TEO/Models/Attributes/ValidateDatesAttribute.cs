@@ -32,7 +32,7 @@ public class ValidateDatesAttribute : ValidationAttribute
 			{
 				case nameof(teoForm.StartDate):
 					// From Date must be after To Date
-					if (teoForm.ExpirationDate < newValue.Date)
+					if (teoForm.ExpirationDate > newValue.Date)
 					{
 						return new ValidationResult($"Cannot select a date after Stop Date.", new[] { validationContext.MemberName ?? string.Empty });
 					}
