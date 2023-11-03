@@ -33,7 +33,7 @@ builder.Services.AddScoped<JobRepository>();
 builder.Services.AddScoped<TEORepository>();
 builder.Services.AddScoped<FilteredDatasetService>();
 builder.Services.AddScoped<TEOFormElsaLong>();
-builder.Services.AddScoped<CloseTeo>();
+builder.Services.AddScoped<ExpireTeo>();
 
 
 

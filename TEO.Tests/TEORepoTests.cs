@@ -45,7 +45,7 @@ public class TEORepoTests
     {
         // Arrange	
 
-		CloseTeo cTEO = new CloseTeo(StubTEOContextFactory.Object);
+		ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
 		TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
 		Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
 
@@ -61,7 +61,7 @@ public class TEORepoTests
 	public async Task GetAllTest()
 	{
         // Arrange
-        CloseTeo cTEO = new CloseTeo(StubTEOContextFactory.Object);
+        ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
         TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
 
         // Act
@@ -76,7 +76,7 @@ public class TEORepoTests
 	public async Task GetByTest()
 	{
         // Arrange
-        CloseTeo cTEO = new CloseTeo(StubTEOContextFactory.Object);
+        ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
         TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
 
         // Act
@@ -91,7 +91,7 @@ public class TEORepoTests
 	public async Task GetLimitedListByTest()
 	{
         // Arrange
-        CloseTeo cTEO = new CloseTeo(StubTEOContextFactory.Object);
+        ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
         TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
 
         // Act
@@ -106,7 +106,7 @@ public class TEORepoTests
 	public async Task GetListByTest()
 	{
         // Arrange
-        CloseTeo cTEO = new CloseTeo(StubTEOContextFactory.Object);
+        ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
         TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
 
         // Act
@@ -121,7 +121,7 @@ public class TEORepoTests
 	public async Task CreateTest()
 	{
         // Arrange
-        CloseTeo cTEO = new CloseTeo(StubTEOContextFactory.Object);
+        ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
         TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
         Guid testGuid = Guid.NewGuid();
 		TEOForm record = CreateTEOData.CreateTEO(99, testGuid, "Check custom comment");
@@ -140,7 +140,7 @@ public class TEORepoTests
 	public async Task DeleteTest()
 	{
         // Arrange
-        CloseTeo cTEO = new CloseTeo(StubTEOContextFactory.Object);
+        ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
         TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
         Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
 
@@ -158,7 +158,7 @@ public class TEORepoTests
 	public async Task UpdateTest()
 	{
         // Arrange
-        CloseTeo cTEO = new CloseTeo(StubTEOContextFactory.Object);
+        ExpireTeo cTEO = new ExpireTeo(StubTEOContextFactory.Object);
         TEORepository repository = new(StubTEOContextFactory.Object, cTEO);
         Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
 
