@@ -11,7 +11,7 @@ namespace TEO.EFContexts.Migrations
             migrationBuilder.Sql("DROP VIEW [dbo].[TEOFormExtended]");
 
             migrationBuilder.Sql(@"CREATE VIEW[dbo].[TEOFormExtended] AS (
-SELECT TOP (1000) 
+  SELECT TOP (1000) 
 	  [TEOS].[Id]
       ,[TEOS].[Gkey]
       ,cb_emp.[FullName] as [CreatedBy]
@@ -23,7 +23,7 @@ SELECT TOP (1000)
       ,[TEOS].[PreparedBy] as [PreparedById]
       ,s.[SiteCode] as [Site]
       ,[TEOS].[SiteId]
-      ,s.[SiteCode] + '-' + CAST([TeoNumber] AS NVARCHAR(20))
+      ,s.[SiteCode] + '-' + FORMAT([TEOS].[TeoNumber], '0000') as [TeoNumber]
       ,[StartDate]
       ,[ExpirationDate]
       ,[MachineId]
