@@ -84,9 +84,9 @@
                               Label="TEO Number"
                               Margin="Margin.Dense"
                               ReadOnly=true
-                              Variant="Variant.Outlined"></MudTextField>
-                            <ValidationMessage For="() => Value.TeoNumber"
-                                   tabindex="-1" />
+                              Variant="Variant.Outlined"
+                              tabindex="-1"></MudTextField>
+                <ValidationMessage For="() => Value.TeoNumber" />
             </MudItem>
             @*Because the Value.StartDate is not nullabel, it needs to be cast to an object that is*@
             <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
