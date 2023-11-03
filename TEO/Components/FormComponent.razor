@@ -892,6 +892,7 @@
             {
                 SubmissionToggle = "Approve";
                 isUserApprover = Value.Approvals.Where(x => Value.Status.Contains(x.Step)).Select(x => x.Approver).FirstOrDefault() == user.Employee?.Id;
+                Value.Attachments = Value.Attachments.Select(x => new TEO.EFModels.Attachment(x, jsRuntime)).ToList();
             }
         }
         catch (Exception ex)

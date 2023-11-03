@@ -37,7 +37,24 @@ public partial class Attachment
 		FileExtension = Path.GetExtension(file.Name);
 	}
 
-	public Stream OpenReadStream(long maxAllowedSize = 1024 * 1024 * 5, CancellationToken cancellationToken = default)
+	/// <summary>
+	/// Add JSRuntime to record from database
+	/// </summary>
+	/// <param name="attachment"></param>
+	/// <param name="jsRuntime"></param>
+    public Attachment(Attachment attachment, IJSRuntime jsRuntime)
+    {
+        Id = attachment.Id;
+		GKey = attachment.GKey;
+		FileName = attachment.FileName;
+		FileExtension = attachment.FileExtension;
+		FileSizeLimit = attachment.FileSizeLimit;
+		FolderPath = attachment.FolderPath;
+		TEOId = attachment.TEOId;
+		_jsRuntime = jsRuntime;
+    }
+
+    public Stream OpenReadStream(long maxAllowedSize = 1024 * 1024 * 5, CancellationToken cancellationToken = default)
 	{
 		return _file?.OpenReadStream(maxAllowedSize, cancellationToken) ?? throw new Exception("No file has been uploaded");
 	}
