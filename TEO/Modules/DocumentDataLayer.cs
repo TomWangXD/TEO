@@ -10,8 +10,9 @@ namespace TEO.Modules
         private readonly ApprovalRepository _approvalRepository;
         private readonly IConfiguration _config;
         public readonly ILogger _logger;
+        private readonly TEOFormElsaLong _elsaReminders;
 
-        public DocumentDataLayer(TEORepository teoRepository, EmployeeRepository employeeRepository, ApproverRepository approverRepository, ApprovalRepository approvalRepository, IConfiguration config, ILogger logger)
+        public DocumentDataLayer(TEORepository teoRepository, EmployeeRepository employeeRepository, ApproverRepository approverRepository, ApprovalRepository approvalRepository, IConfiguration config, ILogger logger, TEOFormElsaLong elsaReminders)
         {
             _teoRepository = teoRepository;
             _employeeRepository = employeeRepository;
@@ -19,6 +20,7 @@ namespace TEO.Modules
             _approvalRepository = approvalRepository;
             _config = config;
             _logger = logger;
+            _elsaReminders = elsaReminders;
         }
 
         public async Task<TEOForm> Approve(TEOForm document, User user, string reaction)
@@ -65,6 +67,11 @@ namespace TEO.Modules
             }
 
             TEOForm result = await UpdateObjectStatus(elsaDocument);
+            if(result is not null && result.Status == Statuses.ACTIVE)
+            {
+                _elsaReminders.Init(result);
+                result = await _elsaReminders.SendToElsa();
+            }
             return result;
         }
 
@@ -82,7 +89,6 @@ namespace TEO.Modules
 
             elsaDocument.AppLocation = _config["AppLocation"] ?? "";
             elsaDocument.EmailAPI = _config["APIs:EmailAPI"] ?? "";
-
             content = await GetWorkflowEngineResponseAsync(elsaDocument);
             elsaDocument = await ParseWorkflowEngineResponseAsync<ElsaDocument>(content);
 

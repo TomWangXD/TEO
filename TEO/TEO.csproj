@@ -37,9 +37,6 @@
         <PackageReference Include="System.Runtime.InteropServices" Version="4.3.0" />
     </ItemGroup>
     <ItemGroup>
-        <Folder Include="Controllers\" />
-    </ItemGroup>
-    <ItemGroup>
       <None Include="wwwroot\fonts\roboto-black-webfont.woff2" />
       <None Include="wwwroot\fonts\roboto-blackitalic-webfont.woff2" />
       <None Include="wwwroot\fonts\roboto-bold-webfont.woff2" />

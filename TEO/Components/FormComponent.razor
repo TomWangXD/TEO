@@ -17,6 +17,7 @@
 @inject TEORepository TeoRepo
 @inject ILogger<FormComponent> logger
 @inject ISnackbar snackbar
+@inject TEOFormElsaLong elsaReminders
 
 <div class="-print-form-container">
     <EditForm Model="@Value"
@@ -737,7 +738,7 @@
     {
         _submitting = true;
 
-        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, config, logger);
+        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, config, logger, elsaReminders);
 
         try
         {
@@ -774,7 +775,7 @@
     }
     private async Task Reject()
     {
-        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, config, logger);
+        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, config, logger, elsaReminders);
 
         await dl.Approve(Value, user, Statuses.REJECTED);
 
@@ -880,4 +881,5 @@
             logger.LogError(ex.ToString());
         }
     }
+
 }
