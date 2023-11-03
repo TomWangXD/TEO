@@ -49,8 +49,12 @@ public partial class TEOForm
 	[ValidateDates(nameof(StopDate))]
 	public DateTime StopDate { get; set; }
 
+    [Required]
     [Display(Name = "Expiration Date")]
-    public DateTime ExpirationDate => StartDate.AddDays(90);
+    [NotDefault]
+    [ValidateDates(nameof(StopDate))]
+    [DateNotAfterDate(Name = nameof(StartDate), Days = 90)]
+    public DateTime ExpirationDate { get; set; }
 
     [Display(Name = "Machine Id")]
     [StringLength(20)]
