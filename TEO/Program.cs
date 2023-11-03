@@ -3,7 +3,7 @@ using Indium.Common.Modules.Auth;
 using Indium.Infor.EFContexts;
 using Microsoft.AspNetCore.Authorization;
 using MudBlazor.Services;
-using TEO.Modules.Repositories;
+using TEO.Modules;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +32,8 @@ builder.Services.AddScoped<IPNRepository>();
 builder.Services.AddScoped<JobRepository>();
 builder.Services.AddScoped<TEORepository>();
 builder.Services.AddScoped<FilteredDatasetService>();
+builder.Services.AddScoped<TEOFormElsaLong>();
+builder.Services.AddScoped<ExpireTeo>();
 
 
 
