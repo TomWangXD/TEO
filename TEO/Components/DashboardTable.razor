@@ -32,14 +32,14 @@
                     <DateRangeFilterRowCellTemplate FilterCellContext="context" @bind-DateRange="_startDateRangeFilter" />
                 </FilterRowCellTemplate>
             </DxGridDataColumn>
-            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.StopDate)" Caption="Stop Date" MinWidth="150">
-                <FilterRowCellTemplate>
-                    <DateRangeFilterRowCellTemplate FilterCellContext="context" @bind-DateRange="_endDateRangeFilter" />
-                </FilterRowCellTemplate>
-            </DxGridDataColumn>
             <DxGridDataColumn FieldName="@nameof(TEOFormExtended.ExpirationDate)" Caption="Expiration Date" MinWidth="150">
                 <FilterRowCellTemplate>
                     <DateRangeFilterRowCellTemplate FilterCellContext="context" @bind-DateRange="_expirationDateRangeFilter" />
+                </FilterRowCellTemplate>
+            </DxGridDataColumn>
+            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.CreatedDate)" Caption="Original Date" MinWidth="150">
+                <FilterRowCellTemplate>
+                    <DateRangeFilterRowCellTemplate FilterCellContext="context" @bind-DateRange="_createdDateRangeFilter" />
                 </FilterRowCellTemplate>
             </DxGridDataColumn>
             <DxGridDataColumn FieldName="@nameof(TEOFormExtended.IPNRef)" Caption="IPN Reference" MinWidth="150" />
@@ -52,7 +52,7 @@
 @code {
 
     private DateRange? _startDateRangeFilter = new();
-    private DateRange? _endDateRangeFilter = new();
+    private DateRange? _createdDateRangeFilter = new();
     private DateRange? _expirationDateRangeFilter = new();
 
     [Parameter]
