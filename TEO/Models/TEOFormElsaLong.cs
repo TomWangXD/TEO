@@ -66,7 +66,7 @@ namespace TEO.Models
             try
             {
                 CommonContext context = _commonDBFactory.CreateDbContext();
-                Site = context.CmSiteMasters.Where(x => x.Id == form.Id).Select(x => x.SiteCode).FirstOrDefault() ?? string.Empty;
+                Site = context.CmSiteMasters.Where(x => x.Id == form.SiteId).Select(x => x.SiteCode).FirstOrDefault() ?? string.Empty;
                 PreparerEmail = context.CmEmployeeMasters.Where(x => x.Id == PreparedBy).Select(x => x.Email).FirstOrDefault() ?? string.Empty;
             }
             catch (Exception ex)
