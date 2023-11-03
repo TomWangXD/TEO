@@ -116,7 +116,7 @@ public class TEORepository : IRepository<TEOForm, Guid>
     {
         await expireTeo.CheckForClosed();
         using TEOContext context = contextFactory.CreateDbContext();
-        List<TEOFormExtended> result = await context.TEOExtendeds.OrderBy(x => x.Id).ToListAsync();
+        List<TEOFormExtended> result = await context.TEOExtendeds.OrderByDescending(x => x.Id).ToListAsync();
         return result;
     }
 	public async Task<int> GetNextTeoNum()
