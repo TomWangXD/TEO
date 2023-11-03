@@ -25,8 +25,6 @@ namespace TEO.DataTransferObjects
 
         public DateTime StartDate { get; set; }
 
-        public DateTime StopDate { get; set; }
-
         public DateTime ExpirationDate { get; set; }
 
         public string? MachineId { get; set; }

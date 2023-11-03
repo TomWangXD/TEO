@@ -50,7 +50,6 @@ internal static class CreateTEOData
 			 TeoNumber = id.ToString(),
 			 Comments = comments ?? "I am a comment",
 			 StartDate = DateTime.UtcNow,
-			 StopDate = DateTime.UtcNow.AddDays(10)
 		};
 	}
 
