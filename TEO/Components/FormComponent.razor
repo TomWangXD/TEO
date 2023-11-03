@@ -33,12 +33,12 @@
             </div>
             <MudItem xs="9" sm="9" md="9" lg="9" xl="9" xxl="9">
                 <MudDatePicker Label="Expiration Date"
-                               ReadOnly=true
-                               Date="ExpirationDate"
+                               Disabled=@(!Editable)
+                               @bind-Date="ExpirationDate"
                                DateFormat="dd MMM yyyy"
                                Margin="Margin.Dense"
-                               Variant="Variant.Outlined"
-                               tabindex="-1" />
+                               Variant="Variant.Outlined" 
+                               For="@(() => ExpirationDate)"/>
                 <ValidationMessage For="() => Value.ExpirationDate" />
             </MudItem>
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
@@ -85,7 +85,8 @@
                               Margin="Margin.Dense"
                               ReadOnly=true
                               Variant="Variant.Outlined"></MudTextField>
-                              <ValidationMessage For="() => Value.TeoNumber" />
+                            <ValidationMessage For="() => Value.TeoNumber"
+                                   tabindex="-1" />
             </MudItem>
             @*Because the Value.StartDate is not nullabel, it needs to be cast to an object that is*@
             <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
@@ -647,7 +648,14 @@
     }
     private DateTime? ExpirationDate
     {
-        get => Value.ExpirationDate == DateTime.MinValue.AddDays(90) ? null : Value.StartDate.AddDays(90);
+        get => Value.ExpirationDate == DateTime.MinValue ? null : Value.ExpirationDate;
+        set
+        {
+            if (Value.ExpirationDate != value)
+            {
+                Value.ExpirationDate = value ?? DateTime.UtcNow;
+            }
+        }
     }
     private DateTime? StartDate
     {
@@ -657,6 +665,10 @@
             if (Value.StartDate != value)
             {
                 Value.StartDate = value ?? DateTime.UtcNow;
+            }
+            if (ExpirationDate is null && Value.StartDate != DateTime.MinValue)
+            {
+                ExpirationDate = Value.StartDate.AddDays(90);
             }
         }
     }
