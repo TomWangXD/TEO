@@ -174,6 +174,72 @@ namespace TEO.Modules
             return approvals;
         }
 
+        public async Task SaveNewApproverAndNotify(TEOForm Value, string newApproverStep)
+        {
+            Approval? approval = Value.Approvals.Where(x => x.Step == newApproverStep).FirstOrDefault() ?? throw new Exception("Approval not found");
+            switch(newApproverStep)
+            {
+                case ApprovalSteps.ENGINEERING:
+                    if(Value.EngineeringApprover is not null) 
+                        approval.Approver = (int)Value.EngineeringApprover;
+                    break;
+                case ApprovalSteps.PRODUCTION:
+                    if (Value.ProductionApprover is not null)
+                        approval.Approver = (int)Value.ProductionApprover;
+                    break;
+                case ApprovalSteps.R_AND_D:
+                    if (Value.RAndDApprover is not null)
+                        approval.Approver = (int)Value.RAndDApprover;
+                    break;
+                case ApprovalSteps.QUALITY:
+                    if (Value.QualityApprover is not null)
+                        approval.Approver = (int)Value.QualityApprover;
+                    break;
+                default:
+                    break;
+            }
+            await NotifyApprover(Value.Gkey, approval);
+            await SaveProject(Value);
+        }
+
+        public async Task NotifyApprover(Guid gkey, Approval approval)
+        {
+            string newApproverEmail = await GetEmail(approval.Approver) ?? string.Empty;
+            SendApproverChangeEmail(gkey, newApproverEmail);
+        }
+
+        public void SendApproverChangeEmail(Guid gkey, string? employeeEmail)
+        {
+            string basePath = _config["AppLocation"] ?? throw new ArgumentException("Cannot get base path");
+            string relativePath = _config["NewFormURL"] ?? throw new ArgumentException("Cannot get relative path");
+            Uri baseUri = new Uri(basePath);
+            Uri fullUri = new Uri(baseUri, relativePath + gkey);
+
+            string fullPath = fullUri.AbsoluteUri;
+
+            RegularEmailRequest email = new RegularEmailRequest
+            {
+                Subject = "TEO Approval Changes",
+                Body = BuildEmailBody(fullPath),
+                Recipients = employeeEmail,
+                IsBodyHtml = true
+            };
+
+            APIs.SendRegularEmail(email, _logger, _config);
+        }
+
+        public string BuildEmailBody(string url)
+        {
+            string body = "Hello,";
+            body += "<br><br>";
+            body += "You have been selected as an approver for an existing form within the TEO Application";
+            body += "<br><br>";
+            body += "The details can be viewed here: ";
+            body += $"<a href={url}>View Form</a>";
+
+            return body;
+        }
+
     }
 }
 
