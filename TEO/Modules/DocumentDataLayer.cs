@@ -8,16 +8,18 @@ namespace TEO.Modules
         private readonly TEORepository _teoRepository;
         private readonly ApproverRepository _approverRepository;
         private readonly ApprovalRepository _approvalRepository;
+        private readonly SiteRepository _siteRepository;
         private readonly IConfiguration _config;
         public readonly ILogger _logger;
         private readonly TEOFormElsaLong _elsaReminders;
 
-        public DocumentDataLayer(TEORepository teoRepository, EmployeeRepository employeeRepository, ApproverRepository approverRepository, ApprovalRepository approvalRepository, IConfiguration config, ILogger logger, TEOFormElsaLong elsaReminders)
+        public DocumentDataLayer(TEORepository teoRepository, EmployeeRepository employeeRepository, ApproverRepository approverRepository, ApprovalRepository approvalRepository, SiteRepository siteRepository, IConfiguration config, ILogger logger, TEOFormElsaLong elsaReminders)
         {
             _teoRepository = teoRepository;
             _employeeRepository = employeeRepository;
             _approverRepository = approverRepository;
             _approvalRepository = approvalRepository;
+            _siteRepository = siteRepository;
             _config = config;
             _logger = logger;
             _elsaReminders = elsaReminders;
@@ -26,7 +28,7 @@ namespace TEO.Modules
         public async Task<TEOForm> Approve(TEOForm document, User user, string reaction)
         {
 
-            ElsaDocument elsaDocument = new(document);
+            ElsaDocument elsaDocument = new(document, _siteRepository);
 
             if (reaction == Statuses.APPROVED)
             {

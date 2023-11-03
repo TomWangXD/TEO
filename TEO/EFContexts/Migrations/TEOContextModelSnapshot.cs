@@ -240,10 +240,8 @@ namespace TEO.EFContexts.Migrations
                     b.Property<DateTime>("StopDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("TeoNumber")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                    b.Property<int>("TeoNumber")
+                        .HasColumnType("int");
 
                     b.Property<byte[]>("Title")
                         .IsRequired()

@@ -654,7 +654,7 @@
 
     private string TeoNum
     {
-        get => Value.Id != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.Id}" : string.Empty; //Changed this from Value.TeoNumber to Value.Id. SQL can't have 2 incrementing columns, so using the columns that already increments
+        get => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty; 
     }
     private DateTime? ExpirationDate
     {
@@ -748,7 +748,7 @@
     {
         _submitting = true;
 
-        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, config, logger, elsaReminders);
+        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, Sites, config, logger, elsaReminders);
 
         try
         {
@@ -756,7 +756,7 @@
             {
                 Value.CreatedDate = DateTime.UtcNow.ToLocalTime();
                 Value.CreatedBy = user.Employee.Id;
-                Value.TeoNumber = TeoNum;
+                Value.TeoNumber = await teoRepository.GetNextTeoNum();
             }
             else
             {
@@ -785,7 +785,7 @@
     }
     private async Task Reject()
     {
-        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, config, logger, elsaReminders);
+        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, Sites, config, logger, elsaReminders);
 
         await dl.Approve(Value, user, Statuses.REJECTED);
 
@@ -860,7 +860,7 @@
             showApproverChangePopup = false;
 
             snackbar.Add("Notifying approver and saving changes...");
-            DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, config, logger, elsaReminders);
+            DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, Sites, config, logger, elsaReminders);
             await dl.SaveNewApproverAndNotify(Value, NewApproverStep);
             snackbar.Add("Approver successfully changed", Severity.Success);
         }
