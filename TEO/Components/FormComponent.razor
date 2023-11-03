@@ -860,7 +860,7 @@
             showApproverChangePopup = false;
 
             snackbar.Add("Notifying approver and saving changes...");
-            DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, config, logger);
+            DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, config, logger, elsaReminders);
             await dl.SaveNewApproverAndNotify(Value, NewApproverStep);
             snackbar.Add("Approver successfully changed", Severity.Success);
         }
