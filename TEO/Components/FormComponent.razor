@@ -133,15 +133,14 @@
                 <DxRichEdit @ref="@Title"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DocumentFormat.Rtf"
-                            CssClass="w-100 rich-edit-style"
+                             CssClass="w-100 title-print-style rich-edit-title"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar" 
                             DocumentContent="Value.Title"
                             AutoSaveTimeout="TimeSpan.FromSeconds(10)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.Title)))"/>
             </MudItem>
-            <div class="break-after" />
-            <img class="print-only fixed-logo" src="images/FormLogo.png" />
+            
 
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="print-reduce-spacing">
                 <MudText Typo="Typo.h6">Description of Order:</MudText>
@@ -149,20 +148,23 @@
                 <DxRichEdit @ref="@Description"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DocumentFormat.Rtf"
-                            CssClass="w-100 rich-edit-style"
+                             CssClass="w-100 description-print-style rich-edit-description"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
                              DocumentContent="Value.OrderDescription"
                              AutoSaveTimeout="TimeSpan.FromSeconds(10)"
                              DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.OrderDescription)))" />
             </MudItem>
+
+            <img class="print-only fixed-logo" src="images/FormLogo.png" />
+
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="print-reduce-spacing">
                 <MudText Typo="Typo.h6">Evaluation Protocol:</MudText>
                 <ValidationMessage For="() => Value.EvaluationProtocol" />
                 <DxRichEdit @ref="@EvaluationProtocol"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DocumentFormat.Rtf"
-                            CssClass="w-100 rich-edit-style"
+                             CssClass="w-100 evaluation-print-style rich-edit-evaluationprotocol"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
                             DocumentContent="Value.EvaluationProtocol"
@@ -170,16 +172,13 @@
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.EvaluationProtocol)))"/>
             </MudItem>
 
-            <div class="break-after" />
-            <img class="print-only fixed-logo" src="images/FormLogo.png" />
-
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="print-reduce-spacing">
                 <MudText Typo="Typo.h6">Pass/Fail Criteria:</MudText>
                 <ValidationMessage For="() => Value.PassFailCriteria" />
                 <DxRichEdit @ref="@PassFail"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DocumentFormat.Rtf"
-                            CssClass="w-100 rich-edit-style"
+                            CssClass="w-100 passfail-print-style rich-edit-passfail"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
                             DocumentContent="Value.PassFailCriteria"
@@ -192,7 +191,7 @@
                 <DxRichEdit @ref="@HandlingInstructions"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DocumentFormat.Rtf"
-                            CssClass="w-100 rich-edit-style"
+                            CssClass="w-100 instructions-print-style rich-edit-instructions"
                             ReadOnly=@(!Editable)
                             DocumentContent="Value.ResultantMaterialHandlingInstructions"
                             AutoSaveTimeout="TimeSpan.FromSeconds(10)"
