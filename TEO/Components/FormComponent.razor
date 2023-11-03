@@ -111,15 +111,15 @@
 
             </MudItem>
             <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
-                @*Because the Value.StopDate is not nullabel, it needs to be cast to an object that is*@
-                <MudDatePicker Label="Stop Date"
-                               Disabled=@(!Editable)
-                @bind-Date="@StopDate"
+                <MudDatePicker Label="Original Date"
+                               Disabled=true
+                               @bind-Date="@CreatedDate"
                                DateFormat="dd MMM yyyy"
                                Margin="Margin.Dense"
                                Variant="Variant.Outlined"
-                               For="@(() => StopDate)" />
-                <ValidationMessage For="() => Value.StopDate" />
+                               For="@(() => CreatedDate)"
+                               tabindex="-1" />
+                <ValidationMessage For="() => Value.CreatedDate" />
             </MudItem>
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
                 <MudText Typo="Typo.body1" Class="object-center">
@@ -683,15 +683,12 @@
             }
         }
     }
-    private DateTime? StopDate
+    private DateTime? CreatedDate
     {
-        get => Value.StopDate == DateTime.MinValue ? null : Value.StopDate;
+        get => Value.CreatedDate;
         set
         {
-            if (Value.StopDate != value)
-            {
-                Value.StopDate = value ?? DateTime.UtcNow;
-            }
+            
         }
     }
 
