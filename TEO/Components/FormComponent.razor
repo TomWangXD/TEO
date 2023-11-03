@@ -132,10 +132,12 @@
                 <DxRichEdit @ref="@Title"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DocumentFormat.Rtf"
-                @bind-DocumentContent="@Value.Title"
                             CssClass="w-100 rich-edit-style"
                             ReadOnly=@(!Editable)
-                            BarMode="BarMode.Toolbar" />
+                            BarMode="BarMode.Toolbar" 
+                            DocumentContent="Value.Title"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.Title)))"/>
             </MudItem>
             <div class="break-after" />
             <img class="print-only fixed-logo" src="images/FormLogo.png" />
@@ -146,10 +148,12 @@
                 <DxRichEdit @ref="@Description"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DocumentFormat.Rtf"
-                @bind-DocumentContent="@Value.OrderDescription"
                             CssClass="w-100 rich-edit-style"
                             ReadOnly=@(!Editable)
-                            BarMode="BarMode.Toolbar" />
+                            BarMode="BarMode.Toolbar"
+                             DocumentContent="Value.OrderDescription"
+                             AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.OrderDescription)))" />
             </MudItem>
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="print-reduce-spacing">
                 <MudText Typo="Typo.h6">Evaluation Protocol:</MudText>
@@ -157,10 +161,12 @@
                 <DxRichEdit @ref="@EvaluationProtocol"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DocumentFormat.Rtf"
-                @bind-DocumentContent="@Value.EvaluationProtocol"
                             CssClass="w-100 rich-edit-style"
                             ReadOnly=@(!Editable)
-                            BarMode="BarMode.Toolbar" />
+                            BarMode="BarMode.Toolbar"
+                            DocumentContent="Value.EvaluationProtocol"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.EvaluationProtocol)))"/>
             </MudItem>
 
             <div class="break-after" />
@@ -172,10 +178,12 @@
                 <DxRichEdit @ref="@PassFail"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DocumentFormat.Rtf"
-                @bind-DocumentContent="@Value.PassFailCriteria"
                             CssClass="w-100 rich-edit-style"
                             ReadOnly=@(!Editable)
-                            BarMode="BarMode.Toolbar" />
+                            BarMode="BarMode.Toolbar"
+                            DocumentContent="Value.PassFailCriteria"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.PassFailCriteria)))"/>
             </MudItem>
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="print-reduce-spacing">
                 <MudText Typo="Typo.h6">Handling instructions for resultant material:</MudText>
@@ -183,9 +191,11 @@
                 <DxRichEdit @ref="@HandlingInstructions"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DocumentFormat.Rtf"
-                @bind-DocumentContent="@Value.ResultantMaterialHandlingInstructions"
                             CssClass="w-100 rich-edit-style"
                             ReadOnly=@(!Editable)
+                            DocumentContent="Value.ResultantMaterialHandlingInstructions"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.ResultantMaterialHandlingInstructions)))"
                             BarMode="BarMode.Toolbar" />
             </MudItem>
             <div class="break-after" />
@@ -850,7 +860,7 @@
             showApproverChangePopup = false;
 
             snackbar.Add("Notifying approver and saving changes...");
-            DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, config, logger);
+            DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, config, logger, elsaReminders);
             await dl.SaveNewApproverAndNotify(Value, NewApproverStep);
             snackbar.Add("Approver successfully changed", Severity.Success);
         }
@@ -882,4 +892,30 @@
         }
     }
 
+    public async Task AutoSave(byte[] data, string type)
+    {
+        switch (type)
+        {
+            case nameof(Value.Title):
+                Value.Title = data;
+                await Title.SaveDocumentAsync();
+                break;
+            case nameof(Value.OrderDescription):
+                Value.OrderDescription = data;
+                await Description.SaveDocumentAsync();
+                break;
+            case nameof(Value.EvaluationProtocol):
+                Value.EvaluationProtocol = data;
+                await EvaluationProtocol.SaveDocumentAsync();
+                break;
+            case nameof(Value.PassFailCriteria):
+                Value.PassFailCriteria = data;
+                await PassFail.SaveDocumentAsync();
+                break;
+            case nameof(Value.ResultantMaterialHandlingInstructions):
+                Value.ResultantMaterialHandlingInstructions = data;
+                await HandlingInstructions.SaveDocumentAsync();
+                break;
+        }
+    }
 }
