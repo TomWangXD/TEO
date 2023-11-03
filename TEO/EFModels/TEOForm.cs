@@ -41,15 +41,13 @@ public partial class TEOForm
     [NotDefault]
     [ValidateDates(nameof(StartDate))]
     public DateTime StartDate { get; set; }
-
-	[Required]
-    [Display(Name = "Stop Date")]
-    [NotDefault]
-	[ValidateDates(nameof(StopDate))]
-	public DateTime StopDate { get; set; }
-
+    
+    [Required]
     [Display(Name = "Expiration Date")]
-    public DateTime ExpirationDate => StartDate.AddDays(90);
+    [NotDefault]
+    [ValidateDates(nameof(ExpirationDate))]
+    [DateNotAfterDate(Name = nameof(StartDate), Days = 90)]
+    public DateTime ExpirationDate { get; set; }
 
     [Display(Name = "Machine Id")]
     [StringLength(20)]
@@ -135,7 +133,7 @@ public partial class TEOForm
             SiteId = elsa.SiteId;
             TeoNumber = int.Parse(elsa.TeoNumber.Split("-")[1]);
             StartDate = elsa.StartDate;
-            StopDate = elsa.StopDate;
+            ExpirationDate = elsa.ExpirationDate;
             MachineId = elsa.MachineId;
             Title = elsa.Title;
             EvaluationProtocol = elsa.EvaluationProtocol;

@@ -174,6 +174,9 @@ namespace TEO.EFContexts.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("varbinary(1000)");
 
+                    b.Property<DateTime>("ExpirationDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("FinalDispositionNotes")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
@@ -236,9 +239,6 @@ namespace TEO.EFContexts.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
-
-                    b.Property<DateTime>("StopDate")
-                        .HasColumnType("datetime2");
 
                     b.Property<int>("TeoNumber")
                         .HasColumnType("int");

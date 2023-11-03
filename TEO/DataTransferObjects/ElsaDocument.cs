@@ -25,8 +25,6 @@ namespace TEO.DataTransferObjects
 
         public DateTime StartDate { get; set; }
 
-        public DateTime StopDate { get; set; }
-
         public DateTime ExpirationDate { get; set; }
 
         public string? MachineId { get; set; }
@@ -95,7 +93,6 @@ namespace TEO.DataTransferObjects
             SiteId = teo.SiteId;
             TeoNumber = teo.TeoNumber != 0 ? $"{Site?.SiteCode ?? string.Empty}-{teo.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty;
             StartDate = teo.StartDate;
-            StopDate = teo.StopDate;
             ExpirationDate = teo.ExpirationDate;
             MachineId = teo.MachineId;
             Title = teo.Title;
