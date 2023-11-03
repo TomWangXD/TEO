@@ -45,9 +45,9 @@ internal static class CreateTEOData
 	{
 		return new()
 		{
-			 Id = id,
-			 Gkey = gkey ?? Guid.NewGuid(),
-			 TeoNumber = id.ToString(),
+			Id = id,
+			Gkey = gkey ?? Guid.NewGuid(),
+			TeoNumber = id,
 			 Comments = comments ?? "I am a comment",
 			 StartDate = DateTime.UtcNow,
 		};

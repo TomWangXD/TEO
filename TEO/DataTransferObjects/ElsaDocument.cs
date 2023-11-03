@@ -78,8 +78,10 @@ namespace TEO.DataTransferObjects
 
         }
 
-        public ElsaDocument(TEOForm teo)
+        public ElsaDocument(TEOForm teo, SiteRepository site)
         {
+
+            CmSiteMaster? Site = site.GetNA(teo.SiteId);
             Id = teo.Id;
             Gkey = teo.Gkey;
             CreatedBy = teo.CreatedBy;
@@ -89,7 +91,7 @@ namespace TEO.DataTransferObjects
             Status = teo.Status;
             PreparedBy = teo.PreparedBy;
             SiteId = teo.SiteId;
-            TeoNumber = teo.TeoNumber;
+            TeoNumber = teo.TeoNumber != 0 ? $"{Site?.SiteCode ?? string.Empty}-{teo.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty;
             StartDate = teo.StartDate;
             ExpirationDate = teo.ExpirationDate;
             MachineId = teo.MachineId;

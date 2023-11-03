@@ -34,8 +34,7 @@ public partial class TEOForm
     public int SiteId { get; set; }
 
     [Display(Name = "TEO Number")]
-    [StringLength(20)]
-    public string TeoNumber { get; set; } = string.Empty;
+    public int TeoNumber { get; set; } = 0;
 
 	[Required]
     [Display(Name = "Start Date")]
@@ -132,8 +131,9 @@ public partial class TEOForm
             Status = elsa.Status;
             PreparedBy = elsa.PreparedBy;
             SiteId = elsa.SiteId;
-            TeoNumber = elsa.TeoNumber;
+            TeoNumber = int.Parse(elsa.TeoNumber.Split("-")[1]);
             StartDate = elsa.StartDate;
+            ExpirationDate = elsa.ExpirationDate;
             MachineId = elsa.MachineId;
             Title = elsa.Title;
             EvaluationProtocol = elsa.EvaluationProtocol;

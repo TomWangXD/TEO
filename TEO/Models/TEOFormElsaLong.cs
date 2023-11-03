@@ -89,6 +89,7 @@ namespace TEO.Models
                 SiteId = this.SiteId,
                 TeoNumber = this.TeoNumber,
                 StartDate = this.StartDate,
+                ExpirationDate = this.ExpirationDate,
                 MachineId = this.MachineId,
                 Title = this.Title,
                 OrderDescription = this.OrderDescription,
