@@ -1,0 +1,1129 @@
+{
+  "$id": "1",
+  "definitionId": "fdf8c9072ebe41c09771439c920eacc6",
+  "versionId": "2c9e1184758e4111a75da744484c91b1",
+  "name": "TeoLong",
+  "displayName": "TEO Reminders (Long Running)",
+  "version": 21,
+  "variables": {
+    "$id": "2",
+    "data": {}
+  },
+  "customAttributes": {
+    "$id": "3",
+    "data": {}
+  },
+  "isSingleton": false,
+  "persistenceBehavior": "WorkflowBurst",
+  "deleteCompletedInstances": false,
+  "isPublished": true,
+  "isLatest": true,
+  "createdAt": "2023-11-02T18:43:04.7904483Z",
+  "activities": [
+    {
+      "$id": "4",
+      "activityId": "fc912d49-b044-4a3b-b437-9a04669d69e8",
+      "type": "Fork",
+      "displayName": "Fork",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "5",
+          "name": "Branches",
+          "expressions": {
+            "$id": "6",
+            "Json": "[\"Cancel\",\"Timers\"]"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "7"
+      }
+    },
+    {
+      "$id": "8",
+      "activityId": "3d0e22b0-88e8-4107-9df1-1643bd220a1f",
+      "type": "HttpEndpoint",
+      "displayName": "HTTP Endpoint",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "9",
+          "name": "Path",
+          "expressions": {
+            "$id": "10",
+            "Literal": "/TEO/LongReminders"
+          }
+        },
+        {
+          "$id": "11",
+          "name": "Methods",
+          "expressions": {
+            "$id": "12",
+            "Json": "[\"POST\"]"
+          }
+        },
+        {
+          "$id": "13",
+          "name": "ReadContent",
+          "expressions": {
+            "$id": "14",
+            "Literal": "true"
+          }
+        },
+        {
+          "$id": "15",
+          "name": "TargetType",
+          "expressions": {
+            "$id": "16"
+          }
+        },
+        {
+          "$id": "17",
+          "name": "Schema",
+          "syntax": "Literal",
+          "expressions": {
+            "$id": "18",
+            "Literal": ""
+          }
+        },
+        {
+          "$id": "19",
+          "name": "Authorize",
+          "expressions": {
+            "$id": "20"
+          }
+        },
+        {
+          "$id": "21",
+          "name": "Policy",
+          "expressions": {
+            "$id": "22"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "23"
+      }
+    },
+    {
+      "$id": "24",
+      "activityId": "00428e28-dced-477b-a1d5-f2b9fa83e26f",
+      "type": "SetVariable",
+      "displayName": "Set Document",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "25",
+          "name": "VariableName",
+          "expressions": {
+            "$id": "26",
+            "Literal": "Document"
+          }
+        },
+        {
+          "$id": "27",
+          "name": "Value",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "28",
+            "JavaScript": "Document = input.Body\r\nreturn {\r\n    ...Document,\r\n    Id: Document?.Id ? Document.Id.toString() : \"0\",\r\n    CreatedBy:  Document?.CreatedBy ? Document.CreatedBy.toString() : \"0\",\r\n    ModifiedBy:  Document?.ModifiedBy ? Document.ModifiedBy.toString() : \"0\",\r\n    PreparedBy:  Document?.PreparedBy ? Document.PreparedBy.toString() : \"0\",\r\n    SiteId: Document?.SiteId ? Document.SiteId.toString() : \"0\",\r\n    TeoNumber:  Document?.TeoNumber ? Document.TeoNumber.toString() : \"0\",\r\n}"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "29"
+      }
+    },
+    {
+      "$id": "30",
+      "activityId": "6525fb18-aa2e-4fc3-a065-6e287cbaf432",
+      "type": "SetVariable",
+      "displayName": "Set AppLocation",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "31",
+          "name": "VariableName",
+          "expressions": {
+            "$id": "32",
+            "Literal": "AppLocation"
+          }
+        },
+        {
+          "$id": "33",
+          "name": "Value",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "34",
+            "JavaScript": "Document.AppLocation"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "35"
+      }
+    },
+    {
+      "$id": "36",
+      "activityId": "e2af38f3-6257-4612-90d0-de725ed5d390",
+      "type": "HttpEndpoint",
+      "displayName": "HTTP Endpoint",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "37",
+          "name": "Path",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "38",
+            "JavaScript": "return \"/TEO/LongReminders/\" + Document.Gkey"
+          }
+        },
+        {
+          "$id": "39",
+          "name": "Methods",
+          "expressions": {
+            "$id": "40",
+            "Json": "[\"GET\"]"
+          }
+        },
+        {
+          "$id": "41",
+          "name": "ReadContent",
+          "expressions": {
+            "$id": "42"
+          }
+        },
+        {
+          "$id": "43",
+          "name": "TargetType",
+          "expressions": {
+            "$id": "44"
+          }
+        },
+        {
+          "$id": "45",
+          "name": "Schema",
+          "syntax": "Literal",
+          "expressions": {
+            "$id": "46",
+            "Literal": ""
+          }
+        },
+        {
+          "$id": "47",
+          "name": "Authorize",
+          "expressions": {
+            "$id": "48"
+          }
+        },
+        {
+          "$id": "49",
+          "name": "Policy",
+          "expressions": {
+            "$id": "50"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "51"
+      }
+    },
+    {
+      "$id": "52",
+      "activityId": "2390fdbf-8158-47c7-a66e-d902ce5097d8",
+      "type": "StartAt",
+      "displayName": "7 Days Before",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "53",
+          "name": "Instant",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "54",
+            "JavaScript": "//item = Document.ExpirationDate\r\n//return item.setDate(item.getDate() - 7)\r\n//return item.setDate(item.getTime() - (7));\r\nreturn Document.SevenDaysBefore"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "55"
+      }
+    },
+    {
+      "$id": "56",
+      "activityId": "fcaaec4b-3c08-43fa-89ae-32f7ad9c8272",
+      "type": "StartAt",
+      "displayName": "Wait until Expiration",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "57",
+          "name": "Instant",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "58",
+            "JavaScript": "//item = Document.ExpirationDate\r\n//return item\r\n\r\nreturn Document.DayOf"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "59"
+      }
+    },
+    {
+      "$id": "60",
+      "activityId": "5b67caaa-f659-45e2-b78b-cd2dd957a3f8",
+      "type": "StartAt",
+      "displayName": "2 days after",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "61",
+          "name": "Instant",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "62",
+            "JavaScript": "//item = Document.ExpirationDate\r\n//return item.setDate(item.getDate() + 2)\r\n//return item.setDate(iitem.getTime() + (2));\r\n\r\n\r\nreturn Document.TwoDaysAfter"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "63"
+      }
+    },
+    {
+      "$id": "64",
+      "activityId": "815a7b37-9a13-4426-9206-ec24972177fd",
+      "type": "StartAt",
+      "displayName": "4 days after",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "65",
+          "name": "Instant",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "66",
+            "JavaScript": "//item = Document.ExpirationDate\r\n//return item.setDate(item.getDate() + 4)\r\n//return item.setDate(iitem.getTime() + (4));\r\nreturn Document.FourDaysAfter"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "67"
+      }
+    },
+    {
+      "$id": "68",
+      "activityId": "83c0e3d7-ee81-4ccf-bdd6-827a6c02dc84",
+      "type": "StartAt",
+      "displayName": "6 days after",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "69",
+          "name": "Instant",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "70",
+            "JavaScript": "///item = Document.ExpirationDate\r\n//return item.setDate(item.getDate() + 6)\r\n//return item.setDate(iitem.getTime() + (6));\r\nreturn Document.SixDaysAfter"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "71"
+      }
+    },
+    {
+      "$id": "72",
+      "activityId": "059c7bd5-5593-4df4-930c-e5db70a34c28",
+      "type": "WriteHttpResponse",
+      "displayName": "HTTP Response",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "73",
+          "name": "Content",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "74",
+            "JavaScript": "return Document"
+          }
+        },
+        {
+          "$id": "75",
+          "name": "ContentType",
+          "expressions": {
+            "$id": "76",
+            "Literal": "application/json"
+          }
+        },
+        {
+          "$id": "77",
+          "name": "StatusCode",
+          "expressions": {
+            "$id": "78"
+          }
+        },
+        {
+          "$id": "79",
+          "name": "CharSet",
+          "expressions": {
+            "$id": "80"
+          }
+        },
+        {
+          "$id": "81",
+          "name": "ResponseHeaders",
+          "expressions": {
+            "$id": "82"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "83"
+      }
+    },
+    {
+      "$id": "84",
+      "activityId": "d4762deb-5c61-4a0e-9eef-c7a9b4626fff",
+      "type": "Join",
+      "displayName": "Join",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "85",
+          "name": "EagerJoin",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "86",
+            "JavaScript": "return false"
+          }
+        },
+        {
+          "$id": "87",
+          "name": "Mode",
+          "expressions": {
+            "$id": "88",
+            "Literal": "WaitAny"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "89"
+      }
+    },
+    {
+      "$id": "90",
+      "activityId": "1bce9836-1b95-45a7-9971-6183bec7e710",
+      "type": "Finish",
+      "displayName": "Finish",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "91",
+          "name": "ActivityOutput",
+          "expressions": {
+            "$id": "92"
+          }
+        },
+        {
+          "$id": "93",
+          "name": "OutcomeNames",
+          "expressions": {
+            "$id": "94"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "95"
+      }
+    },
+    {
+      "$id": "96",
+      "activityId": "81c607cd-d10a-49ec-9540-c53c768926f5",
+      "type": "SendHttpRequest",
+      "displayName": "Send Email",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "97",
+          "name": "Url",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "98",
+            "JavaScript": "return Document.EmailApi;"
+          }
+        },
+        {
+          "$id": "99",
+          "name": "Method",
+          "expressions": {
+            "$id": "100",
+            "Literal": "POST"
+          }
+        },
+        {
+          "$id": "101",
+          "name": "Content",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "102",
+            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" is set to expire in 7 days!</h3> <br/>\"\r\nbody += \"<a href=\\\"https://\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" 7 Days Remaining Before Experation\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
+          }
+        },
+        {
+          "$id": "103",
+          "name": "ContentType",
+          "expressions": {
+            "$id": "104",
+            "Literal": "application/json"
+          }
+        },
+        {
+          "$id": "105",
+          "name": "ReadContent",
+          "expressions": {
+            "$id": "106",
+            "Literal": "false"
+          }
+        },
+        {
+          "$id": "107",
+          "name": "ResponseContentParserName",
+          "expressions": {
+            "$id": "108"
+          }
+        },
+        {
+          "$id": "109",
+          "name": "ResponseContentTargetType",
+          "expressions": {
+            "$id": "110"
+          }
+        },
+        {
+          "$id": "111",
+          "name": "SupportedStatusCodes",
+          "expressions": {
+            "$id": "112",
+            "Json": "[]"
+          }
+        },
+        {
+          "$id": "113",
+          "name": "Authorization",
+          "expressions": {
+            "$id": "114"
+          }
+        },
+        {
+          "$id": "115",
+          "name": "RequestHeaders",
+          "expressions": {
+            "$id": "116"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "117"
+      }
+    },
+    {
+      "$id": "118",
+      "activityId": "b7a992ea-f562-42b7-8d1b-ca61c055db8d",
+      "type": "SendHttpRequest",
+      "displayName": "Send Email",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "119",
+          "name": "Url",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "120",
+            "JavaScript": "return Document.EmailApi;"
+          }
+        },
+        {
+          "$id": "121",
+          "name": "Method",
+          "expressions": {
+            "$id": "122",
+            "Literal": "POST"
+          }
+        },
+        {
+          "$id": "123",
+          "name": "Content",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "124",
+            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" Expired Today!</h3> <br/>\"\r\nbody += \"<a href=\\\"https://\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" Expired Today!\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
+          }
+        },
+        {
+          "$id": "125",
+          "name": "ContentType",
+          "expressions": {
+            "$id": "126",
+            "Literal": "application/json"
+          }
+        },
+        {
+          "$id": "127",
+          "name": "ReadContent",
+          "expressions": {
+            "$id": "128"
+          }
+        },
+        {
+          "$id": "129",
+          "name": "ResponseContentParserName",
+          "expressions": {
+            "$id": "130"
+          }
+        },
+        {
+          "$id": "131",
+          "name": "ResponseContentTargetType",
+          "expressions": {
+            "$id": "132"
+          }
+        },
+        {
+          "$id": "133",
+          "name": "SupportedStatusCodes",
+          "expressions": {
+            "$id": "134"
+          }
+        },
+        {
+          "$id": "135",
+          "name": "Authorization",
+          "expressions": {
+            "$id": "136"
+          }
+        },
+        {
+          "$id": "137",
+          "name": "RequestHeaders",
+          "expressions": {
+            "$id": "138"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "139"
+      }
+    },
+    {
+      "$id": "140",
+      "activityId": "76a1b3cb-77f6-400e-8934-f1e4140db541",
+      "type": "SendHttpRequest",
+      "displayName": "Send Email",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "141",
+          "name": "Url",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "142",
+            "JavaScript": "return Document.EmailApi;\r\n"
+          }
+        },
+        {
+          "$id": "143",
+          "name": "Method",
+          "expressions": {
+            "$id": "144",
+            "Literal": "POST"
+          }
+        },
+        {
+          "$id": "145",
+          "name": "Content",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "146",
+            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" Expired 2 Days Ago!</h3> <br/>\"\r\nbody += \"<a href=\\\"https://\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" Expired 2 Days Ago!\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
+          }
+        },
+        {
+          "$id": "147",
+          "name": "ContentType",
+          "expressions": {
+            "$id": "148",
+            "Literal": "application/json"
+          }
+        },
+        {
+          "$id": "149",
+          "name": "ReadContent",
+          "expressions": {
+            "$id": "150"
+          }
+        },
+        {
+          "$id": "151",
+          "name": "ResponseContentParserName",
+          "expressions": {
+            "$id": "152"
+          }
+        },
+        {
+          "$id": "153",
+          "name": "ResponseContentTargetType",
+          "expressions": {
+            "$id": "154"
+          }
+        },
+        {
+          "$id": "155",
+          "name": "SupportedStatusCodes",
+          "expressions": {
+            "$id": "156"
+          }
+        },
+        {
+          "$id": "157",
+          "name": "Authorization",
+          "expressions": {
+            "$id": "158"
+          }
+        },
+        {
+          "$id": "159",
+          "name": "RequestHeaders",
+          "expressions": {
+            "$id": "160"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "161"
+      }
+    },
+    {
+      "$id": "162",
+      "activityId": "0ef3b021-0cf7-4081-bb04-7584ad03ec7d",
+      "type": "SendHttpRequest",
+      "displayName": "Send Email",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "163",
+          "name": "Url",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "164",
+            "JavaScript": "return Document.EmailApi;"
+          }
+        },
+        {
+          "$id": "165",
+          "name": "Method",
+          "expressions": {
+            "$id": "166",
+            "Literal": "POST"
+          }
+        },
+        {
+          "$id": "167",
+          "name": "Content",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "168",
+            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" Expired 4 Days Ago!</h3> <br/>\"\r\nbody += \"<a href=\\\"https://\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" Expired 4 Days Ago!\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
+          }
+        },
+        {
+          "$id": "169",
+          "name": "ContentType",
+          "expressions": {
+            "$id": "170",
+            "Literal": "application/json"
+          }
+        },
+        {
+          "$id": "171",
+          "name": "ReadContent",
+          "expressions": {
+            "$id": "172"
+          }
+        },
+        {
+          "$id": "173",
+          "name": "ResponseContentParserName",
+          "expressions": {
+            "$id": "174"
+          }
+        },
+        {
+          "$id": "175",
+          "name": "ResponseContentTargetType",
+          "expressions": {
+            "$id": "176"
+          }
+        },
+        {
+          "$id": "177",
+          "name": "SupportedStatusCodes",
+          "expressions": {
+            "$id": "178"
+          }
+        },
+        {
+          "$id": "179",
+          "name": "Authorization",
+          "expressions": {
+            "$id": "180"
+          }
+        },
+        {
+          "$id": "181",
+          "name": "RequestHeaders",
+          "expressions": {
+            "$id": "182"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "183"
+      }
+    },
+    {
+      "$id": "184",
+      "activityId": "e0532741-cff4-4e44-9d72-c823ace78eb5",
+      "type": "SendHttpRequest",
+      "displayName": "Send Email",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "185",
+          "name": "Url",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "186",
+            "JavaScript": "return Document.EmailApi;"
+          }
+        },
+        {
+          "$id": "187",
+          "name": "Method",
+          "expressions": {
+            "$id": "188",
+            "Literal": "POST"
+          }
+        },
+        {
+          "$id": "189",
+          "name": "Content",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "190",
+            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" Expired 6 Days Ago!</h3> <br/>\"\r\nbody += \"<a href=\\\"https://\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" Expired 6 Days Ago!\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
+          }
+        },
+        {
+          "$id": "191",
+          "name": "ContentType",
+          "expressions": {
+            "$id": "192",
+            "Literal": "application/json"
+          }
+        },
+        {
+          "$id": "193",
+          "name": "ReadContent",
+          "expressions": {
+            "$id": "194"
+          }
+        },
+        {
+          "$id": "195",
+          "name": "ResponseContentParserName",
+          "expressions": {
+            "$id": "196"
+          }
+        },
+        {
+          "$id": "197",
+          "name": "ResponseContentTargetType",
+          "expressions": {
+            "$id": "198"
+          }
+        },
+        {
+          "$id": "199",
+          "name": "SupportedStatusCodes",
+          "expressions": {
+            "$id": "200"
+          }
+        },
+        {
+          "$id": "201",
+          "name": "Authorization",
+          "expressions": {
+            "$id": "202"
+          }
+        },
+        {
+          "$id": "203",
+          "name": "RequestHeaders",
+          "expressions": {
+            "$id": "204"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "205"
+      }
+    },
+    {
+      "$id": "206",
+      "activityId": "11edcb00-7776-4b6c-9701-e490d4952d7b",
+      "type": "SendHttpRequest",
+      "displayName": "Send Email",
+      "persistWorkflow": false,
+      "loadWorkflowContext": false,
+      "saveWorkflowContext": false,
+      "properties": [
+        {
+          "$id": "207",
+          "name": "Url",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "208",
+            "JavaScript": "return Document.EmailApi;"
+          }
+        },
+        {
+          "$id": "209",
+          "name": "Method",
+          "expressions": {
+            "$id": "210",
+            "Literal": "POST"
+          }
+        },
+        {
+          "$id": "211",
+          "name": "Content",
+          "syntax": "JavaScript",
+          "expressions": {
+            "$id": "212",
+            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" Has Been Canceled!</h3> <br/>\"\r\nbody += \"<a href=\\\"https://\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" Has Been Canceled!\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
+          }
+        },
+        {
+          "$id": "213",
+          "name": "ContentType",
+          "expressions": {
+            "$id": "214",
+            "Literal": "application/json"
+          }
+        },
+        {
+          "$id": "215",
+          "name": "ReadContent",
+          "expressions": {
+            "$id": "216"
+          }
+        },
+        {
+          "$id": "217",
+          "name": "ResponseContentParserName",
+          "expressions": {
+            "$id": "218"
+          }
+        },
+        {
+          "$id": "219",
+          "name": "ResponseContentTargetType",
+          "expressions": {
+            "$id": "220"
+          }
+        },
+        {
+          "$id": "221",
+          "name": "SupportedStatusCodes",
+          "expressions": {
+            "$id": "222"
+          }
+        },
+        {
+          "$id": "223",
+          "name": "Authorization",
+          "expressions": {
+            "$id": "224"
+          }
+        },
+        {
+          "$id": "225",
+          "name": "RequestHeaders",
+          "expressions": {
+            "$id": "226"
+          }
+        }
+      ],
+      "propertyStorageProviders": {
+        "$id": "227"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "$id": "228",
+      "sourceActivityId": "3d0e22b0-88e8-4107-9df1-1643bd220a1f",
+      "targetActivityId": "00428e28-dced-477b-a1d5-f2b9fa83e26f",
+      "outcome": "Done"
+    },
+    {
+      "$id": "229",
+      "sourceActivityId": "00428e28-dced-477b-a1d5-f2b9fa83e26f",
+      "targetActivityId": "6525fb18-aa2e-4fc3-a065-6e287cbaf432",
+      "outcome": "Done"
+    },
+    {
+      "$id": "230",
+      "sourceActivityId": "6525fb18-aa2e-4fc3-a065-6e287cbaf432",
+      "targetActivityId": "fc912d49-b044-4a3b-b437-9a04669d69e8",
+      "outcome": "Done"
+    },
+    {
+      "$id": "231",
+      "sourceActivityId": "fc912d49-b044-4a3b-b437-9a04669d69e8",
+      "targetActivityId": "2390fdbf-8158-47c7-a66e-d902ce5097d8",
+      "outcome": "Timers"
+    },
+    {
+      "$id": "232",
+      "sourceActivityId": "fc912d49-b044-4a3b-b437-9a04669d69e8",
+      "targetActivityId": "059c7bd5-5593-4df4-930c-e5db70a34c28",
+      "outcome": "Cancel"
+    },
+    {
+      "$id": "233",
+      "sourceActivityId": "059c7bd5-5593-4df4-930c-e5db70a34c28",
+      "targetActivityId": "e2af38f3-6257-4612-90d0-de725ed5d390",
+      "outcome": "Done"
+    },
+    {
+      "$id": "234",
+      "sourceActivityId": "d4762deb-5c61-4a0e-9eef-c7a9b4626fff",
+      "targetActivityId": "1bce9836-1b95-45a7-9971-6183bec7e710",
+      "outcome": "Done"
+    },
+    {
+      "$id": "235",
+      "sourceActivityId": "2390fdbf-8158-47c7-a66e-d902ce5097d8",
+      "targetActivityId": "81c607cd-d10a-49ec-9540-c53c768926f5",
+      "outcome": "Done"
+    },
+    {
+      "$id": "236",
+      "sourceActivityId": "81c607cd-d10a-49ec-9540-c53c768926f5",
+      "targetActivityId": "fcaaec4b-3c08-43fa-89ae-32f7ad9c8272",
+      "outcome": "Done"
+    },
+    {
+      "$id": "237",
+      "sourceActivityId": "b7a992ea-f562-42b7-8d1b-ca61c055db8d",
+      "targetActivityId": "5b67caaa-f659-45e2-b78b-cd2dd957a3f8",
+      "outcome": "Done"
+    },
+    {
+      "$id": "238",
+      "sourceActivityId": "5b67caaa-f659-45e2-b78b-cd2dd957a3f8",
+      "targetActivityId": "76a1b3cb-77f6-400e-8934-f1e4140db541",
+      "outcome": "Done"
+    },
+    {
+      "$id": "239",
+      "sourceActivityId": "76a1b3cb-77f6-400e-8934-f1e4140db541",
+      "targetActivityId": "815a7b37-9a13-4426-9206-ec24972177fd",
+      "outcome": "Done"
+    },
+    {
+      "$id": "240",
+      "sourceActivityId": "815a7b37-9a13-4426-9206-ec24972177fd",
+      "targetActivityId": "0ef3b021-0cf7-4081-bb04-7584ad03ec7d",
+      "outcome": "Done"
+    },
+    {
+      "$id": "241",
+      "sourceActivityId": "0ef3b021-0cf7-4081-bb04-7584ad03ec7d",
+      "targetActivityId": "83c0e3d7-ee81-4ccf-bdd6-827a6c02dc84",
+      "outcome": "Done"
+    },
+    {
+      "$id": "242",
+      "sourceActivityId": "83c0e3d7-ee81-4ccf-bdd6-827a6c02dc84",
+      "targetActivityId": "e0532741-cff4-4e44-9d72-c823ace78eb5",
+      "outcome": "Done"
+    },
+    {
+      "$id": "243",
+      "sourceActivityId": "e0532741-cff4-4e44-9d72-c823ace78eb5",
+      "targetActivityId": "d4762deb-5c61-4a0e-9eef-c7a9b4626fff",
+      "outcome": "Done"
+    },
+    {
+      "$id": "244",
+      "sourceActivityId": "e2af38f3-6257-4612-90d0-de725ed5d390",
+      "targetActivityId": "11edcb00-7776-4b6c-9701-e490d4952d7b",
+      "outcome": "Done"
+    },
+    {
+      "$id": "245",
+      "sourceActivityId": "11edcb00-7776-4b6c-9701-e490d4952d7b",
+      "targetActivityId": "d4762deb-5c61-4a0e-9eef-c7a9b4626fff",
+      "outcome": "Done"
+    },
+    {
+      "$id": "246",
+      "sourceActivityId": "fcaaec4b-3c08-43fa-89ae-32f7ad9c8272",
+      "targetActivityId": "b7a992ea-f562-42b7-8d1b-ca61c055db8d",
+      "outcome": "Done"
+    }
+  ],
+  "id": "2c9e1184758e4111a75da744484c91b1"
+}
