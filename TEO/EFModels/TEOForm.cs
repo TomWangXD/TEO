@@ -43,13 +43,8 @@ public partial class TEOForm
     [ValidateDates(nameof(StartDate))]
     public DateTime StartDate { get; set; }
 
-	[Required]
-    [Display(Name = "Stop Date")]
-    [NotDefault]
-	[ValidateDates(nameof(StopDate))]
-	public DateTime StopDate { get; set; }
-
     [Display(Name = "Expiration Date")]
+    //TODO: When this gets merged change the validateDates to be experations
     public DateTime ExpirationDate => StartDate.AddDays(90);
 
     [Display(Name = "Machine Id")]
@@ -136,7 +131,6 @@ public partial class TEOForm
             SiteId = elsa.SiteId;
             TeoNumber = elsa.TeoNumber;
             StartDate = elsa.StartDate;
-            StopDate = elsa.StopDate;
             MachineId = elsa.MachineId;
             Title = elsa.Title;
             EvaluationProtocol = elsa.EvaluationProtocol;

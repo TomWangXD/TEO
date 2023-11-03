@@ -93,7 +93,6 @@ namespace TEO.DataTransferObjects
             SiteId = teo.SiteId;
             TeoNumber = teo.TeoNumber;
             StartDate = teo.StartDate;
-            StopDate = teo.StopDate;
             ExpirationDate = teo.ExpirationDate;
             MachineId = teo.MachineId;
             Title = teo.Title;

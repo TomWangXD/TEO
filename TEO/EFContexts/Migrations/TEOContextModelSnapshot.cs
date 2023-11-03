@@ -237,9 +237,6 @@ namespace TEO.EFContexts.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<DateTime>("StopDate")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("TeoNumber")
                         .IsRequired()
                         .HasMaxLength(20)

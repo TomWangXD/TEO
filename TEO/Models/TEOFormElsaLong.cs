@@ -48,7 +48,6 @@ namespace TEO.Models
             SiteId = form.SiteId;
             TeoNumber = form.TeoNumber;
             StartDate = form.StartDate;
-            StopDate = form.StopDate;
             MachineId = form.MachineId;
             Title = form.Title;
             OrderDescription = form.OrderDescription;
@@ -90,7 +89,6 @@ namespace TEO.Models
                 SiteId = this.SiteId,
                 TeoNumber = this.TeoNumber,
                 StartDate = this.StartDate,
-                StopDate = this.StopDate,
                 MachineId = this.MachineId,
                 Title = this.Title,
                 OrderDescription = this.OrderDescription,
