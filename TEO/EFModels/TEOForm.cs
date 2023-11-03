@@ -46,7 +46,7 @@ public partial class TEOForm
     [Required]
     [Display(Name = "Expiration Date")]
     [NotDefault]
-    [ValidateDates(nameof(StopDate))]
+    [ValidateDates(nameof(ExpirationDate))]
     [DateNotAfterDate(Name = nameof(StartDate), Days = 90)]
     public DateTime ExpirationDate { get; set; }
 
