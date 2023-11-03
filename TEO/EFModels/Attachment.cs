@@ -36,7 +36,7 @@ public partial class Attachment : IAttachment
 	/// </summary>
 	/// <see cref="https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation"/>
 	[StringLength(pathLimit)]
-	private string FolderPath { get; set; } = null!;
+	public string FolderPath { get; set; } = null!;
 
 	/// <summary>
 	/// The entire path where the file is stored.

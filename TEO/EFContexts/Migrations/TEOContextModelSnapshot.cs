@@ -136,6 +136,11 @@ namespace TEO.EFContexts.Migrations
                     b.Property<long>("FileSizeLimit")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("FolderPath")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
                     b.Property<Guid>("GKey")
                         .HasColumnType("uniqueidentifier");
 
