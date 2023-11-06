@@ -323,7 +323,8 @@
                              Value="Value.Attachments"
                              UploadFolder="@(config["AttachmentsLocation"])"
                              InitializeAttachment="InitializeAttachment"
-                             SaveAttachmentChanges="SaveAttachmentChanges" />
+                             SaveAttachmentChanges="SaveAttachmentChanges"
+                             FileExtensionsList="FileExtensions.PermittedList" />
 
                 <ValidationMessage For="() => Value.Attachments" />
             </MudItem>
