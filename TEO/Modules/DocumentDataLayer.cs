@@ -27,6 +27,7 @@ namespace TEO.Modules
 
         public async Task<TEOForm> Approve(TEOForm document, User user, string reaction)
         {
+            document = await SaveProject(document);
 
             ElsaDocument elsaDocument = new(document, _siteRepository);
 
@@ -97,7 +98,7 @@ namespace TEO.Modules
             TEOForm updatedDocument = new(elsaDocument);
 
             updatedDocument.Attachments = Attachments;
-            updatedDocument.Approvals = updatedDocument.Id == 0 ? await SetNewApprovals(updatedDocument) : Approvals;
+            updatedDocument.Approvals = updatedDocument.Status == Statuses.PENDING_ENGINEERING ? await SetNewApprovals(updatedDocument) : Approvals;
 
             updatedDocument = await SaveProject(updatedDocument);
 
