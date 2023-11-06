@@ -116,10 +116,6 @@ img.print-only {
             display: none !important;
         }
 
-        h3 {
-            display: none !important;
-        }
-
         .rw-widget-container {
             border: 0;
             /*border-bottom: 1px solid black;*/

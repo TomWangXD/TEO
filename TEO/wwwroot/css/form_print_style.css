@@ -1,7 +1,30 @@
 ﻿@media print {
+    .mud-container-fixed {
+        max-width: 100% !important;
+        margin-top: 100px;
+    }
 
     .print-form-container {
         width: 100% !important;
+    }
+
+    .teo-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        display: flex;
+    }
+
+    .header-logo {
+        display: block !important;
+        width: 70px;
+        height: 70px;
+        margin: 10px;
+    }
+
+    .header-title {
+        font-size: 38px !important;
+        font-weight: bold !important;
     }
 
     .break-after {
@@ -10,32 +33,12 @@
         position: relative;
     }
 
-    img.print-only {
-        display: block;
-        width: 70px;
-        height: auto;
-        margin-left: 20px;
-    }
-
-    .fixed-logo {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 0px;
-        height: auto;
-    }
-
     .hide-on-print {
         display: none;
     }
 
     .display-on-print {
         display: block !important;
-    }
-
-    .teo-header {
-        font-size: 38px !important;
-        font-weight: bold !important;
     }
 
     .dx-office-ribbon {
@@ -47,5 +50,4 @@
         height: 65% !important;
         margin-bottom: 80px !important;
     }
-
 }
