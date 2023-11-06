@@ -1,10 +1,10 @@
 {
   "$id": "1",
   "definitionId": "9f3303dd7570431786d75c234ff84bb0",
-  "versionId": "7dd8f3761e4c4a45918f01317c919b6d",
+  "versionId": "57606278a15b451d9ed6dc90aef8530f",
   "name": "TEO Approvals",
   "displayName": "TEO Approvals",
-  "version": 24,
+  "version": 26,
   "variables": {
     "$id": "2",
     "data": {}
@@ -18,7 +18,7 @@
   "deleteCompletedInstances": false,
   "isPublished": true,
   "isLatest": true,
-  "createdAt": "2023-11-01T16:10:12.1049472Z",
+  "createdAt": "2023-11-06T17:16:18.0005571Z",
   "activities": [
     {
       "$id": "4",
@@ -266,7 +266,7 @@
           "syntax": "JavaScript",
           "expressions": {
             "$id": "56",
-            "JavaScript": "let document = Document\r\n    let emailBody = \"Hello,<br><br>A TEO document requires your approval.<br><br>To review the TEO information please view the form here: <a href=\\\"https://\" +  AppLocation  + \"/TEO/form/\" + document.Gkey + \"\\\"> Details</a>\"\r\n\r\n\r\n    let data = {\r\n        Recipients: document.EngineeringEmails,\r\n        Subject:\"A TEO Document Requires your Approval\",\r\n        Body:emailBody,\r\n        IsBodyHtml:true\r\n    };\r\n    return JSON.stringify(data);"
+            "JavaScript": "let document = Document\r\n    let emailBody = \"Hello,<br><br>A TEO document requires your approval.<br><br>To review the TEO information please view the form here: <a href=\" + AppLocation  + \"/TEO/form/\" + document.Gkey + \"> Details</a>\"\r\n\r\n\r\n    let data = {\r\n        Recipients: document.EngineeringEmails,\r\n        Subject:\"A TEO Document Requires your Approval\",\r\n        Body:emailBody,\r\n        IsBodyHtml:true\r\n    };\r\n    return JSON.stringify(data);"
           }
         },
         {
@@ -467,7 +467,7 @@
           "syntax": "JavaScript",
           "expressions": {
             "$id": "102",
-            "JavaScript": "let document = Document\r\n    let emailBody = \"Hello,<br><br>A TEO document requires your approval.<br><br>To review the TEO information please view the form here: <a href=\\\"https://\" +  AppLocation  + \"/TEO/form/\" + document.Gkey + \"\\\"> Details</a>\"\r\n\r\n\r\n    let data = {\r\n        Recipients: document.ProductionEmails,\r\n        Subject:\"A TEO Document Requires your Approval\",\r\n        Body:emailBody,\r\n        IsBodyHtml:true\r\n    };\r\n    return JSON.stringify(data);"
+            "JavaScript": "let document = Document\r\n    let emailBody = \"Hello,<br><br>A TEO document requires your approval.<br><br>To review the TEO information please view the form here: <a href=\" + AppLocation  + \"/TEO/form/\" + document.Gkey + \"> Details</a>\"\r\n\r\n\r\n    let data = {\r\n        Recipients: document.ProductionEmails,\r\n        Subject:\"A TEO Document Requires your Approval\",\r\n        Body:emailBody,\r\n        IsBodyHtml:true\r\n    };\r\n    return JSON.stringify(data);"
           }
         },
         {
@@ -636,7 +636,7 @@
           "syntax": "JavaScript",
           "expressions": {
             "$id": "140",
-            "JavaScript": "let document = Document\r\n    let emailBody = \"Hello,<br><br>A TEO document requires your approval.<br><br>To review the TEO information please view the form here: <a href=\\\"https://\" +  AppLocation  + \"/TEO/form/\" + document.Gkey + \"\\\"> Details</a>\"\r\n\r\n\r\n    let data = {\r\n        Recipients: document.RAndDEmails,\r\n        Subject:\"A TEO Document Requires your Approval\",\r\n        Body:emailBody,\r\n        IsBodyHtml:true\r\n    };\r\n    return JSON.stringify(data);"
+            "JavaScript": "let document = Document\r\nlet emailBody = \"Hello,<br><br>A TEO document requires your approval.<br><br>To review the TEO information please view the form here: <a href=\" + AppLocation  + \"/TEO/form/\" + document.Gkey + \"> Details</a>\"\r\n\r\n    let data = {\r\n        Recipients: document.RAndDEmails,\r\n        Subject:\"A TEO Document Requires your Approval\",\r\n        Body:emailBody,\r\n        IsBodyHtml:true\r\n    };\r\n    return JSON.stringify(data);"
           }
         },
         {
@@ -780,7 +780,7 @@
           "syntax": "JavaScript",
           "expressions": {
             "$id": "174",
-            "JavaScript": "let document = Document\r\n    let emailBody =\"Hello,<br><br>A TEO document requires your approval.<br><br>To review the TEO information please view the form here: <a href=\\\"https://\" +  AppLocation  + \"/TEO/form/\" + document.Gkey + \"\\\"> Details</a>\"\r\n\r\n\r\n    let data = {\r\n        Recipients: document.QualityEmails,\r\n        Subject:\"A TEO Document Requires your Approval\",\r\n        Body:emailBody,\r\n        IsBodyHtml:true\r\n    };\r\n    return JSON.stringify(data);"
+            "JavaScript": "let document = Document\r\n    let emailBody = \"Hello,<br><br>A TEO document requires your approval.<br><br>To review the TEO information please view the form here: <a href=\" + AppLocation  + \"/TEO/form/\" + document.Gkey + \"> Details</a>\"\r\n\r\n\r\n    let data = {\r\n        Recipients: document.QualityEmails,\r\n        Subject:\"A TEO Document Requires your Approval\",\r\n        Body:emailBody,\r\n        IsBodyHtml:true\r\n    };\r\n    return JSON.stringify(data);"
           }
         },
         {
@@ -924,7 +924,7 @@
           "syntax": "JavaScript",
           "expressions": {
             "$id": "208",
-            "JavaScript": "let document = Document\r\n    let emailBody = \"Hello,<br><br>The TEO Document has been approved by all parties and is now active<br><br>To review the TEO information please view the form here: <a href=\\\"https://\" +  AppLocation  + \"/TEO/form/\" + document.Gkey + \"\\\"> Details</a>\"\r\n\r\n\r\n    let data = {\r\n        Recipients: document.CreatedByEmail,\r\n        Subject:\"A TEO Document has been approved\",\r\n        Body:emailBody,\r\n        IsBodyHtml:true\r\n    };\r\n    return JSON.stringify(data);"
+            "JavaScript": "let document = Document\r\n    let emailBody = \"Hello,<br><br>The TEO Document has been approved by all parties and is now active<br><br>To review the TEO information please view the form here: <a href=\" +  AppLocation  + \"/TEO/form/\" + document.Gkey + \"> Details</a>\"\r\n\r\n\r\n    let data = {\r\n        Recipients: document.CreatedByEmail,\r\n        Subject:\"A TEO Document has been approved\",\r\n        Body:emailBody,\r\n        IsBodyHtml:true\r\n    };\r\n    return JSON.stringify(data);"
           }
         },
         {
@@ -1016,7 +1016,7 @@
           "syntax": "JavaScript",
           "expressions": {
             "$id": "230",
-            "JavaScript": "let document = Document\r\n    let emailBody = \"Hello,<br><br>The TEO Document has been rejected <br><br>To review the details please view the form here: <a href=\\\"https://\" +  AppLocation  + \"/TEO/form/\" + document.Gkey + \"\\\"> Details</a>\"\r\n\r\n\r\n    let data = {\r\n        Recipients: document.CreatedByEmail,\r\n        Subject:\"A TEO Document has been Rejected\",\r\n        Body:emailBody,\r\n        IsBodyHtml:true\r\n    };\r\n    return JSON.stringify(data);"
+            "JavaScript": "let document = Document\r\n     let emailBody = \"Hello,<br><br>The TEO Document has been approved by all parties and is now active<br><br>To review the TEO information please view the form here: <a href=\" +  AppLocation  + \"/TEO/form/\" + document.Gkey + \"> Details</a>\"\r\n\r\n\r\n    let data = {\r\n        Recipients: document.CreatedByEmail,\r\n        Subject:\"A TEO Document has been Rejected\",\r\n        Body:emailBody,\r\n        IsBodyHtml:true\r\n    };\r\n    return JSON.stringify(data);"
           }
         },
         {
@@ -1281,5 +1281,5 @@
       "outcome": "Done"
     }
   ],
-  "id": "7dd8f3761e4c4a45918f01317c919b6d"
+  "id": "57606278a15b451d9ed6dc90aef8530f"
 }
