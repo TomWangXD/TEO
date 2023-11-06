@@ -410,7 +410,6 @@
 
     public bool Editable => !Value.Approvals.Any(x => x.ReactionDate is not null);
 
-
     private bool _submitting = false;
 
     public List<CmEmployeeMaster>? Employee
@@ -688,7 +687,7 @@
         get => Value.CreatedDate;
         set
         {
-            
+
         }
     }
 
@@ -886,6 +885,10 @@
         {
             if (Value.Id == 0)
             {
+                if(Value.Gkey != Guid.Empty)
+                {
+                    ClearForm();
+                }
                 SubmissionToggle = "Submit";
                 Value.Status = Statuses.NEW;
             }
@@ -927,5 +930,21 @@
                 await HandlingInstructions.SaveDocumentAsync();
                 break;
         }
+    }
+
+    public void ClearForm()
+    {
+        Value = new() { Gkey = Guid.Empty };
+        Employee = new();
+        QualityApprover = new();
+        EngineeringApprover = new();
+        ProductionApprover = new();
+        RAndDApprover = new();
+        SelectedSite = new();
+        PreparedByForPrint = string.Empty;
+        _EngineeringApproverForPrint = string.Empty;
+        _ProductionApproverForPrint = string.Empty;
+        _QualityApproverForPrint = string.Empty;
+        _RAndDApproverForPrint = string.Empty;
     }
 }
