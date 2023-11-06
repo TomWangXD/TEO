@@ -122,10 +122,9 @@ public class TEORepository : IRepository<TEOForm, Guid>
 	public async Task<int> GetNextTeoNum()
     {
         using TEOContext context = contextFactory.CreateDbContext();
-		int nextNum = await context.TEOs.OrderBy(x => x.TeoNumber).Select(x => x.TeoNumber).FirstOrDefaultAsync();
-		if (nextNum == 0) nextNum = int.Parse(config["TeoNumStart"] ?? "1126") ;
-		return nextNum;
-
+        int nextNum = await context.TEOs.OrderByDescending(x => x.TeoNumber).Select(x => x.TeoNumber).FirstOrDefaultAsync() + 1;
+        if (nextNum == 0) nextNum = int.Parse(config["TeoNumStart"] ?? "1126");
+        return nextNum;
     }
 
 }
