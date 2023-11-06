@@ -48,32 +48,4 @@
         margin-bottom: 80px !important;
     }
 
-    .description-print-style {
-        height: 65% !important;
-        margin-bottom: 50px !important;
-    }
-
-    .evaluation-print-style {
-        margin-bottom: 100px !important;
-    }
-
-    .passfail-print-style {
-        margin-bottom: 150px;
-        height: 100% !important;
-    }
-
-    .instructions-print-style {
-        height: 65% !important;
-    }
-
-    .print-reduce-spacing {
-        margin-bottom: -100px !important;
-    }
-    .print-width {
-        width: 616px !important;
-    }
-}
-
-.print-width {
-    width: 616px !important;
 }
