@@ -1,7 +1,7 @@
 ﻿@media print {
 
     .print-form-container {
-        width: 90% !important;
+        width: 100% !important;
     }
 
     .break-after {
@@ -69,4 +69,11 @@
     .print-reduce-spacing {
         margin-bottom: -100px !important;
     }
+    .print-width {
+        width: 616px !important;
+    }
+}
+
+.print-width {
+    width: 616px !important;
 }
