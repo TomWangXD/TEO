@@ -22,7 +22,6 @@
             PageSize=20
             SelectedDataItemChanged="@((object item) => TEO.Models.Extensions.NavigationManagerExtensions.NavigateToForm(navigationManager, (TEOFormExtended)item))">
         <Columns>
-            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.CreatedBy)" Caption="Created By" MinWidth="100" />
             <DxGridDataColumn FieldName="@nameof(TEOFormExtended.PreparedBy)" Caption="Prepared By" MinWidth="100" />
             <DxGridDataColumn FieldName="@nameof(TEOFormExtended.ModifiedBy)" Caption="Modified By" MinWidth="100" />
             <DxGridDataColumn FieldName="@nameof(TEOFormExtended.Site)" Caption="Site" MinWidth="150" />

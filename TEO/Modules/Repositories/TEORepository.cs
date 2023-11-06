@@ -116,16 +116,15 @@ public class TEORepository : IRepository<TEOForm, Guid>
     {
         await expireTeo.CheckForClosed();
         using TEOContext context = contextFactory.CreateDbContext();
-        List<TEOFormExtended> result = await context.TEOExtendeds.OrderBy(x => x.Id).ToListAsync();
+        List<TEOFormExtended> result = await context.TEOExtendeds.OrderByDescending(x => x.Id).ToListAsync();
         return result;
     }
 	public async Task<int> GetNextTeoNum()
     {
         using TEOContext context = contextFactory.CreateDbContext();
-		int nextNum = await context.TEOs.OrderBy(x => x.TeoNumber).Select(x => x.TeoNumber).FirstOrDefaultAsync();
-		if (nextNum == 0) nextNum = int.Parse(config["TeoNumStart"] ?? "1126") ;
-		return nextNum;
-
+        int nextNum = await context.TEOs.OrderByDescending(x => x.TeoNumber).Select(x => x.TeoNumber).FirstOrDefaultAsync() + 1;
+        if (nextNum == 0) nextNum = int.Parse(config["TeoNumStart"] ?? "1126");
+        return nextNum;
     }
 
 }
