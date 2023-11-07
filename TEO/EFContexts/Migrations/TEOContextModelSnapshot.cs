@@ -333,6 +333,10 @@ namespace TEO.EFContexts.Migrations
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("TeoNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
