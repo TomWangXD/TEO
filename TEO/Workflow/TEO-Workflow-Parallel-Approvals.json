@@ -1,10 +1,10 @@
 {
   "$id": "1",
   "definitionId": "9f3303dd7570431786d75c234ff84bb0",
-  "versionId": "d3d408e3a58a4a4badeff29d603e3860",
+  "versionId": "1a51a9d42ba54054a52ba199c71df866",
   "name": "TEO Approvals",
   "displayName": "TEO Approvals",
-  "version": 27,
+  "version": 29,
   "variables": {
     "$id": "2",
     "data": {}
@@ -18,7 +18,7 @@
   "deleteCompletedInstances": false,
   "isPublished": true,
   "isLatest": true,
-  "createdAt": "2023-11-07T13:34:08.5889026Z",
+  "createdAt": "2023-11-07T16:31:21.7520648Z",
   "activities": [
     {
       "$id": "4",
@@ -166,7 +166,7 @@
           "name": "Cases",
           "expressions": {
             "$id": "34",
-            "Switch": "[{\"name\":\"Submitted\",\"syntax\":\"JavaScript\",\"expressions\":{\"JavaScript\":\"Document.Status === \\\"Submitted\\\"\"}},{\"name\":\"Approved\",\"syntax\":\"JavaScript\",\"expressions\":{\"JavaScript\":\"Document.Status === \\\"Approved\\\"\"}},{\"name\":\"Rejected\",\"syntax\":\"JavaScript\",\"expressions\":{\"JavaScript\":\"Document.Status === \\\"Rejected\\\"\"}}]"
+            "Switch": "[{\"name\":\"Submitted\",\"syntax\":\"JavaScript\",\"expressions\":{\"JavaScript\":\"Document.Status === \\\"Submitted\\\"\"}},{\"name\":\"Approved\",\"syntax\":\"JavaScript\",\"expressions\":{\"JavaScript\":\"Document.Status === \\\"In Progress\\\"\"}},{\"name\":\"Rejected\",\"syntax\":\"JavaScript\",\"expressions\":{\"JavaScript\":\"Document.Status === \\\"Rejected\\\"\"}}]"
           }
         },
         {
@@ -776,5 +776,5 @@
       "outcome": "Done"
     }
   ],
-  "id": "d3d408e3a58a4a4badeff29d603e3860"
+  "id": "1a51a9d42ba54054a52ba199c71df866"
 }

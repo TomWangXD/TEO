@@ -43,7 +43,6 @@ namespace TEO.Modules
 
                         break;
                     case Statuses.IN_PROGRESS:
-                        elsaDocument.Status = Statuses.APPROVED;
                         UpdateApproval(elsaDocument.Approvals, user, Statuses.APPROVED);
                         break;
                 }
