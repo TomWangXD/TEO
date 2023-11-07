@@ -27,3 +27,8 @@
     overflow: visible;
     height: 90% !important;
 }
+
+::deep .approved-msg {
+    color: var(--bs-primary);
+    text-align: center;
+}

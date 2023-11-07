@@ -52,6 +52,7 @@ namespace TEO.Models
             Title = form.Title;
             OrderDescription = form.OrderDescription;
             EvaluationProtocol = form.EvaluationProtocol;
+            ExpirationDate = form.ExpirationDate;
             PassFailCriteria = form.PassFailCriteria;
             ResultantMaterialHandlingInstructions = form.ResultantMaterialHandlingInstructions;
             IPNRef = form.IPNRef;

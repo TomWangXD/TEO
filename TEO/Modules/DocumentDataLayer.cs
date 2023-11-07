@@ -29,44 +29,29 @@ namespace TEO.Modules
         {
             document = await SaveProject(document);
 
-            ElsaDocument elsaDocument = new(document, _siteRepository);
+            document.Approvals = document.Approvals.Count == 0 ? await SetNewApprovals(document) : document.Approvals;
 
+            ElsaDocument elsaDocument = new(document, _siteRepository);
+            
             if (reaction == Statuses.APPROVED)
             {
                 switch (elsaDocument.Status)
                 {
                     case Statuses.NEW:
                         elsaDocument.Status = Statuses.SUBMITTED;
-                        elsaDocument.EngineeringEmails = await GetEmail(document.EngineeringApprover);
+                        elsaDocument.ApproverEmails = await GetEmailList(document);
 
                         break;
-                    case Statuses.PENDING_ENGINEERING:
-                        elsaDocument.Status = Statuses.APPROVED_ENGINEERING;
-                        elsaDocument.ProductionEmails = await GetEmail(document.ProductionApprover);
-                        UpdateApproval(elsaDocument.Approvals, ApprovalSteps.ENGINEERING, Statuses.APPROVED);
-                        break;
-                    case Statuses.PENDING_PRODUCTION:
-                        elsaDocument.Status = Statuses.APPROVED_PRODUCTION;
-                        elsaDocument.RAndDEmails = document.RAndDSignatureNeeded ? await GetEmail(document.RAndDApprover) : await GetEmail(document.QualityApprover);
-                        UpdateApproval(elsaDocument.Approvals, ApprovalSteps.PRODUCTION, Statuses.APPROVED);
-                        break;
-                    case Statuses.PENDING_R_AND_D:
-                        elsaDocument.Status = Statuses.APPROVED_R_AND_D;
-                        elsaDocument.QualityEmails = await GetEmail(document.QualityApprover);
-                        UpdateApproval(elsaDocument.Approvals, ApprovalSteps.R_AND_D, Statuses.APPROVED);
-                        break;
-                    case Statuses.PENDING_QUALITY:
-                        elsaDocument.Status = Statuses.APPROVED_QUALITY;
-                        elsaDocument.CreatedByEmail = await GetEmail(elsaDocument.CreatedBy);
-                        UpdateApproval(elsaDocument.Approvals, ApprovalSteps.QUALITY, Statuses.APPROVED);
+                    case Statuses.IN_PROGRESS:
+                        UpdateApproval(elsaDocument.Approvals, user, Statuses.APPROVED);
                         break;
                 }
             }
             else
             {
                 elsaDocument.Status = Statuses.REJECTED;
-                elsaDocument.CreatedByEmail = await GetEmail(elsaDocument.CreatedBy);
-                UpdateApproval(elsaDocument.Approvals, string.Empty, Statuses.REJECTED);
+                elsaDocument.CreatedByEmail = await GetIndividualEmail(elsaDocument.CreatedBy);
+                UpdateApproval(elsaDocument.Approvals, user, Statuses.REJECTED);
             }
 
             TEOForm result = await UpdateObjectStatus(elsaDocument);
@@ -78,9 +63,16 @@ namespace TEO.Modules
             return result;
         }
 
-        public async Task<string?> GetEmail(int? approverId)
+        public async Task<string?> GetEmailList(TEOForm document)
         {
-            return (await _employeeRepository.GetBy(x => x.Id == approverId) ?? throw new Exception("Employee not found")).Email;
+            List<int> approverIds = document.Approvals.Select(approval => approval.Approver).ToList();
+            List<CmEmployeeMaster> Employees = await _employeeRepository.GetListBy(x => approverIds.Contains(x.Id));
+
+            return string.Join(',', Employees.Select(x => x.Email).ToList());
+        }
+        public async Task<string?>GetIndividualEmail(int employeeId)
+        {
+            return (await _employeeRepository.GetBy(x => x.Id == employeeId) ?? throw new Exception("Employee not found")).Email;
         }
 
         public async Task<TEOForm> UpdateObjectStatus(ElsaDocument elsaDocument)
@@ -88,17 +80,19 @@ namespace TEO.Modules
             List<Attachment> Attachments = elsaDocument.Attachments;
             List<Approval> Approvals = elsaDocument.Approvals;
 
-            HttpContent content;
-
-            elsaDocument.AppLocation = _config["AppLocation"] ?? "";
-            elsaDocument.EmailAPI = _config["APIs:EmailAPI"] ?? "";
-            content = await GetWorkflowEngineResponseAsync(elsaDocument);
-            elsaDocument = await ParseWorkflowEngineResponseAsync<ElsaDocument>(content);
+            if (elsaDocument.Status == Statuses.SUBMITTED /*NEW*/ || !elsaDocument.Approvals.Any(x => x.ReactionDate == null /*SIGNED BY ALL APPROVERS*/|| elsaDocument.Status == Statuses.REJECTED /*REJECTED*/))
+            {
+                HttpContent content;
+                elsaDocument.AppLocation = _config["AppLocation"] ?? "";
+                elsaDocument.EmailAPI = _config["APIs:EmailAPI"] ?? "";
+                content = await GetWorkflowEngineResponseAsync(elsaDocument);
+                elsaDocument = await ParseWorkflowEngineResponseAsync<ElsaDocument>(content);
+            }
 
             TEOForm updatedDocument = new(elsaDocument);
 
             updatedDocument.Attachments = Attachments;
-            updatedDocument.Approvals = updatedDocument.Status == Statuses.PENDING_ENGINEERING ? await SetNewApprovals(updatedDocument) : Approvals;
+            updatedDocument.Approvals = Approvals;
 
             updatedDocument = await SaveProject(updatedDocument);
 
@@ -136,9 +130,9 @@ namespace TEO.Modules
             return await _teoRepository.Update(document);
         }
 
-        public List<Approval> UpdateApproval(List<Approval> approvals, string step, string reaction)
+        public List<Approval> UpdateApproval(List<Approval> approvals, User user, string reaction)
         {
-            Approval? currentApproval = reaction == Statuses.APPROVED ? approvals.Where(x => x.Step == step).FirstOrDefault() : approvals.Where(x => string.IsNullOrEmpty(x.Reaction)).FirstOrDefault();
+            Approval? currentApproval = approvals.Where(x => x.Approver == user.Employee?.Id).FirstOrDefault();
 
             if(currentApproval is not null)
             {
@@ -207,7 +201,7 @@ namespace TEO.Modules
 
         public async Task NotifyApprover(Guid gkey, Approval approval)
         {
-            string newApproverEmail = await GetEmail(approval.Approver) ?? string.Empty;
+            string newApproverEmail = await GetIndividualEmail(approval.Approver) ?? string.Empty;
             SendApproverChangeEmail(gkey, newApproverEmail);
         }
 

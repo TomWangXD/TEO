@@ -50,13 +50,7 @@ namespace TEO.DataTransferObjects
 
         public string? FinalDispositionNotes { get; set; }
 
-        public string? EngineeringEmails { get; set; }
-
-        public string? ProductionEmails { get; set; }
-
-        public string? RAndDEmails { get; set; }
-
-        public string? QualityEmails { get; set; }
+        public string? ApproverEmails { get; set; }
 
         public string? CreatedByEmail { get; set; }
         public string EmailAPI { get; set; }
