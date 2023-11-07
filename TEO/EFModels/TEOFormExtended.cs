@@ -46,5 +46,6 @@
         public bool RAndDSignatureNeeded { get; set; } = false;
 
         public string? FinalDispositionNotes { get; set; }
+        public string Status { get; set; }
     }
 }
