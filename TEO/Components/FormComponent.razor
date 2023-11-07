@@ -189,7 +189,7 @@
                             ReadOnly=@(!Editable)
                             DocumentContent="Value.ResultantMaterialHandlingInstructions"
                             AutoSaveTimeout="TimeSpan.FromSeconds(10)"
-                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.ResultantMaterialHandlingInstructions)))"
+                            DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.ResultantMaterialHandlingInstructions)))"
                             BarMode="BarMode.Toolbar" />
             </MudItem>
 
@@ -233,6 +233,10 @@
              <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
                  <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.ENGINEERING" Label="Engineering" @bind-Employees="@EngineeringApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.ENGINEERING)) />
                  <ValidationMessage For="() => Value.EngineeringApprover" />
+                @if(HasApproved(EngineeringApprover))
+                {
+                    <h5 class="approved-msg">Approved</h5>
+                }
             </MudItem>
 
              @*  PRINT ONLY *@
@@ -243,6 +247,10 @@
              <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
                 <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.PRODUCTION" Label="Production" @bind-Employees="@ProductionApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.PRODUCTION))/>
                 <ValidationMessage For="() => Value.ProductionApprover" />
+                @if (HasApproved(ProductionApprover))
+                {
+                    <h5 class="approved-msg">Approved</h5>
+                }
             </MudItem>
 
              @*  PRINT ONLY *@
@@ -256,6 +264,10 @@
                 <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
                     <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.R_AND_D" Label="R & D" @bind-Employees="@RAndDApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.R_AND_D)) />
                     <ValidationMessage For="() => Value.RAndDApprover" />
+                    @if(HasApproved(RAndDApprover))
+                    {
+                        <h5 class="approved-msg">Approved</h5>
+                    }
                 </MudItem>
 
             @*  PRINT ONLY *@
@@ -267,6 +279,11 @@
             <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
                 <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.QUALITY" Label="Quality" @bind-Employees="@QualityApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.QUALITY)) />
                 <ValidationMessage For="() => Value.QualityApprover" />
+                    @if(HasApproved(QualityApprover))
+                    {
+                        <h5 class="approved-msg">Approved</h5>
+                    }
+                
             </MudItem>
 
              @*  PRINT ONLY *@
@@ -844,9 +861,10 @@
         Value.EngineeringApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING).Select(y => y.Approver).First();
         Value.ProductionApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.PRODUCTION).Select(y => y.Approver).First();
         Value.QualityApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.QUALITY).Select(y => y.Approver).First();
-        Value.RAndDApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D).Select(y => y.Approver).First();
-
-        snackbar.Add("Approver edit canceled", Severity.Info);
+        if (Value.RAndDApprover != 0)
+        {
+            Value.RAndDApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D).Select(y => y.Approver).First();
+        }
 
         showApproverChangePopup = false;
     }
@@ -885,7 +903,7 @@
             else
             {
                 SubmissionToggle = "Approve";
-                isUserApprover = Value.Approvals.Where(x => Value.Status.Contains(x.Step)).Select(x => x.Approver).FirstOrDefault() == user.Employee?.Id;
+                isUserApprover = Value.Approvals.Any(x => x.Approver == user.Employee?.Id && x.ReactionDate == null);
                 Value.Attachments = Value.Attachments.Select(x => new TEO.EFModels.Attachment(x, jsRuntime)).ToList();
             }
         }
@@ -920,6 +938,19 @@
                 await HandlingInstructions.SaveDocumentAsync();
                 break;
         }
+    }
+
+    public bool HasApproved(List<CmEmployeeMaster> Approver)
+    {
+        if (Approver is not null && Approver.Count != 0)
+        {
+            Approval? approver = Value.Approvals.Where(x => x.Approver == Approver[0].Id).FirstOrDefault();
+            if (approver is not null)
+            {
+                return approver.ReactionDate != null;
+            }
+        }
+        return false;
     }
 
     public void ClearForm()
