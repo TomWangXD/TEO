@@ -142,7 +142,7 @@ else
         List<CmEmployeeMaster> newDistribution = new(Employees);
         newDistribution.Remove(EmployeeToRemove);
         Employees = newDistribution;
-
+        selectedEmployee = null;
     }
     private async Task<IEnumerable<CmEmployeeMaster>> SearchEmployees(string? searchValue, string step, int siteId)
     {
