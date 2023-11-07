@@ -65,6 +65,10 @@ img.print-only {
     display: none;
 }
 
+.fit-rich-text {
+    height: fit-content;
+}
+
 
 @media print {
     html, body {
@@ -113,10 +117,6 @@ img.print-only {
         }
 
         .dx-menu-bar {
-            display: none !important;
-        }
-
-        h3 {
             display: none !important;
         }
 
