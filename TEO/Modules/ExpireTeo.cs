@@ -19,7 +19,7 @@
         {
             DateTime now = DateTime.UtcNow;
             using TEOContext context = contextFactory.CreateDbContext();
-            List<TEOForm> FormsToClose = context.TEOs.Where(x => x.Status == Statuses.ACTIVE && x.StartDate.AddDays(90) <= now).ToList();
+            List<TEOForm> FormsToClose = context.TEOs.Where(x => x.Status == Statuses.ACTIVE && x.ExpirationDate <= now).ToList();
             foreach (TEOForm form in FormsToClose)
             {
                 form.Status = Statuses.EXPIRED;
