@@ -1,0 +1,60 @@
+﻿@using Indium.Infor.EFContexts
+@using TEO.Models.Extensions
+@using Indium.Common.Models
+
+@inject ILogger<DashboardTable> _logger
+@inject IJSRuntime _jsRuntime
+@inject NavigationManager navigationManager
+@inject Microsoft.Extensions.Configuration.IConfiguration config
+@inject IDbContextFactory<TEOContext> DocumentDBFactory
+@inject IDbContextFactory<CommonContext> CommonDBFactory
+@inject IDbContextFactory<IND_APPContext> InforDBFactory
+@inject MudBlazor.ISnackbar _snackbar
+@inject Indium.Common.Models.User commonUser
+@inject TEO.Models.Extensions.User user
+
+    <DxGrid Data="@Dataset"
+            ShowFilterRow="true"
+            PagerNavigationMode="PagerNavigationMode.Auto"
+            PageSizeSelectorVisible="true"
+            ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
+            AllowSelectRowByClick=true
+            PageSize=20
+            SelectedDataItemChanged="@((object item) => TEO.Models.Extensions.NavigationManagerExtensions.NavigateToForm(navigationManager, (TEOFormExtended)item))">
+        <Columns>
+            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.PreparedBy)" Caption="Prepared By" MinWidth="100" />
+            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.ModifiedBy)" Caption="Modified By" MinWidth="100" />
+            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.Site)" Caption="Site" MinWidth="150" />
+            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.TeoNumber)" Caption="TEO Number" MinWidth="150" />
+            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.StartDate)" Caption="Start Date" MinWidth="150" >
+                <FilterRowCellTemplate>
+                    <DateRangeFilterRowCellTemplate FilterCellContext="context" @bind-DateRange="_startDateRangeFilter" />
+                </FilterRowCellTemplate>
+            </DxGridDataColumn>
+            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.ExpirationDate)" Caption="Expiration Date" MinWidth="150">
+                <FilterRowCellTemplate>
+                    <DateRangeFilterRowCellTemplate FilterCellContext="context" @bind-DateRange="_expirationDateRangeFilter" />
+                </FilterRowCellTemplate>
+            </DxGridDataColumn>
+            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.CreatedDate)" Caption="Original Date" MinWidth="150">
+                <FilterRowCellTemplate>
+                    <DateRangeFilterRowCellTemplate FilterCellContext="context" @bind-DateRange="_createdDateRangeFilter" />
+                </FilterRowCellTemplate>
+            </DxGridDataColumn>
+            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.IPNRef)" Caption="IPN Reference" MinWidth="150" />
+            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.MachineId)" Caption="Machine Id" MinWidth="150" />
+            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.Comments)" Caption="Comments" MinWidth="150" />
+            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.FinalDispositionNotes)" Caption="Notes" MinWidth="150" />
+            <DxGridDataColumn FieldName="@nameof(TEOFormExtended.Status)" Caption="Status" MinWidth="150" />
+        </Columns>
+    </DxGrid>
+
+@code {
+
+    private DateRange? _startDateRangeFilter = new();
+    private DateRange? _createdDateRangeFilter = new();
+    private DateRange? _expirationDateRangeFilter = new();
+
+    [Parameter]
+    public List<TEOFormExtended> Dataset { get; set; } = new();
+}

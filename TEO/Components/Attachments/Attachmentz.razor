@@ -1,0 +1,187 @@
+﻿@using Microsoft.JSInterop;
+@using Microsoft.AspNetCore.Components.Forms
+
+@using Indium.Common.Modules.Attachments
+
+@inject IJSRuntime JSRuntime;
+@typeparam TAttachment where TAttachment : class, IAttachment
+
+<div class="no-print">
+	@if (Value.Count() < 1)
+	{
+		<UploadFile TAttachment="TAttachment"
+				OnFilesChanged="@OnFilesChanged"
+				MaximumFileCount="@MaximumFileCount"
+				ReadOnly="@ReadOnly"
+				UploadFileMessage="@UploadFileMessage"
+				FileExtensionsList="@FileExtensionsList" />
+	}
+	else
+	{
+		<DxGrid Data="Value"
+			EditModelSaving="OnEditModelSaving"
+			DataItemDeleting="OnDataItemDeleting"
+			CustomizeEditModel="@((GridCustomizeEditModelEventArgs e) => e.EditModel = (e.DataItem as TAttachment))"
+			EditMode="GridEditMode.EditRow"
+			PagerPosition="GridPagerPosition.Bottom"
+			PageSize="10">
+			<Columns>
+				<DxGridCommandColumn Width="150"
+								 EditButtonVisible="!ReadOnly"
+								 NewButtonVisible="!ReadOnly"
+								 DeleteButtonVisible="!ReadOnly">
+					<HeaderTemplate>
+						<UploadFile TAttachment="TAttachment"
+								OnFilesChanged="@OnFilesChanged"
+								MaximumFileCount="@MaximumFileCount"
+								ReadOnly="@ReadOnly"
+								UploadFileMessage="@UploadFileMessage"
+								FileExtensionsList="@FileExtensionsList"
+								Height="10" />
+					</HeaderTemplate>
+				</DxGridCommandColumn>
+				<DxGridDataColumn Caption="Name"
+							  FieldName="FileName">
+					<CellEditTemplate Context="dxEditFormContext">
+						@{
+							var model = (TAttachment)dxEditFormContext.EditModel;
+						}
+						<DxTextBox @bind-Text="model.FileName" />
+					</CellEditTemplate>
+				</DxGridDataColumn>
+				@ChildContent
+				<DxGridDataColumn Caption="File" UnboundType="GridUnboundColumnType.String">
+					<CellDisplayTemplate Context="fileColumnContext">
+						@{
+							var file = (TAttachment)fileColumnContext.DataItem;
+						}
+						<DxButton Text="Download" Click="@(() => file.DownloadAttachment())" />
+					</CellDisplayTemplate>
+					<CellEditTemplate />
+				</DxGridDataColumn>/>
+			</Columns>
+		</DxGrid>
+	}
+</div>
+
+@code {
+	/// <summary>
+	/// Attachment data
+	/// </summary>
+	[Parameter, EditorRequired]
+	public List<TAttachment> Value { get; set; } = new();
+
+	/// <summary>
+	/// Location where files should be uploaded
+	/// </summary>
+	[Parameter, EditorRequired]
+	public string UploadFolder { get; set; } = null!;
+
+	/// <summary>
+	/// Pass needed parameters to constructor
+	/// </summary>
+	[Parameter, EditorRequired]
+	public Func<IBrowserFile, TAttachment> InitializeAttachment { get; set; } = null!;
+
+	[Parameter, EditorRequired]
+	public Func<TAttachment, Task> SaveAttachmentChanges { get; set; } = null!;
+
+	/// <summary>
+	/// Disables the users ability to upload/edit attachments.
+	/// User still has the ability to download
+	/// </summary>
+	[Parameter]
+	public bool ReadOnly { get; set; } = false;
+
+	/// <summary>
+	/// The maximum number of files that can be uploaded.
+	/// Defaults to 10
+	/// </summary>
+	[Parameter]
+	public int MaximumFileCount { get; set; } = 10;
+
+	/// <summary>
+	/// A list of File Extensions that are allowed.
+	/// Default is unrestricted
+	/// </summary>
+	[Parameter]
+	public List<string>? FileExtensionsList { get; set; } = new();
+
+	/// <summary>
+	/// Placeholder inside the attachments component
+	/// </summary>
+	[Parameter]
+	public string UploadFileMessage { get; set; } = "Drag and drop files here or click";
+
+	[Parameter]
+	public RenderFragment? ChildContent { get; set; }
+
+	private void OnFilesChanged(InputFileChangeEventArgs e)
+	{
+		try
+		{
+			int maxFiles = MaximumFileCount - Value.Count;
+			var files = e.GetMultipleFiles(maxFiles);
+			List<TAttachment> newAttachments = new();
+			foreach (IBrowserFile file in files)
+			{
+				TAttachment attachment = InitializeAttachment(file);
+				attachment.UploadAttachment(UploadFolder);
+				Value.Add(attachment);
+			}
+		}
+		catch (Exception ex)
+		{
+			throw new Exception(ex.Message);
+		}
+	}
+
+	private void OnEditModelSaving(GridEditModelSavingEventArgs e)
+	{
+		try
+		{
+			var model = e.EditModel as TAttachment;
+			if (model is not null)
+			{
+				SaveAttachmentChanges(model);
+			}
+		}
+		catch (Exception ex)
+		{
+			throw new Exception(ex.Message);
+		}
+	}
+
+	private void OnDataItemDeleting(GridDataItemDeletingEventArgs e)
+	{
+		try
+		{
+			var model = e.DataItem as TAttachment;
+			if (model is not null)
+			{
+				model.DeleteAttachment();
+				Value.Remove(model);
+			}
+		}
+		catch (Exception ex)
+		{
+			throw new Exception(ex.Message);
+		}
+	}
+
+	private void AddAttachment(InputFileChangeEventArgs e)
+	{
+		try
+		{
+			var model = e.File as TAttachment;
+			if (model is not null)
+			{
+				model.UploadAttachment(UploadFolder);
+			}
+		}
+		catch (Exception ex)
+		{
+			throw new Exception(ex.Message);
+		}
+	}
+}

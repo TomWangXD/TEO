@@ -1,0 +1,156 @@
+﻿@using TEO.Modules.Repositories
+@inject EmployeeRepository EmployeeRepos
+
+@if (Employees is not null && Employees.Count > 0)
+{
+    <MudPaper Elevation="0">
+        <MudStack>
+            @if (Employees is not null && Employees.Count > 0)
+            {
+                @foreach (CmEmployeeMaster Employee in Employees)
+                {
+                    <EmployeeCard Employee="@Employee" RemoveEmployee="@RemoveEmployee" Editable="@(!ReadOnly)" />
+                }
+            }
+        </MudStack>
+    </MudPaper>
+}
+else
+{
+    <MudPaper Elevation="0">
+        <MudAutocomplete @ref="@AutoComplete"
+                     T="CmEmployeeMaster"
+                     Label="@Label"
+                     Margin="@Margin.Dense"
+                     Dense="true"
+                     Variant="Variant.Outlined"
+                     @bind-Value="@SelectedEmployee"
+                     SearchFunc="SearchEmployees"
+                     ToStringFunc="@(e=> e==null?null : $"{e.Email}")"
+                     Strict="false"
+                     ReadOnly="@ReadOnly">
+
+            <ItemTemplate Context="e">
+                <EmployeeCard Employee="e" Editable=false />
+            </ItemTemplate>
+            <ProgressIndicatorTemplate>
+                <MudProgressLinear Size="Size.Small" Indeterminate="true" Color="Color.Primary" />
+            </ProgressIndicatorTemplate>
+            <MoreItemsTemplate>
+                <MudText Align="Align.Center" Class="px-4 py-1">
+                    Only the first 10 employees are shown
+                </MudText>
+            </MoreItemsTemplate>
+            <NoItemsTemplate>
+                <MudText Align="Align.Center" Class="px-4 py-1">
+                    No employees found
+                </MudText>
+            </NoItemsTemplate>
+        </MudAutocomplete>
+    </MudPaper>
+}
+
+
+
+@code {
+    /// <summary>
+    /// List of employees that will be used to distribute emails to
+    /// </summary>
+    [Parameter, Required]
+    public List<CmEmployeeMaster> Employees
+    {
+        get => employees;
+        set
+        {
+            if (!Enumerable.SequenceEqual(employees, value))
+            {
+                List<CmEmployeeMaster> newList = value.OrderBy(x => x.FirstName).ToList();
+                employees = newList;
+                ModifiedData.InvokeAsync(newList);
+                EmployeesChanged.InvokeAsync(newList);
+
+            }
+
+        }
+    }
+
+    private List<CmEmployeeMaster> employees { get; set; } = new();
+    /// <summary>
+    /// Two-way binding function for Distribution List. If a hook into Distribution List changes,
+    /// without affecting the two-way binding, use the "ModifiedData" EventCallback parameter
+    /// </summary>
+    [Parameter]
+    public EventCallback<List<CmEmployeeMaster>> EmployeesChanged { get; set; }
+    /// <summary>
+    /// EventCallback that gets invoked when Distribution List is changed.
+    /// Use this if you want to hook into changes without needing to affect two-way binding.
+    /// Otherwise use "DistributionListChanged"
+    /// </summary>
+    [Parameter]
+    public EventCallback<List<CmEmployeeMaster>> ModifiedData { get; set; }
+
+    [Parameter]
+    public bool ReadOnly { get; set; } = true;
+    //allows us to call AutoComplete functions, like the clear function
+    private MudAutocomplete<CmEmployeeMaster> AutoComplete;
+    /// <summary>
+    /// The value of a selected Employee from the dropdown
+    /// If you would like to access this value, it is suggested you grab it from the SelectedEmployeeChanged function as this is reset
+    /// the moment it is set and added to the distribution list
+    /// </summary>
+    [Parameter]
+    public CmEmployeeMaster? SelectedEmployee
+    {
+        get => selectedEmployee;
+        set
+        {
+            if (selectedEmployee?.Id != value?.Id)
+            {
+                List<CmEmployeeMaster> newEmployeeList = new(Employees);
+                selectedEmployee = value;
+                newEmployeeList.Add(value);
+                Employees = newEmployeeList;
+                SelectedEmployeeChanged.InvokeAsync(selectedEmployee);
+                AutoComplete.Clear();
+            }
+        }
+    }
+
+    private CmEmployeeMaster? selectedEmployee { get; set; }
+    /// <summary>
+    /// EventCallback that is called when the Selected Employee is changed
+    /// </summary>
+    [Parameter]
+    public EventCallback<CmEmployeeMaster?> SelectedEmployeeChanged { get; set; }
+    /// <summary>
+    /// Label or string displayed within the compoent
+    /// </summary>
+    [Parameter]
+    public string Label { get; set; } = "";
+
+
+    private async Task RemoveEmployee(CmEmployeeMaster EmployeeToRemove)
+    {
+
+        List<CmEmployeeMaster> newDistribution = new(Employees);
+        newDistribution.Remove(EmployeeToRemove);
+        Employees = newDistribution;
+
+    }
+    private async Task<IEnumerable<CmEmployeeMaster>> SearchEmployees(string? searchValue)
+    {
+        if (searchValue is null) searchValue = string.Empty;
+        List<int> CurrentListIds = Employees.Select(x => x.Id).ToList();
+        string value = searchValue.ToUpper();
+        return await EmployeeRepos.GetLimitedListBy((x =>
+            !CurrentListIds.Contains(x.Id) &&
+            x.ActiveForDisplay == true &&
+            (x.FirstName.ToUpper().Contains(value) ||
+            x.LastName.ToUpper().Contains(value) ||
+            x.FullName.ToUpper().Contains(value))), 10);
+
+    }
+
+
+}
+

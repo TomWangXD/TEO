@@ -1,0 +1,12 @@
+﻿
+CMD Commands for DB First: 
+	Create Context and models:
+		`dotnet ef dbcontext scaffold "Server=app-db-dev;Database=LeadTimeRequest;user id=svc_LeadTimeRequest;password=E8M/eM'nX?5L8Xtv;Trusted_Connection=False;" Microsoft.EntityFrameworkCore.SqlServer -o <OutputFolder>`
+
+CMD Commands for code-first:
+	Setting Env:
+		`setx ASPNETCORE_ENVIRONMENT "<NameOfEnv>"`
+	Adding a Migration:
+		`dotnet ef migrations add <NameOfMigration> -o EFContexts/Migrations --context <ContextName>`
+	Committing Migrations to DB: 
+		`dotnet ef database update --context <ContextName>`

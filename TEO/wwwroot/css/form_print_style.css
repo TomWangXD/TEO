@@ -1,0 +1,68 @@
+﻿@media print {
+    .mud-container-fixed {
+        max-width: 100% !important;
+        margin-top: 100px;
+    }
+
+    .print-form-container {
+        width: 100% !important;
+    }
+
+    .teo-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        display: flex;
+    }
+
+    .header-logo {
+        display: block !important;
+        width: 70px;
+        height: 70px;
+        margin: 10px;
+    }
+
+    .header-title {
+        font-size: 38px !important;
+        font-weight: bold !important;
+    }
+
+    .break-after {
+        display: block;
+        break-after: page;
+        position: relative;
+    }
+
+    .break-after + div {
+        padding-top: 110px !important; /*This is how I was able to provide space for the header on the next page*/
+        width: 100%;
+        max-width: 100%;
+        flex-basis: 100%;
+    }
+
+    .hide-on-print {
+        display: none;
+    }
+
+    .display-on-print {
+        display: block !important;
+    }
+
+    .dx-office-ribbon {
+        border-bottom-color: inherit !important;
+        display: none !important;
+    }
+
+    .title-print-style {
+        height: 65% !important;
+        margin-bottom: 80px !important;
+    }
+
+    .mud-grid-item {
+        padding: 5px !important;
+    }
+
+    .content {
+        padding-bottom: 1rem !important;
+    }
+}

@@ -1,0 +1,63 @@
+﻿@using TEO.Modules.Repositories
+
+@inject EmployeeRepository employeeRepo
+
+<div class="ApprovalsTable">
+	<MudText Typo="Typo.h6">Approvals:</MudText>
+	<DxGrid Data="Approvals">
+		<Columns>
+			<DxGridDataColumn FieldName="@nameof(Approval.Step)" Caption="Step" />
+			<DxGridDataColumn Caption="Approver">
+				<CellDisplayTemplate>
+					@{
+						Approval? model = context.DataItem as Approval;
+					}
+					@GetEmployeeName(model?.Approver)
+				</CellDisplayTemplate>
+			</DxGridDataColumn>
+			<DxGridDataColumn FieldName="@nameof(Approval.Reaction)" Caption="Reaction" />
+			<DxGridDataColumn Caption="Date">
+				<CellDisplayTemplate>
+					@{
+						Approval? model = context.DataItem as Approval;
+					}
+					@if (model?.ReactionDate is not null)
+					{
+						<DateTimePicker @bind-Value="model.ReactionDate" Disabled="true" />
+					}
+					else if (activeApproval?.Step == model?.Step)
+					{
+						@:Awaiting Signature
+					}
+				</CellDisplayTemplate>
+			</DxGridDataColumn>
+		</Columns>
+	</DxGrid>
+</div>
+
+@code {
+	[Parameter]
+	public List<Approval> Approvals { get; set; } = new();
+
+	[Parameter]
+	public EventCallback<List<Approval>> ApprovalsChanged { get; set; }
+
+	[Parameter, EditorRequired]
+	public string? CurrentStatus { get; set; }
+
+	[Parameter, EditorRequired]
+	public int? UserId { get; set; }
+
+	private Approval? activeApproval => Approvals.FirstOrDefault(x => CurrentStatus?.Contains(x.Step) ?? false);
+	private string? reactionField { get; set; }
+
+	private string GetEmployeeName(int? employeeId)
+	{
+		if (employeeId is not null && employeeId != 0)
+		{
+			CmEmployeeMaster? employee = employeeRepo.GetNA((int)employeeId);
+			return employee?.FullName ?? string.Empty;
+		}
+		return string.Empty;
+	}
+}
