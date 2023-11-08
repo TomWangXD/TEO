@@ -331,7 +331,8 @@
                              UploadFolder="@(config["AttachmentsLocation"])"
                              InitializeAttachment="InitializeAttachment"
                              SaveAttachmentChanges="SaveAttachmentChanges"
-                             FileExtensionsList="FileExtensions.PermittedList" />
+                             FileExtensionsList="FileExtensions.PermittedList"
+                             ReadOnly="!Editable" />
 
                 <ValidationMessage For="() => Value.Attachments" />
             </MudItem>
@@ -362,7 +363,7 @@
                     <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
                     @if (CanCloseTeo())
                     {
-                        <MudButton Variant="Variant.Outlined" Color="Color.Primary">Close TEO</MudButton>
+                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="CloseTEO">Close TEO</MudButton>
                     }
                     <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="Print">Print</MudButton>
                 </MudItem>
@@ -415,7 +416,7 @@
     [Parameter]
     public EventCallback<TEOForm> ValueChanged { get; set; }
 
-    public bool Editable => !Value.Approvals.Any(x => x.ReactionDate is not null);
+    public bool Editable => isUserPreparer && !Value.Approvals.Any(x => x.ReactionDate is not null);
 
     private bool _submitting = false;
 
@@ -700,6 +701,7 @@
 
     private byte[] documentContent;
     private bool isUserApprover = false;
+    private bool isUserPreparer = true;
     private bool showApproverChangePopup = false;
     private bool approverCancelInProgress = false;
 
@@ -904,6 +906,7 @@
             {
                 SubmissionToggle = "Approve";
                 isUserApprover = Value.Approvals.Any(x => x.Approver == user.Employee?.Id && x.ReactionDate == null);
+                isUserPreparer = Value.PreparedBy == user.Employee?.Id;
                 Value.Attachments = Value.Attachments.Select(x => new TEO.EFModels.Attachment(x, jsRuntime)).ToList();
             }
         }
