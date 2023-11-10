@@ -59,7 +59,6 @@ public partial class TEOForm
 
     [Required]
     [Display(Name = "Description")]
-    [MaxLength(8000)]
 	public byte[] OrderDescription { get; set; } = null!;
 
     [Required]

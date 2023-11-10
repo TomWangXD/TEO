@@ -215,8 +215,7 @@ namespace TEO.EFContexts.Migrations
 
                     b.Property<byte[]>("OrderDescription")
                         .IsRequired()
-                        .HasMaxLength(8000)
-                        .HasColumnType("varbinary(8000)");
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<byte[]>("PassFailCriteria")
                         .IsRequired()
