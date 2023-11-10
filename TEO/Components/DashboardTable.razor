@@ -65,6 +65,7 @@
     {
         try
         {
+            // TODO: Should we be calling DocumentContext directly like this?
             context = await DocumentDBFactory.CreateDbContextAsync();
             IQueryable<TEOFormExtended> sourceData = context.TEOExtendeds.AsQueryable();
             if (!user.IsAdmin)

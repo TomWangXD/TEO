@@ -7,35 +7,29 @@
 @inject NavigationManager navigationManager
 @inject TEORepository teoRepo
 @inject MudBlazor.ISnackbar _snackbar
-@inject FilteredDatasetService filteredDatasetService
-@inject TEORepository teoRepository
-@inject SiteRepository siteRepository
+@inject IDbContextFactory<TEOContext> DocumentDBFactory
+@inject IDbContextFactory<CommonContext> CommonDBFactory
 @inject Indium.Common.Models.User commonUser
 @inject TEO.Models.Extensions.User user
-
 
 @attribute [Authorize(Policy = "User")]
 
 <PageTitle>TEO - Form</PageTitle>
 
 <MudContainer Fixed=true >
-
     @if (!Done)
     {
         <LoadingWheel />
     }
     else if(isUserPermittedToViewForm == true)
     {
-        
         <FormComponent @bind-Value=Dataset />
     }
     else
     {
         <NotFound/>
     }
-
 </MudContainer>
-
 
 @code {
     private bool Done = false;//value that tells if the OnInitializedAsync is done loading
@@ -95,16 +89,25 @@
         }
     }
 
-    //Looks at the list of TEOS user is allowed to view. If the passed in gkey matches a gkey in the list, allow user to view
+    // Modifies the isUserPermittedToViewForm variable based on Site and Admin
     private async Task SetFormAccessBasedOnUser()
     {
-        //If user is navigating from anywhere other than homepage, determine their TEO accessability by filtering TEOS
-        //if (filteredDatasetService.AllowedTEOS is null || filteredDatasetService.AllowedTEOS.Count() == 0)
-        //{
-        //    filteredDatasetService.AllowedTEOS = await teoRepository.GetAllTEOSExtended();
-        //    filteredDatasetService.AllowedTEOS = await SiteTEOAccess.FilterSearchResultsBasedOnSite(filteredDatasetService.AllowedTEOS, siteRepository, user, commonUser);
-        //}
-        //isUserPermittedToViewForm = filteredDatasetService.AllowedTEOS?.Any(x => x.Gkey.ToString() == Gkey);
-        
+        if (user.IsAdmin)
+        {
+            isUserPermittedToViewForm = true;
+            return;
+        }
+
+        // TODO: Thoughts on whether this should be moved to the TeoRepo?
+        // If so, we should probably also move the code on the Dashboard
+        using TEOContext context = await DocumentDBFactory.CreateDbContextAsync();
+        using CommonContext common = await CommonDBFactory.CreateDbContextAsync();
+
+        int userId = commonUser?.Employee?.Id
+            ?? throw new ArgumentNullException("The user does not have a valid Id!");
+        string site = common.CmSiteMasters.FirstOrDefault(x => x.Id == (user.UserSite ?? 0))?.SiteCode
+            ?? throw new ArgumentNullException("The user does not have a valid Site!");
+
+        isUserPermittedToViewForm = context.TEOExtendeds.FilterUserSiteData(userId, site).Any(x => x.Gkey.ToString() == Gkey);
     }
 }
