@@ -4,16 +4,7 @@
 @inject ILogger<Homepage> _logger
 @inject IJSRuntime _jsRuntime
 @inject NavigationManager navigationManager
-@inject Microsoft.Extensions.Configuration.IConfiguration config
-@inject IDbContextFactory<TEOContext> DocumentDBFactory
-@inject IDbContextFactory<CommonContext> CommonDBFactory
-@inject IDbContextFactory<IND_APPContext> InforDBFactory
 @inject MudBlazor.ISnackbar _snackbar
-@inject SiteRepository siteRepository
-@inject TEORepository teoRepository
-@inject Indium.Common.Models.User commonUser
-@inject TEO.Models.Extensions.User user
-@inject FilteredDatasetService filteredDatasetService
 
 @attribute [Authorize(Policy = "User")]
 
@@ -28,7 +19,7 @@
         }
         else
         {
-           <DashboardTable Dataset="@filteredDatasetService.AllowedTEOS"/>
+           <DashboardTable />
         }
     </div>
 </div>
@@ -42,9 +33,7 @@
     {
         try
         {
-            await GetDataset();
             Done = true;
-
         }
         catch (Exception ex)
         {
@@ -52,11 +41,5 @@
             _logger.LogError(ex.ToString());
             await _jsRuntime.InvokeVoidAsync("console.error", ex.ToString());
         }
-    }
-
-    private async Task GetDataset()
-    {
-        filteredDatasetService.AllowedTEOS = await teoRepository.GetAllTEOSExtended();
-        filteredDatasetService.AllowedTEOS = await SiteTEOAccess.FilterSearchResultsBasedOnSite(filteredDatasetService.AllowedTEOS, siteRepository, user, commonUser);
     }
 }
