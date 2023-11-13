@@ -31,7 +31,6 @@ builder.Services.AddScoped<ApprovalRepository>();
 builder.Services.AddScoped<IPNRepository>();
 builder.Services.AddScoped<JobRepository>();
 builder.Services.AddScoped<TEORepository>();
-builder.Services.AddScoped<FilteredDatasetService>();
 builder.Services.AddScoped<TEOFormElsaLong>();
 builder.Services.AddScoped<ExpireTeo>();
 

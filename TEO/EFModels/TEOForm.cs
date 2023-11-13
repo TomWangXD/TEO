@@ -54,27 +54,22 @@ public partial class TEOForm
 	public string? MachineId { get; set; }
 
     [Required]
-    [MaxLength(8000)]
 	public byte[] Title { get; set; } = null!;
 
     [Required]
     [Display(Name = "Description")]
-    [MaxLength(8000)]
 	public byte[] OrderDescription { get; set; } = null!;
 
     [Required]
     [Display(Name = "Evaluation Protocol")]
-    [MaxLength(8000)]
 	public byte[] EvaluationProtocol { get; set; } = null!;
 
     [Required]
     [Display(Name = "Pass/Faill Criteria")]
-    [MaxLength(8000)]
 	public byte[] PassFailCriteria { get; set; } = null!;
 
     [Required]
     [Display(Name = "Handling Instructions for Resultant Material")]
-    [MaxLength(8000)]
 	public byte[] ResultantMaterialHandlingInstructions { get; set; } = null!;
 
     [Display(Name = "IPN Ref")]

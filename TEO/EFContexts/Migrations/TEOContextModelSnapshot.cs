@@ -176,8 +176,7 @@ namespace TEO.EFContexts.Migrations
 
                     b.Property<byte[]>("EvaluationProtocol")
                         .IsRequired()
-                        .HasMaxLength(8000)
-                        .HasColumnType("varbinary(8000)");
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<DateTime>("ExpirationDate")
                         .HasColumnType("datetime2");
@@ -215,13 +214,11 @@ namespace TEO.EFContexts.Migrations
 
                     b.Property<byte[]>("OrderDescription")
                         .IsRequired()
-                        .HasMaxLength(8000)
-                        .HasColumnType("varbinary(8000)");
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<byte[]>("PassFailCriteria")
                         .IsRequired()
-                        .HasMaxLength(8000)
-                        .HasColumnType("varbinary(8000)");
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<int>("PreparedBy")
                         .HasColumnType("int");
@@ -231,8 +228,7 @@ namespace TEO.EFContexts.Migrations
 
                     b.Property<byte[]>("ResultantMaterialHandlingInstructions")
                         .IsRequired()
-                        .HasMaxLength(8000)
-                        .HasColumnType("varbinary(8000)");
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<int>("SiteId")
                         .HasColumnType("int");
@@ -250,8 +246,7 @@ namespace TEO.EFContexts.Migrations
 
                     b.Property<byte[]>("Title")
                         .IsRequired()
-                        .HasMaxLength(8000)
-                        .HasColumnType("varbinary(8000)");
+                        .HasColumnType("varbinary(max)");
 
                     b.HasKey("Id");
 
