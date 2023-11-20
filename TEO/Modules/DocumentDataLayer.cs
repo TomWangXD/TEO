@@ -242,8 +242,8 @@ namespace TEO.Modules
             TEOForm newDocument = document;
             newDocument.Id = 0;
             newDocument.Gkey = Guid.Empty;
-            newDocument.Approvals = newDocument.Approvals.Select(x => { x.Reaction = string.Empty; x.ReactionDate = null; x.Id = 0; return x; }).ToList(); // Clear reaction and reaction date
-            newDocument.Attachments = newDocument.Attachments.Select(x => { x.Id = 0; return x; }).ToList();
+            newDocument.Approvals = newDocument.Approvals.Select(x => { x.Reaction = string.Empty; x.ReactionDate = null; x.Id = 0; return x; }).ToList(); // Clear reaction, reaction date, set Id to 0 for save
+            newDocument.Attachments = newDocument.Attachments.Select(x => { x.Id = 0; return x; }).ToList(); // Set Id to 0 for save
             newDocument.Status = Statuses.SUBMITTED;
             newDocument.ModifiedDate = DateTime.UtcNow;
             newDocument.ModifiedBy = user.Employee?.Id;
