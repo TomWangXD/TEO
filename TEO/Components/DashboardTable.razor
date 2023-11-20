@@ -70,13 +70,12 @@
             if (!user.IsAdmin)
             {
                 using CommonContext common = await CommonDBFactory.CreateDbContextAsync();
-
-                CmEmployeeMaster currentUser = commonUser?.Employee
-                    ?? throw new ArgumentNullException("The user was not found!");
+                int userId = commonUser?.Employee?.Id
+                    ?? throw new ArgumentNullException("The user does not have a valid Id!");
                 string site = common.CmSiteMasters.FirstOrDefault(x => x.Id == (user.UserSite ?? 0))?.SiteCode
                     ?? throw new ArgumentNullException("The user does not have a valid Site!");
 
-                sourceData = sourceData.FilterUserSiteData(currentUser, site, config).AsQueryable();
+                sourceData = sourceData.FilterUserSiteData(userId, site).AsQueryable();
             }
 
             var dataSource = new GridDevExtremeDataSource<TEOFormExtended>(sourceData);
