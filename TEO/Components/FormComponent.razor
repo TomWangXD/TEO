@@ -752,6 +752,11 @@
 
     private async Task Submit()
     {
+        if (isSubmitting)
+        {
+            return;            
+        }
+
         isSubmitting = true;
 
         DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
