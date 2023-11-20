@@ -342,8 +342,8 @@
 
                     @if (Value.Status == Statuses.NEW || isUserApprover)
                     {
-                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(_submitting && !Editable)>
-                            @if (_submitting)
+                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(isSubmitting && !Editable)>
+                            @if (isSubmitting)
                             {
                                 <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
                                 <MudText Class="ms-2">Submitting... </MudText>
@@ -365,6 +365,11 @@
                     {
                         <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="CloseTEO">Close TEO</MudButton>
                     }
+
+                    @if (CanReOpenTeo())
+                    {
+                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="ShowReOpenPopupAndGetResult">RE-OPEN</MudButton>
+                    }
                     <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="Print">Print</MudButton>
                 </MudItem>
 				<MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
@@ -383,6 +388,28 @@
         <div class="modal-button">
             <DxButton SizeMode="SizeMode.Large" Click="ExecuteApproverChanges">Proceed</DxButton>
             <DxButton SizeMode="SizeMode.Large" Click="CancelApproverChanges">Cancel</DxButton>
+        </div>
+    </BodyContentTemplate>
+</DxPopup>
+
+<DxPopup Visible="@showReOpenPopup"
+         HeaderText="Warning"
+         Closed="(() => CancelReOpen(false))">
+    <BodyContentTemplate Context="popupCtx">
+        <p>Caution: Making these changes will re-open the TEO and reset the approvals</p>
+        <div class="modal-button">
+            <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="ExecuteReOpen" Disabled=isReOpening>
+                @if (isReOpening)
+                {
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    <MudText Class="ms-2">Re-Opening... </MudText>
+                }
+                else
+                {
+                    <MudText>PROCEED</MudText>
+                }
+            </MudButton>
+            <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="(() => CancelReOpen(true))"Disabled=isReOpening>Cancel</MudButton>
         </div>
     </BodyContentTemplate>
 </DxPopup>
@@ -417,8 +444,6 @@
     public EventCallback<TEOForm> ValueChanged { get; set; }
 
     public bool Editable => isUserPreparer && !Value.Approvals.Any(x => x.ReactionDate is not null);
-
-    private bool _submitting = false;
 
     public List<CmEmployeeMaster>? Employee
     {
@@ -703,7 +728,10 @@
     private bool isUserApprover = false;
     private bool isUserPreparer = true;
     private bool showApproverChangePopup = false;
+    private bool showReOpenPopup = false;
     private bool approverCancelInProgress = false;
+    private bool isSubmitting = false;
+    private bool isReOpening = false;
 
     private string PreparedByForPrint = string.Empty;
     private string _EngineeringApproverForPrint = string.Empty;
@@ -755,7 +783,7 @@
         }
         catch (Exception ex)
         {
-            _submitting = false;
+            isSubmitting = false;
             logger.LogError(ex.ToString());
             snackbar.Add("There was an error initializing the document", Severity.Error);
         }
@@ -763,7 +791,7 @@
 
     private async Task Submit()
     {
-        _submitting = true;
+        isSubmitting = true;
 
         DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, Sites, config, logger, elsaReminders);
 
@@ -794,7 +822,7 @@
         }
         catch (Exception ex)
         {
-            _submitting = false;
+            isSubmitting = false;
             logger.LogError(ex.ToString());
             snackbar.Add("There was an error submitting the form", Severity.Error);
         }
@@ -822,6 +850,7 @@
             return true;
         return false;
     }
+
     private async Task CloseTEO()
     {
         bool isAdmin = userNew.IsAdmin;
@@ -833,6 +862,56 @@
             Value = await TeoRepo.Update(Value);
         }
     }
+
+    private bool CanReOpenTeo() => (isUserPreparer || userNew.IsAdmin) && (Value.Status == Statuses.EXPIRED || Value.Status == Statuses.CLOSED);
+
+    private async Task ExecuteReOpen()
+    {
+        try
+        {
+            isReOpening = true;
+            DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, Sites, config, logger, elsaReminders);
+
+            await dl.ReOpenTeo(Value, user);
+
+            snackbar.Add("TEO Re-Opened", Severity.Info);
+            showReOpenPopup = false;
+            navigationManager.NavigateTo(string.Empty);
+        }
+        catch(DbUpdateException ex)
+        {
+            logger.LogError(ex.ToString());
+            snackbar.Add("There was an error Re-Opening the TEO");
+            isReOpening = false;
+        }
+        catch(Exception ex)
+        {
+            logger.LogError(ex.ToString());
+            snackbar.Add("There was an error Re-Opening the TEO");
+            isReOpening = false;
+        }
+        
+    }
+
+    public Task<bool> ShowReOpenPopupAndGetResult()
+    {
+        showReOpenPopup = true;
+        StateHasChanged();
+        _TaskCompletionSource = new TaskCompletionSource<bool>();
+        return _TaskCompletionSource.Task;
+    }
+
+
+    private void CancelReOpen(bool userCancelled)
+    {
+        isReOpening = false;
+        showReOpenPopup = false;
+        if (userCancelled)
+        {
+            snackbar.Add("Re-Open cancelled", Severity.Info);
+        }
+    }
+
     private void InvalidSubmit()
     {
 

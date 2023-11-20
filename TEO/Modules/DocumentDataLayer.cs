@@ -237,6 +237,25 @@ namespace TEO.Modules
             return body;
         }
 
+        public async Task ReOpenTeo(TEOForm document, User user)
+        {
+            TEOForm newDocument = document;
+            newDocument.Id = 0;
+            newDocument.Gkey = Guid.Empty;
+            newDocument.Approvals = newDocument.Approvals.Select(x => { x.Reaction = string.Empty; x.ReactionDate = null; x.Id = 0; return x; }).ToList(); // Clear reaction and reaction date
+            newDocument.Attachments = newDocument.Attachments.Select(x => { x.Id = 0; return x; }).ToList();
+            newDocument.Status = Statuses.SUBMITTED;
+            newDocument.ModifiedDate = DateTime.UtcNow;
+            newDocument.ModifiedBy = user.Employee?.Id;
+
+            newDocument = await _teoRepository.Create(newDocument);
+
+            ElsaDocument elsaDocument = new(newDocument, _siteRepository);
+            elsaDocument.ApproverEmails = await GetEmailList(document);
+
+            await UpdateObjectStatus(elsaDocument);
+        }
+
     }
 }
 
