@@ -400,8 +400,8 @@
     <BodyContentTemplate Context="popupCtx">
         <p>Caution: Making these changes will re-open the TEO and reset the approvals</p>
         <div class="modal-button">
-            <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="ExecuteReOpen" Disabled=isReOpening>
-                @if (isReOpening)
+            <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="ExecuteReOpen" Disabled=isSubmitting>
+                @if (isSubmitting)
                 {
                     <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
                     <MudText Class="ms-2">Re-Opening... </MudText>
@@ -411,7 +411,7 @@
                     <MudText>PROCEED</MudText>
                 }
             </MudButton>
-            <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="(() => CancelReOpen(true))"Disabled=isReOpening>Cancel</MudButton>
+            <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="(() => CancelReOpen(true))"Disabled=isSubmitting>Cancel</MudButton>
         </div>
     </BodyContentTemplate>
 </DxPopup>
@@ -718,26 +718,23 @@
         }
     }
 
-    private byte[] documentContent;
     private bool isUserApprover = false;
     private bool isUserPreparer = true;
     private bool isApproverPopupVisible = false;
     private bool showReOpenPopup = false;
     private bool isApproverChangesBeingCanceled = false;
     private bool isSubmitting = false;
-    private bool isReOpening = false;
     private bool Editable => isUserPreparer && !Value.Approvals.Any(x => x.ReactionDate is not null);
 
     private string newApproverStep = string.Empty;
     private string TeoNum => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty;
-    
+
     private DxRichEdit title;
     private DxRichEdit description;
     private DxRichEdit evaluationProtocol;
     private DxRichEdit passFail;
     private DxRichEdit handlingInstructions;
 
-    public TaskCompletionSource<bool>? _TaskCompletionSource;
     private const DocumentFormat DOC_FORMAT = DocumentFormat.Rtf;
 
     private async Task<IEnumerable<CmSiteMaster>> SearchSites(string value)
@@ -865,7 +862,7 @@
     {
         try
         {
-            isReOpening = true;
+            isSubmitting = true;
             DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
 
             await dl.ReOpenTeo(Value, user);
@@ -878,29 +875,26 @@
         {
             logger.LogError(ex.ToString());
             snackbar.Add("There was an error Re-Opening the TEO");
-            isReOpening = false;
+            isSubmitting = false;
         }
         catch(Exception ex)
         {
             logger.LogError(ex.ToString());
             snackbar.Add("There was an error Re-Opening the TEO");
-            isReOpening = false;
+            isSubmitting = false;
         }
-        
+
     }
 
-    public Task<bool> ShowReOpenPopupAndGetResult()
+    public void ShowReOpenPopupAndGetResult()
     {
         showReOpenPopup = true;
-        StateHasChanged();
-        _TaskCompletionSource = new TaskCompletionSource<bool>();
-        return _TaskCompletionSource.Task;
     }
 
 
     private void CancelReOpen(bool userCancelled)
     {
-        isReOpening = false;
+        isSubmitting = false;
         showReOpenPopup = false;
         if (userCancelled)
         {
