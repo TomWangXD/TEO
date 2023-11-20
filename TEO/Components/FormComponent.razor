@@ -50,7 +50,7 @@
 
             @* PRINT ONLY *@
             <MudItem Class="display-on-print"xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
-                <MudTextField Label="Employee" T="string" @bind-Text="PreparedByForPrint" ReadOnly=@(!Editable) />
+                <MudTextField Label="Employee" T="string" Text="_employee?.FullName" ReadOnly=@(!Editable) />
                 <ValidationMessage For="() => Value.PreparedBy" />
             </MudItem>
 
@@ -110,11 +110,10 @@
             <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
                 <MudDatePicker Label="Original Date"
                                Disabled=true
-                               @bind-Date="@CreatedDate"
+                               Date="@(Value?.CreatedDate)"
                                DateFormat="dd MMM yyyy"
                                Margin="Margin.Dense"
                                Variant="Variant.Outlined"
-                               For="@(() => CreatedDate)"
                                tabindex="-1" />
                 <ValidationMessage For="() => Value.CreatedDate" />
             </MudItem>
@@ -127,9 +126,9 @@
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
                 <MudText Typo="Typo.h6" Class="pt-2 mt-2">Short Description (Title):</MudText>
                 <ValidationMessage For="() => Value.Title" />
-                <DxRichEdit @ref="@Title"
+                <DxRichEdit @ref="@title"
                             ViewType="ViewType.Simple"
-                            DocumentFormat="DocumentFormat.Rtf"
+                            DocumentFormat="DOC_FORMAT"
                             CssClass="print-width w-100 title-print-style rich-edit-title "
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar" 
@@ -141,9 +140,9 @@
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
                 <MudText Typo="Typo.h6" Class="pt-2 mt-2">Description of Order:</MudText>
                 <ValidationMessage For="() => Value.OrderDescription" />
-                <DxRichEdit @ref="@Description"
+                <DxRichEdit @ref="@description"
                             ViewType="ViewType.Simple"
-                            DocumentFormat="DocumentFormat.Rtf"
+                            DocumentFormat="DOC_FORMAT"
                             CssClass="print-width w-100 description-print-style rich-edit-description"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
@@ -155,9 +154,9 @@
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
                 <MudText Typo="Typo.h6" Class="pt-2 mt-2">Evaluation Protocol:</MudText>
                 <ValidationMessage For="() => Value.EvaluationProtocol" />
-                <DxRichEdit @ref="@EvaluationProtocol"
+                <DxRichEdit @ref="@evaluationProtocol"
                             ViewType="ViewType.Simple"
-                            DocumentFormat="DocumentFormat.Rtf"
+                            DocumentFormat="DOC_FORMAT"
                             CssClass="print-width w-100 evaluation-print-style rich-edit-evaluationprotocol"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
@@ -169,9 +168,9 @@
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
                 <MudText Typo="Typo.h6" Class="pt-2 mt-2">Pass/Fail Criteria:</MudText>
                 <ValidationMessage For="() => Value.PassFailCriteria" />
-                <DxRichEdit @ref="@PassFail"
+                <DxRichEdit @ref="@passFail"
                             ViewType="ViewType.Simple"
-                            DocumentFormat="DocumentFormat.Rtf"
+                            DocumentFormat="DOC_FORMAT"
                             CssClass="print-width w-100 passfail-print-style rich-edit-passfail"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
@@ -185,9 +184,9 @@
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
                 <MudText Typo="Typo.h6" Class="pt-2 mt-2">Handling instructions for resultant material:</MudText>
                 <ValidationMessage For="() => Value.ResultantMaterialHandlingInstructions" />
-                <DxRichEdit @ref="@HandlingInstructions"
+                <DxRichEdit @ref="@handlingInstructions"
                             ViewType="ViewType.Simple"
-                            DocumentFormat="DocumentFormat.Rtf"
+                            DocumentFormat="DOC_FORMAT"
                             CssClass="print-width w-100 instructions-print-style rich-edit-instructions"
                             ReadOnly=@(!Editable)
                             DocumentContent="Value.ResultantMaterialHandlingInstructions"
@@ -244,7 +243,7 @@
 
              @*  PRINT ONLY *@
              <MudItem Class="display-on-print" xs="6" sm="6" md="6" lg="6" xl="6" xxl="6">
-                 <MudTextField Label="Engineering" T="string" @bind-Text="_EngineeringApproverForPrint" ReadOnly=@(!Editable) />
+                <MudTextField Label="Engineering" T="string" Text="_EngineeringApprover?.FullName" ReadOnly=@(!Editable) />
              </MudItem>
 
              <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
@@ -258,7 +257,7 @@
 
              @*  PRINT ONLY *@
              <MudItem Class="display-on-print" xs="6" sm="6" md="6" lg="6" xl="6" xxl="6">
-                 <MudTextField Label="Production" T="string" @bind-Text="_ProductionApproverForPrint" ReadOnly=@(!Editable) />
+                <MudTextField Label="Production" T="string" Text="_ProductionApprover?.FullName" ReadOnly=@(!Editable) />
              </MudItem>
 
 
@@ -275,7 +274,7 @@
 
             @*  PRINT ONLY *@
              <MudItem Class="display-on-print" xs="6" sm="6" md="6" lg="6" xl="6" xxl="6">
-                 <MudTextField Label="R&D" T="string" @bind-Text="_RAndDApproverForPrint" ReadOnly=@(!Editable) />
+                 <MudTextField Label="R&D" T="string" Text="_RAndDApprover?.FullName" ReadOnly=@(!Editable) />
              </MudItem>
             }
 
@@ -291,7 +290,7 @@
 
              @*  PRINT ONLY *@
             <MudItem Class="display-on-print" xs="6" sm="6" md="6" lg="6" xl="6" xxl="6">
-                 <MudTextField Label="Quality" T="string" @bind-Text="_QualityApproverForPrint" ReadOnly=@(!Editable) />
+                 <MudTextField Label="Quality" T="string" Text="_QualityApprover?.FullName" ReadOnly=@(!Editable) />
              </MudItem>
 
              @if(Value.Approvals.Count > 0)
@@ -420,6 +419,8 @@
     [Parameter]
     public EventCallback<TEOForm> ValueChanged { get; set; }
 
+    private const DocumentFormat DOC_FORMAT = DocumentFormat.Rtf;
+
     private bool isSubmitting = false;
     private bool isUserApprover = false;
     private bool isUserPreparer = true;
@@ -429,13 +430,11 @@
 
     private string newApproverStep = string.Empty;
 
-    private DxRichEdit Title;
-    private DxRichEdit Description;
-    private DxRichEdit EvaluationProtocol;
-    private DxRichEdit PassFail;
-    private DxRichEdit HandlingInstructions;
-
-    DocumentFormat format = DocumentFormat.Rtf;
+    private DxRichEdit title;
+    private DxRichEdit description;
+    private DxRichEdit evaluationProtocol;
+    private DxRichEdit passFail;
+    private DxRichEdit handlingInstructions;
 
     private bool Editable => isUserPreparer && !Value.Approvals.Any(x => x.ReactionDate is not null);
     private string TeoNum => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty;
@@ -521,10 +520,6 @@
     {
         get
         {
-            if (_EngineeringApprover is not null)
-            {
-                _EngineeringApproverForPrint = _EngineeringApprover.FullName;
-            }
             if ((Value is not null && Value.EngineeringApprover is not null) && (_EngineeringApprover is null || _EngineeringApprover.Id != Value?.EngineeringApprover))
             {
                 _EngineeringApprover = employeeRepository.GetByNA(x => x.Id == Value.EngineeringApprover);
@@ -568,10 +563,6 @@
     {
         get
         {
-            if(_ProductionApprover is not null)
-            {
-                _ProductionApproverForPrint = _ProductionApprover.FullName;
-            }
             if ((Value is not null && Value.ProductionApprover is not null) && (_ProductionApprover is null || _ProductionApprover.Id != Value?.ProductionApprover))
             {
                 _ProductionApprover = employeeRepository.GetByNA(x => x.Id == Value.ProductionApprover);
@@ -614,10 +605,6 @@
     {
         get
         {
-            if (_QualityApprover is not null)
-            {
-                _QualityApproverForPrint = _QualityApprover.FullName;
-            }
             if ((Value is not null && Value.QualityApprover is not null) && (_QualityApprover is null || _QualityApprover.Id != Value?.QualityApprover))
             {
                 _QualityApprover = employeeRepository.GetByNA(x => x.Id == Value.QualityApprover);
@@ -660,10 +647,6 @@
     {
         get
         {
-            if (_RAndDApprover is not null)
-            {
-                _RAndDApproverForPrint = _RAndDApprover.FullName;
-            }
             if ((Value is not null && Value.RAndDApprover is not null) && (_RAndDApprover is null || _RAndDApprover.Id != Value?.RAndDApprover))
             {
                 _RAndDApprover = employeeRepository.GetByNA(x => x.Id == Value.RAndDApprover) ?? new();
@@ -753,11 +736,11 @@
     {
         try
         {
-            Document titleDocument = Title.DocumentAPI;
-            Document descriptionDocument = Description.DocumentAPI;
-            Document evaluationProtocolDocument = EvaluationProtocol.DocumentAPI;
-            Document passFailDocument = PassFail.DocumentAPI;
-            Document handlingInstructionsDocument = HandlingInstructions.DocumentAPI;
+            Document titleDocument = title.DocumentAPI;
+            Document descriptionDocument = description.DocumentAPI;
+            Document evaluationProtocolDocument = evaluationProtocol.DocumentAPI;
+            Document passFailDocument = passFail.DocumentAPI;
+            Document handlingInstructionsDocument = handlingInstructions.DocumentAPI;
         }
         catch (Exception ex)
         {
@@ -787,11 +770,11 @@
                 Value.ModifiedDate = DateTime.UtcNow.ToLocalTime();
             }
 
-            await Title.SaveDocumentAsync();
-            await Description.SaveDocumentAsync();
-            await EvaluationProtocol.SaveDocumentAsync();
-            await PassFail.SaveDocumentAsync();
-            await HandlingInstructions.SaveDocumentAsync();
+            await title.SaveDocumentAsync();
+            await description.SaveDocumentAsync();
+            await evaluationProtocol.SaveDocumentAsync();
+            await passFail.SaveDocumentAsync();
+            await handlingInstructions.SaveDocumentAsync();
 
             await dl.Approve(Value, user, Statuses.APPROVED);
 
@@ -897,23 +880,23 @@
         {
             case nameof(Value.Title):
                 Value.Title = data;
-                await Title.SaveDocumentAsync();
+                await title.SaveDocumentAsync();
                 break;
             case nameof(Value.OrderDescription):
                 Value.OrderDescription = data;
-                await Description.SaveDocumentAsync();
+                await description.SaveDocumentAsync();
                 break;
             case nameof(Value.EvaluationProtocol):
                 Value.EvaluationProtocol = data;
-                await EvaluationProtocol.SaveDocumentAsync();
+                await evaluationProtocol.SaveDocumentAsync();
                 break;
             case nameof(Value.PassFailCriteria):
                 Value.PassFailCriteria = data;
-                await PassFail.SaveDocumentAsync();
+                await passFail.SaveDocumentAsync();
                 break;
             case nameof(Value.ResultantMaterialHandlingInstructions):
                 Value.ResultantMaterialHandlingInstructions = data;
-                await HandlingInstructions.SaveDocumentAsync();
+                await handlingInstructions.SaveDocumentAsync();
                 break;
         }
     }
@@ -940,28 +923,5 @@
         ProductionApprover = new();
         RAndDApprover = new();
         SelectedSite = new();
-        PreparedByForPrint = string.Empty;
-        _EngineeringApproverForPrint = string.Empty;
-        _ProductionApproverForPrint = string.Empty;
-        _QualityApproverForPrint = string.Empty;
-        _RAndDApproverForPrint = string.Empty;
-    }
-
-    // Stuff getting removed
-    private string PreparedByForPrint = string.Empty;
-    private string _RAndDApproverForPrint = string.Empty;
-    private string _EngineeringApproverForPrint = string.Empty;
-    private string _ProductionApproverForPrint = string.Empty;
-    private string _QualityApproverForPrint = string.Empty;
-    private string NewApproverStep = string.Empty;
-    private string SubmissionToggle = "Submit";
-
-    private DateTime? CreatedDate
-    {
-        get => Value.CreatedDate;
-        set
-        {
-
-        }
     }
 }
