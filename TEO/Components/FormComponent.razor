@@ -338,6 +338,13 @@
 
                 <ValidationMessage For="() => Value.Attachments" />
             </MudItem>
+            <MudItem Class="display-on-print" xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+                <DxGrid Data="Value.Attachments">
+			        <Columns>
+				        <DxGridDataColumn Caption="Attachments"  FieldName="FileName" />
+			        </Columns>
+		        </DxGrid>
+            </MudItem>
 
             <div class="hide-on-print">
                 <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
