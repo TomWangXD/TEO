@@ -334,7 +334,7 @@
                              InitializeAttachment="InitializeAttachment"
                              SaveAttachmentChanges="SaveAttachmentChanges"
                              FileExtensionsList="FileExtensions.PermittedList"
-                             ReadOnly="!Editable" />
+                             ReadOnly="@((Value.Status != Statuses.NEW && !isUserApprover) || !Editable)" />
 
                 <ValidationMessage For="() => Value.Attachments" />
             </MudItem>
@@ -722,14 +722,14 @@
 
     public TEO.EFModels.Attachment InitializeAttachment(IBrowserFile file)
     {
-        return new(file, jsRuntime);
+        Attachment attachment = new(file, jsRuntime);
+        attachment.TEOId = Value.Id;
+        return attachment;
     }
 
     public async Task SaveAttachmentChanges(TEO.EFModels.Attachment attachment)
     {
-        // Insert record into database
-        // (Attachment is already uploaded to the UploadFolder)
-        await Task.Delay(1);
+        await teoRepository.UpdateAttachments(attachment);
     }
 
     private void initializeDocument()

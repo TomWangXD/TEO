@@ -127,4 +127,16 @@ public class TEORepository : IRepository<TEOForm, Guid>
         return nextNum;
     }
 
+    public async Task UpdateAttachments(Attachment attachment)
+    {
+        using TEOContext context = await contextFactory.CreateDbContextAsync();
+        Attachment? record = await context.Attachments.FirstOrDefaultAsync(x => x.GKey == attachment.GKey);
+        if (record is null)
+        {
+            context.Attachments.Add(attachment);
+        } else {
+            context.Entry(record).CurrentValues.SetValues(attachment);
+        }
+        await context.SaveChangesAsync();
+    }
 }
