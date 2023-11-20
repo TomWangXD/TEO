@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Indium.Common.EFContexts;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +30,8 @@ public class TEORepoTests
         StubTEOContextFactory = new Mock<IDbContextFactory<TEOContext>>();
         StubTEOContextFactory.Setup(f => f.CreateDbContext())
          .Returns(() => new TEOContext(new DbContextOptionsBuilder<TEOContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
+        StubTEOContextFactory.Setup(f => f.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+         .ReturnsAsync(() => new TEOContext(new DbContextOptionsBuilder<TEOContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
 
         TEOContext teoContext = StubTEOContextFactory.Object.CreateDbContext();
 		teoContext.TEOs.AddRange(CreateTEOData.PopulateTEOs());
