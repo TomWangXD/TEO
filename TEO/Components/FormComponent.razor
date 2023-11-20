@@ -818,7 +818,7 @@
     {
         DateTime now = DateTime.UtcNow;
 
-        if (Value.Status == Statuses.ACTIVE && Value.StartDate < now && now < Value.ExpirationDate && userNew.IsAdmin)
+        if (Value.Status == Statuses.ACTIVE && Value.StartDate < now && now < Value.ExpirationDate && (userNew.IsAdmin || user.Employee?.Id == Value.PreparedBy))
             return true;
         return false;
     }
