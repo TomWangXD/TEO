@@ -1,28 +1,31 @@
 ﻿@using DevExpress.Blazor.Office;
-@using DevExpress.Blazor.RichEdit
+@using DevExpress.Blazor.RichEdit;
+
 @using Indium.Common.Modules.Attachments;
+
+@using TEO.Components.Picker;
+@using TEO.Components.Attachments;
 @using TEO.Modules.Repositories;
-@using TEO.Components.Picker
-@using TEO.Components.Attachments
-@inject SiteRepository Sites
-@inject EmployeeRepository employeeRepository
-@inject ApproverRepository approverRepository
-@inject ApprovalRepository approvalRepository
-@inject TEORepository teoRepository
-@inject IJSRuntime jsRuntime
+
 @inject IConfiguration config
-@inject NavigationManager navigationManager
-@inject User user
-@inject TEO.Models.Extensions.User userNew
-@inject TEORepository TeoRepo
+@inject IJSRuntime jsRuntime
 @inject ILogger<FormComponent> logger
 @inject ISnackbar snackbar
+
+@inject NavigationManager navigationManager
 @inject TEOFormElsaLong elsaReminders
+@inject User user
+@inject TEO.Models.Extensions.User userNew
+
+@inject ApprovalRepository approvalRepository
+@inject ApproverRepository approverRepository
+@inject EmployeeRepository employeeRepository
+@inject SiteRepository siteRepository
+@inject TEORepository teoRepository
 
 <div class="-print-form-container">
     <EditForm Model="@Value"
-              OnValidSubmit="Submit"
-              OnInvalidSubmit="InvalidSubmit">
+              OnValidSubmit="Submit">
         <DataAnnotationsValidator />
         <MudGrid>
             <MudItem Class="teo-header" xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
@@ -342,15 +345,15 @@
 
                     @if (Value.Status == Statuses.NEW || isUserApprover)
                     {
-                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(_submitting && !Editable)>
-                            @if (_submitting)
+                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(isSubmitting && !Editable)>
+                            @if (isSubmitting)
                             {
                                 <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
                                 <MudText Class="ms-2">Submitting... </MudText>
                             }
                             else
                             {
-                                <MudText>@SubmissionToggle</MudText>
+                                <MudText>@(Value.Id == 0 ? "Submit" : "Approve")</MudText>
                             }
                         </MudButton>
                     }
@@ -375,7 +378,7 @@
     </EditForm>
 </div>
 
-<DxPopup Visible="@showApproverChangePopup"
+<DxPopup Visible="@isApproverPopupVisible"
          HeaderText="Warning"
          Closed="CancelApproverChanges">
     <BodyContentTemplate Context="popupCtx">
@@ -413,27 +416,88 @@
         }
     }
     private TEOForm _value = new();
+
     [Parameter]
     public EventCallback<TEOForm> ValueChanged { get; set; }
 
-    public bool Editable => isUserPreparer && !Value.Approvals.Any(x => x.ReactionDate is not null);
+    private bool isSubmitting = false;
+    private bool isUserApprover = false;
+    private bool isUserPreparer = true;
+    //TODO: These seem to be inverses of each other. Maybe we dont need two variables
+    private bool isApproverPopupVisible = false;
+    private bool isApproverChangesBeingCanceled = false;
 
-    private bool _submitting = false;
+    private string newApproverStep = string.Empty;
+
+    private DxRichEdit Title;
+    private DxRichEdit Description;
+    private DxRichEdit EvaluationProtocol;
+    private DxRichEdit PassFail;
+    private DxRichEdit HandlingInstructions;
+
+    DocumentFormat format = DocumentFormat.Rtf;
+
+    private bool Editable => isUserPreparer && !Value.Approvals.Any(x => x.ReactionDate is not null);
+    private string TeoNum => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty;
+
+    private DateTime? ExpirationDate
+    {
+        get => Value.ExpirationDate == DateTime.MinValue ? null : Value.ExpirationDate;
+        set
+        {
+            if (Value.ExpirationDate != value)
+            {
+                Value.ExpirationDate = value ?? DateTime.UtcNow;
+            }
+        }
+    }
+    private DateTime? StartDate
+    {
+        get => Value.StartDate == DateTime.MinValue ? null : Value.StartDate;
+        set
+        {
+            if (Value.StartDate != value)
+            {
+                Value.StartDate = value ?? DateTime.UtcNow;
+            }
+            if (ExpirationDate is null && Value.StartDate != DateTime.MinValue)
+            {
+                ExpirationDate = Value.StartDate.AddDays(90);
+            }
+        }
+    }
+
+    [Required]
+    private CmSiteMaster? SelectedSite
+    {
+        get
+        {
+            if (_selectedSite is null && Value.SiteId != 0)
+            {
+                _selectedSite = siteRepository.GetNA(Value.SiteId);
+            }
+            return _selectedSite;
+        }
+        set
+        {
+            if (_selectedSite != value)
+            {
+                _selectedSite = value;
+                Value.SiteId = value?.Id ?? 0;
+            }
+        }
+    }
+    private CmSiteMaster? _selectedSite = null;
 
     public List<CmEmployeeMaster>? Employee
     {
         get
         {
-            if(_employee is not null)
-            {
-                PreparedByForPrint = _employee.FullName;
-            }
             if ((Value is not null && Value.PreparedBy != 0) && (_employee is null || _employee.Id != Value?.PreparedBy))
             {
                 _employee = employeeRepository.GetByNA(x => x.Id == Value.PreparedBy) ?? new();
             }
             return _employee is null ? new List<CmEmployeeMaster>() : new List<CmEmployeeMaster>() { _employee };
-
         }
         set
         {
@@ -476,14 +540,14 @@
             {
                 if (Value.Id != 0)
                 {
-                    if (!approverCancelInProgress)
+                    if (!isApproverChangesBeingCanceled)
                     {
-                        showApproverChangePopup = true;
-                        NewApproverStep = ApprovalSteps.ENGINEERING;
+                        isApproverPopupVisible = true;
+                        newApproverStep = ApprovalSteps.ENGINEERING;
                     }
                     else
                     {
-                        approverCancelInProgress = false;
+                        isApproverChangesBeingCanceled = false;
                     }
                 }
 
@@ -523,14 +587,14 @@
             {
                 if(Value.Id != 0)
                 {
-                    if (!approverCancelInProgress)
+                    if (!isApproverChangesBeingCanceled)
                     {
-                        showApproverChangePopup = true;
-                        NewApproverStep = ApprovalSteps.PRODUCTION;
+                        isApproverPopupVisible = true;
+                        newApproverStep = ApprovalSteps.PRODUCTION;
                     }
                     else
                     {
-                        approverCancelInProgress = false;
+                        isApproverChangesBeingCanceled = false;
                     }
                 }
 
@@ -569,14 +633,14 @@
             {
                 if(Value.Id != 0)
                 {
-                    if (!approverCancelInProgress)
+                    if (!isApproverChangesBeingCanceled)
                     {
-                        showApproverChangePopup = true;
-                        NewApproverStep = ApprovalSteps.QUALITY;
+                        isApproverPopupVisible = true;
+                        newApproverStep = ApprovalSteps.QUALITY;
                     }
                     else
                     {
-                        approverCancelInProgress = false;
+                        isApproverChangesBeingCanceled = false;
                     }
                 }
 
@@ -615,14 +679,14 @@
             {
                 if(Value.Id != 0)
                 {
-                    if (!approverCancelInProgress)
+                    if (!isApproverChangesBeingCanceled)
                     {
-                        showApproverChangePopup = true;
-                        NewApproverStep = ApprovalSteps.R_AND_D;
+                        isApproverPopupVisible = true;
+                        newApproverStep = ApprovalSteps.R_AND_D;
                     }
                     else
                     {
-                        approverCancelInProgress = false;
+                        isApproverChangesBeingCanceled = false;
                     }
                 }
 
@@ -638,104 +702,46 @@
     }
     public CmEmployeeMaster? _RAndDApprover;
 
-    [Required]
-    private CmSiteMaster? SelectedSite
+    protected override async Task OnParametersSetAsync()
     {
-        get
+        try
         {
-            if (_selectedSite is null && Value.SiteId != 0)
+            if (Value.Id == 0)
             {
-                _selectedSite = Sites.GetNA(Value.SiteId);
+                if (Value.Gkey != Guid.Empty)
+                {
+                    ClearForm();
+                }
+                Value.Status = Statuses.NEW;
             }
-            return _selectedSite;
-        }
-        set
-        {
-            if (_selectedSite != value)
+            else
             {
-                _selectedSite = value;
-                Value.SiteId = value?.Id ?? 0;
-            }
-        }
-    }
-    private CmSiteMaster? _selectedSite = null;
-
-    private string TeoNum
-    {
-        get => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty; 
-    }
-    private DateTime? ExpirationDate
-    {
-        get => Value.ExpirationDate == DateTime.MinValue ? null : Value.ExpirationDate;
-        set
-        {
-            if (Value.ExpirationDate != value)
-            {
-                Value.ExpirationDate = value ?? DateTime.UtcNow;
+                isUserApprover = Value.Approvals.Any(x => x.Approver == user.Employee?.Id && x.ReactionDate == null);
+                isUserPreparer = Value.PreparedBy == user.Employee?.Id;
+                Value.Attachments = Value.Attachments.Select(x => new TEO.EFModels.Attachment(x, jsRuntime)).ToList();
             }
         }
-    }
-    private DateTime? StartDate
-    {
-        get => Value.StartDate == DateTime.MinValue ? null : Value.StartDate;
-        set
+        catch (Exception ex)
         {
-            if (Value.StartDate != value)
-            {
-                Value.StartDate = value ?? DateTime.UtcNow;
-            }
-            if (ExpirationDate is null && Value.StartDate != DateTime.MinValue)
-            {
-                ExpirationDate = Value.StartDate.AddDays(90);
-            }
+            logger.LogError(ex.ToString());
         }
     }
-    private DateTime? CreatedDate
-    {
-        get => Value.CreatedDate;
-        set
-        {
-
-        }
-    }
-
-    private byte[] documentContent;
-    private bool isUserApprover = false;
-    private bool isUserPreparer = true;
-    private bool showApproverChangePopup = false;
-    private bool approverCancelInProgress = false;
-
-    private string PreparedByForPrint = string.Empty;
-    private string _EngineeringApproverForPrint = string.Empty;
-    private string _ProductionApproverForPrint = string.Empty;
-    private string _QualityApproverForPrint = string.Empty;
-    private string _RAndDApproverForPrint = string.Empty;
-    private string NewApproverStep = string.Empty;
-    private string SubmissionToggle = "Submit";
-
-    private DxRichEdit Title;
-    private DxRichEdit Description;
-    private DxRichEdit EvaluationProtocol;
-    private DxRichEdit PassFail;
-    private DxRichEdit HandlingInstructions;
-
-    public TaskCompletionSource<bool>? _TaskCompletionSource;
-
-    DocumentFormat format = DocumentFormat.Rtf;
 
     private async Task<IEnumerable<CmSiteMaster>> SearchSites(string value)
     {
         string SearchTerm = value?.ToUpper() ?? string.Empty;
-        List<CmSiteMaster> _siteList = await Sites.GetListBy(x =>
+        List<CmSiteMaster> _siteList = await siteRepository.GetListBy(x =>
             x.IsActive == true
             && x.SiteCode.ToUpper().Contains(SearchTerm)
             || x.SiteName.ToUpper().Contains(SearchTerm));
         return _siteList;
     }
+
     public TEO.EFModels.Attachment InitializeAttachment(IBrowserFile file)
     {
         return new(file, jsRuntime);
     }
+
     public async Task SaveAttachmentChanges(TEO.EFModels.Attachment attachment)
     {
         // Insert record into database
@@ -755,7 +761,7 @@
         }
         catch (Exception ex)
         {
-            _submitting = false;
+            isSubmitting = false;
             logger.LogError(ex.ToString());
             snackbar.Add("There was an error initializing the document", Severity.Error);
         }
@@ -763,9 +769,9 @@
 
     private async Task Submit()
     {
-        _submitting = true;
+        isSubmitting = true;
 
-        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, Sites, config, logger, elsaReminders);
+        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
 
         try
         {
@@ -794,7 +800,7 @@
         }
         catch (Exception ex)
         {
-            _submitting = false;
+            isSubmitting = false;
             logger.LogError(ex.ToString());
             snackbar.Add("There was an error submitting the form", Severity.Error);
         }
@@ -802,7 +808,7 @@
     }
     private async Task Reject()
     {
-        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, Sites, config, logger, elsaReminders);
+        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
 
         await dl.Approve(Value, user, Statuses.REJECTED);
 
@@ -830,12 +836,8 @@
             Value.Status = Statuses.CLOSED;
             Value.ModifiedBy = user.Employee.Id;
             Value.ModifiedDate = DateTime.UtcNow;
-            Value = await TeoRepo.Update(Value);
+            Value = await teoRepository.Update(Value);
         }
-    }
-    private void InvalidSubmit()
-    {
-
     }
 
     private async Task Print()
@@ -858,7 +860,7 @@
 
     public void CancelApproverChanges()
     {
-        approverCancelInProgress = true;
+        isApproverChangesBeingCanceled = true;
 
         Value.EngineeringApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING).Select(y => y.Approver).First();
         Value.ProductionApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.PRODUCTION).Select(y => y.Approver).First();
@@ -868,49 +870,22 @@
             Value.RAndDApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D).Select(y => y.Approver).First();
         }
 
-        showApproverChangePopup = false;
+        isApproverPopupVisible = false;
     }
 
     public async Task ExecuteApproverChanges()
     {
         try
         {
-            showApproverChangePopup = false;
+            isApproverPopupVisible = false;
 
             snackbar.Add("Notifying approver and saving changes...");
-            DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, Sites, config, logger, elsaReminders);
-            await dl.SaveNewApproverAndNotify(Value, NewApproverStep);
+            DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
+            await dl.SaveNewApproverAndNotify(Value, newApproverStep);
             snackbar.Add("Approver successfully changed", Severity.Success);
         }
 
         catch(Exception ex)
-        {
-            logger.LogError(ex.ToString());
-        }
-    }
-
-    protected override async Task OnParametersSetAsync()
-    {
-        try
-        {
-            if (Value.Id == 0)
-            {
-                if(Value.Gkey != Guid.Empty)
-                {
-                    ClearForm();
-                }
-                SubmissionToggle = "Submit";
-                Value.Status = Statuses.NEW;
-            }
-            else
-            {
-                SubmissionToggle = "Approve";
-                isUserApprover = Value.Approvals.Any(x => x.Approver == user.Employee?.Id && x.ReactionDate == null);
-                isUserPreparer = Value.PreparedBy == user.Employee?.Id;
-                Value.Attachments = Value.Attachments.Select(x => new TEO.EFModels.Attachment(x, jsRuntime)).ToList();
-            }
-        }
-        catch (Exception ex)
         {
             logger.LogError(ex.ToString());
         }
@@ -970,5 +945,23 @@
         _ProductionApproverForPrint = string.Empty;
         _QualityApproverForPrint = string.Empty;
         _RAndDApproverForPrint = string.Empty;
+    }
+
+    // Stuff getting removed
+    private string PreparedByForPrint = string.Empty;
+    private string _RAndDApproverForPrint = string.Empty;
+    private string _EngineeringApproverForPrint = string.Empty;
+    private string _ProductionApproverForPrint = string.Empty;
+    private string _QualityApproverForPrint = string.Empty;
+    private string NewApproverStep = string.Empty;
+    private string SubmissionToggle = "Submit";
+
+    private DateTime? CreatedDate
+    {
+        get => Value.CreatedDate;
+        set
+        {
+
+        }
     }
 }
