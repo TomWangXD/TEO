@@ -344,7 +344,7 @@
 
                     @if (Value.Status == Statuses.NEW || isUserApprover)
                     {
-                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(isSubmitting && !Editable)>
+                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(isSubmitting || !Editable)>
                             @if (isSubmitting)
                             {
                                 <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
