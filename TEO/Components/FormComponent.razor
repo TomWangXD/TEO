@@ -1,28 +1,31 @@
 ﻿@using DevExpress.Blazor.Office;
-@using DevExpress.Blazor.RichEdit
+@using DevExpress.Blazor.RichEdit;
+
 @using Indium.Common.Modules.Attachments;
+
+@using TEO.Components.Picker;
+@using TEO.Components.Attachments;
 @using TEO.Modules.Repositories;
-@using TEO.Components.Picker
-@using TEO.Components.Attachments
-@inject SiteRepository Sites
-@inject EmployeeRepository employeeRepository
-@inject ApproverRepository approverRepository
-@inject ApprovalRepository approvalRepository
-@inject TEORepository teoRepository
-@inject IJSRuntime jsRuntime
+
 @inject IConfiguration config
-@inject NavigationManager navigationManager
-@inject User user
-@inject TEO.Models.Extensions.User userNew
-@inject TEORepository TeoRepo
+@inject IJSRuntime jsRuntime
 @inject ILogger<FormComponent> logger
 @inject ISnackbar snackbar
+
+@inject NavigationManager navigationManager
 @inject TEOFormElsaLong elsaReminders
+@inject User user
+@inject TEO.Models.Extensions.User userNew
+
+@inject ApprovalRepository approvalRepository
+@inject ApproverRepository approverRepository
+@inject EmployeeRepository employeeRepository
+@inject SiteRepository siteRepository
+@inject TEORepository teoRepository
 
 <div class="-print-form-container">
     <EditForm Model="@Value"
-              OnValidSubmit="Submit"
-              OnInvalidSubmit="InvalidSubmit">
+              OnValidSubmit="Submit">
         <DataAnnotationsValidator />
         <MudGrid>
             <MudItem Class="teo-header" xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
@@ -47,7 +50,7 @@
 
             @* PRINT ONLY *@
             <MudItem Class="display-on-print"xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
-                <MudTextField Label="Employee" T="string" @bind-Text="PreparedByForPrint" ReadOnly=@(!Editable) />
+                <MudTextField Label="Employee" T="string" Text="_employee?.FullName" ReadOnly=@(!Editable) />
                 <ValidationMessage For="() => Value.PreparedBy" />
             </MudItem>
 
@@ -107,11 +110,10 @@
             <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
                 <MudDatePicker Label="Original Date"
                                Disabled=true
-                               @bind-Date="@CreatedDate"
+                               Date="@(Value?.CreatedDate)"
                                DateFormat="dd MMM yyyy"
                                Margin="Margin.Dense"
                                Variant="Variant.Outlined"
-                               For="@(() => CreatedDate)"
                                tabindex="-1" />
                 <ValidationMessage For="() => Value.CreatedDate" />
             </MudItem>
@@ -124,9 +126,9 @@
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
                 <MudText Typo="Typo.h6" Class="pt-2 mt-2">Short Description (Title):</MudText>
                 <ValidationMessage For="() => Value.Title" />
-                <DxRichEdit @ref="@Title"
+                <DxRichEdit @ref="@title"
                             ViewType="ViewType.Simple"
-                            DocumentFormat="DocumentFormat.Rtf"
+                            DocumentFormat="DOC_FORMAT"
                             CssClass="print-width w-100 title-print-style rich-edit-title "
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar" 
@@ -138,9 +140,9 @@
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
                 <MudText Typo="Typo.h6" Class="pt-2 mt-2">Description of Order:</MudText>
                 <ValidationMessage For="() => Value.OrderDescription" />
-                <DxRichEdit @ref="@Description"
+                <DxRichEdit @ref="@description"
                             ViewType="ViewType.Simple"
-                            DocumentFormat="DocumentFormat.Rtf"
+                            DocumentFormat="DOC_FORMAT"
                             CssClass="print-width w-100 description-print-style rich-edit-description"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
@@ -152,9 +154,9 @@
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
                 <MudText Typo="Typo.h6" Class="pt-2 mt-2">Evaluation Protocol:</MudText>
                 <ValidationMessage For="() => Value.EvaluationProtocol" />
-                <DxRichEdit @ref="@EvaluationProtocol"
+                <DxRichEdit @ref="@evaluationProtocol"
                             ViewType="ViewType.Simple"
-                            DocumentFormat="DocumentFormat.Rtf"
+                            DocumentFormat="DOC_FORMAT"
                             CssClass="print-width w-100 evaluation-print-style rich-edit-evaluationprotocol"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
@@ -166,9 +168,9 @@
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
                 <MudText Typo="Typo.h6" Class="pt-2 mt-2">Pass/Fail Criteria:</MudText>
                 <ValidationMessage For="() => Value.PassFailCriteria" />
-                <DxRichEdit @ref="@PassFail"
+                <DxRichEdit @ref="@passFail"
                             ViewType="ViewType.Simple"
-                            DocumentFormat="DocumentFormat.Rtf"
+                            DocumentFormat="DOC_FORMAT"
                             CssClass="print-width w-100 passfail-print-style rich-edit-passfail"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
@@ -182,9 +184,9 @@
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
                 <MudText Typo="Typo.h6" Class="pt-2 mt-2">Handling instructions for resultant material:</MudText>
                 <ValidationMessage For="() => Value.ResultantMaterialHandlingInstructions" />
-                <DxRichEdit @ref="@HandlingInstructions"
+                <DxRichEdit @ref="@handlingInstructions"
                             ViewType="ViewType.Simple"
-                            DocumentFormat="DocumentFormat.Rtf"
+                            DocumentFormat="DOC_FORMAT"
                             CssClass="print-width w-100 instructions-print-style rich-edit-instructions"
                             ReadOnly=@(!Editable)
                             DocumentContent="Value.ResultantMaterialHandlingInstructions"
@@ -241,7 +243,7 @@
 
              @*  PRINT ONLY *@
              <MudItem Class="display-on-print" xs="6" sm="6" md="6" lg="6" xl="6" xxl="6">
-                 <MudTextField Label="Engineering" T="string" @bind-Text="_EngineeringApproverForPrint" ReadOnly=@(!Editable) />
+                <MudTextField Label="Engineering" T="string" Text="_EngineeringApprover?.FullName" ReadOnly=@(!Editable) />
              </MudItem>
 
              <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
@@ -255,7 +257,7 @@
 
              @*  PRINT ONLY *@
              <MudItem Class="display-on-print" xs="6" sm="6" md="6" lg="6" xl="6" xxl="6">
-                 <MudTextField Label="Production" T="string" @bind-Text="_ProductionApproverForPrint" ReadOnly=@(!Editable) />
+                <MudTextField Label="Production" T="string" Text="_ProductionApprover?.FullName" ReadOnly=@(!Editable) />
              </MudItem>
 
 
@@ -272,7 +274,7 @@
 
             @*  PRINT ONLY *@
              <MudItem Class="display-on-print" xs="6" sm="6" md="6" lg="6" xl="6" xxl="6">
-                 <MudTextField Label="R&D" T="string" @bind-Text="_RAndDApproverForPrint" ReadOnly=@(!Editable) />
+                 <MudTextField Label="R&D" T="string" Text="_RAndDApprover?.FullName" ReadOnly=@(!Editable) />
              </MudItem>
             }
 
@@ -288,7 +290,7 @@
 
              @*  PRINT ONLY *@
             <MudItem Class="display-on-print" xs="6" sm="6" md="6" lg="6" xl="6" xxl="6">
-                 <MudTextField Label="Quality" T="string" @bind-Text="_QualityApproverForPrint" ReadOnly=@(!Editable) />
+                 <MudTextField Label="Quality" T="string" Text="_QualityApprover?.FullName" ReadOnly=@(!Editable) />
              </MudItem>
 
              @if(Value.Approvals.Count > 0)
@@ -332,7 +334,7 @@
                              InitializeAttachment="InitializeAttachment"
                              SaveAttachmentChanges="SaveAttachmentChanges"
                              FileExtensionsList="FileExtensions.PermittedList"
-                             ReadOnly="!Editable" />
+                             ReadOnly="@((Value.Status != Statuses.NEW && !isUserApprover) || !Editable)" />
 
                 <ValidationMessage For="() => Value.Attachments" />
             </MudItem>
@@ -342,15 +344,15 @@
 
                     @if (Value.Status == Statuses.NEW || isUserApprover)
                     {
-                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(_submitting && !Editable)>
-                            @if (_submitting)
+                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(isSubmitting || !Editable)>
+                            @if (isSubmitting)
                             {
                                 <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
                                 <MudText Class="ms-2">Submitting... </MudText>
                             }
                             else
                             {
-                                <MudText>@SubmissionToggle</MudText>
+                                <MudText>@(Value.Id == 0 ? "Submit" : "Approve")</MudText>
                             }
                         </MudButton>
                     }
@@ -375,7 +377,7 @@
     </EditForm>
 </div>
 
-<DxPopup Visible="@showApproverChangePopup"
+<DxPopup Visible="@isApproverPopupVisible"
          HeaderText="Warning"
          Closed="CancelApproverChanges">
     <BodyContentTemplate Context="popupCtx">
@@ -413,257 +415,30 @@
         }
     }
     private TEOForm _value = new();
+
     [Parameter]
     public EventCallback<TEOForm> ValueChanged { get; set; }
 
-    public bool Editable => isUserPreparer && !Value.Approvals.Any(x => x.ReactionDate is not null);
+    private const DocumentFormat DOC_FORMAT = DocumentFormat.Rtf;
 
-    private bool _submitting = false;
+    private bool isSubmitting = false;
+    private bool isUserApprover = false;
+    private bool isUserPreparer = true;
+    //TODO: These seem to be inverses of each other. Maybe we dont need two variables
+    private bool isApproverPopupVisible = false;
+    private bool isApproverChangesBeingCanceled = false;
 
-    public List<CmEmployeeMaster>? Employee
-    {
-        get
-        {
-            if(_employee is not null)
-            {
-                PreparedByForPrint = _employee.FullName;
-            }
-            if ((Value is not null && Value.PreparedBy != 0) && (_employee is null || _employee.Id != Value?.PreparedBy))
-            {
-                _employee = employeeRepository.GetByNA(x => x.Id == Value.PreparedBy) ?? new();
-            }
-            return _employee is null ? new List<CmEmployeeMaster>() : new List<CmEmployeeMaster>() { _employee };
+    private string newApproverStep = string.Empty;
 
-        }
-        set
-        {
-            CmEmployeeMaster? _returnedEmployee = value?.FirstOrDefault() ?? null;
-            if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
-            if (_returnedEmployee is not null)
-            {
-                Value.PreparedBy = _returnedEmployee?.Id ?? 0;
-                _employee = _returnedEmployee;
-            }
-            else
-            {
-                _employee = null;
-                Value.PreparedBy = 0;
-            }
-        }
-    }
-    private CmEmployeeMaster? _employee = null;
+    private DxRichEdit title;
+    private DxRichEdit description;
+    private DxRichEdit evaluationProtocol;
+    private DxRichEdit passFail;
+    private DxRichEdit handlingInstructions;
 
-    public List<CmEmployeeMaster>? EngineeringApprover
-    {
-        get
-        {
-            if (_EngineeringApprover is not null)
-            {
-                _EngineeringApproverForPrint = _EngineeringApprover.FullName;
-            }
-            if ((Value is not null && Value.EngineeringApprover is not null) && (_EngineeringApprover is null || _EngineeringApprover.Id != Value?.EngineeringApprover))
-            {
-                _EngineeringApprover = employeeRepository.GetByNA(x => x.Id == Value.EngineeringApprover);
-            }
-            return _EngineeringApprover is null ? new List<CmEmployeeMaster>() : new List<CmEmployeeMaster>() { _EngineeringApprover };
+    private bool Editable => isUserPreparer && !Value.Approvals.Any(x => x.ReactionDate is not null);
+    private string TeoNum => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty;
 
-        }
-        set
-        {
-            CmEmployeeMaster? _returnedEmployee = value?.FirstOrDefault() ?? null;
-            if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
-            if (_returnedEmployee is not null)
-            {
-                if (Value.Id != 0)
-                {
-                    if (!approverCancelInProgress)
-                    {
-                        showApproverChangePopup = true;
-                        NewApproverStep = ApprovalSteps.ENGINEERING;
-                    }
-                    else
-                    {
-                        approverCancelInProgress = false;
-                    }
-                }
-
-
-                Value.EngineeringApprover = _returnedEmployee.Id;
-                _EngineeringApprover = _returnedEmployee;
-            }
-            else
-            {
-                _EngineeringApprover = null;
-                Value.EngineeringApprover = null;
-            }
-        }
-    }
-    public CmEmployeeMaster? _EngineeringApprover;
-
-    public List<CmEmployeeMaster>? ProductionApprover
-    {
-        get
-        {
-            if(_ProductionApprover is not null)
-            {
-                _ProductionApproverForPrint = _ProductionApprover.FullName;
-            }
-            if ((Value is not null && Value.ProductionApprover is not null) && (_ProductionApprover is null || _ProductionApprover.Id != Value?.ProductionApprover))
-            {
-                _ProductionApprover = employeeRepository.GetByNA(x => x.Id == Value.ProductionApprover);
-            }
-            return _ProductionApprover is null ? new List<CmEmployeeMaster>() : new List<CmEmployeeMaster>() { _ProductionApprover };
-
-        }
-        set
-        {
-            CmEmployeeMaster? _returnedEmployee = value?.FirstOrDefault() ?? null;
-            if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
-            if (_returnedEmployee is not null)
-            {
-                if(Value.Id != 0)
-                {
-                    if (!approverCancelInProgress)
-                    {
-                        showApproverChangePopup = true;
-                        NewApproverStep = ApprovalSteps.PRODUCTION;
-                    }
-                    else
-                    {
-                        approverCancelInProgress = false;
-                    }
-                }
-
-                Value.ProductionApprover = _returnedEmployee.Id;
-                _ProductionApprover = _returnedEmployee;
-            }
-            else
-            {
-                _ProductionApprover = null;
-                Value.ProductionApprover = null;
-            }
-        }
-    }
-    public CmEmployeeMaster? _ProductionApprover;
-
-    public List<CmEmployeeMaster>? QualityApprover
-    {
-        get
-        {
-            if (_QualityApprover is not null)
-            {
-                _QualityApproverForPrint = _QualityApprover.FullName;
-            }
-            if ((Value is not null && Value.QualityApprover is not null) && (_QualityApprover is null || _QualityApprover.Id != Value?.QualityApprover))
-            {
-                _QualityApprover = employeeRepository.GetByNA(x => x.Id == Value.QualityApprover);
-            }
-            return _QualityApprover is null ? new List<CmEmployeeMaster>() : new List<CmEmployeeMaster>() { _QualityApprover };
-
-        }
-        set
-        {
-            CmEmployeeMaster? _returnedEmployee = value?.FirstOrDefault() ?? null;
-            if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
-            if (_returnedEmployee is not null)
-            {
-                if(Value.Id != 0)
-                {
-                    if (!approverCancelInProgress)
-                    {
-                        showApproverChangePopup = true;
-                        NewApproverStep = ApprovalSteps.QUALITY;
-                    }
-                    else
-                    {
-                        approverCancelInProgress = false;
-                    }
-                }
-
-                Value.QualityApprover = _returnedEmployee.Id;
-                _QualityApprover = _returnedEmployee;
-            }
-            else
-            {
-                _QualityApprover = null;
-                Value.QualityApprover = null;
-            }
-        }
-    }
-    public CmEmployeeMaster? _QualityApprover;
-
-    public List<CmEmployeeMaster>? RAndDApprover
-    {
-        get
-        {
-            if (_RAndDApprover is not null)
-            {
-                _RAndDApproverForPrint = _RAndDApprover.FullName;
-            }
-            if ((Value is not null && Value.RAndDApprover is not null) && (_RAndDApprover is null || _RAndDApprover.Id != Value?.RAndDApprover))
-            {
-                _RAndDApprover = employeeRepository.GetByNA(x => x.Id == Value.RAndDApprover) ?? new();
-            }
-            return _RAndDApprover is null ? new List<CmEmployeeMaster>() : new List<CmEmployeeMaster>() { _RAndDApprover };
-
-        }
-        set
-        {
-            CmEmployeeMaster? _returnedEmployee = value?.FirstOrDefault() ?? null;
-            if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
-            if (_returnedEmployee is not null)
-            {
-                if(Value.Id != 0)
-                {
-                    if (!approverCancelInProgress)
-                    {
-                        showApproverChangePopup = true;
-                        NewApproverStep = ApprovalSteps.R_AND_D;
-                    }
-                    else
-                    {
-                        approverCancelInProgress = false;
-                    }
-                }
-
-                Value.RAndDApprover = _returnedEmployee.Id;
-                _RAndDApprover = _returnedEmployee;
-            }
-            else
-            {
-                _RAndDApprover = null;
-                Value.RAndDApprover = null;
-            }
-        }
-    }
-    public CmEmployeeMaster? _RAndDApprover;
-
-    [Required]
-    private CmSiteMaster? SelectedSite
-    {
-        get
-        {
-            if (_selectedSite is null && Value.SiteId != 0)
-            {
-                _selectedSite = Sites.GetNA(Value.SiteId);
-            }
-            return _selectedSite;
-        }
-        set
-        {
-            if (_selectedSite != value)
-            {
-                _selectedSite = value;
-                Value.SiteId = value?.Id ?? 0;
-            }
-        }
-    }
-    private CmSiteMaster? _selectedSite = null;
-
-    private string TeoNum
-    {
-        get => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty; 
-    }
     private DateTime? ExpirationDate
     {
         get => Value.ExpirationDate == DateTime.MinValue ? null : Value.ExpirationDate;
@@ -690,72 +465,286 @@
             }
         }
     }
-    private DateTime? CreatedDate
+
+    [Required]
+    private CmSiteMaster? SelectedSite
     {
-        get => Value.CreatedDate;
+        get
+        {
+            if (_selectedSite is null && Value.SiteId != 0)
+            {
+                _selectedSite = siteRepository.GetNA(Value.SiteId);
+            }
+            return _selectedSite;
+        }
         set
         {
-
+            if (_selectedSite != value)
+            {
+                _selectedSite = value;
+                Value.SiteId = value?.Id ?? 0;
+            }
         }
     }
+    private CmSiteMaster? _selectedSite = null;
 
-    private byte[] documentContent;
-    private bool isUserApprover = false;
-    private bool isUserPreparer = true;
-    private bool showApproverChangePopup = false;
-    private bool approverCancelInProgress = false;
+    public List<CmEmployeeMaster>? Employee
+    {
+        get
+        {
+            if ((Value is not null && Value.PreparedBy != 0) && (_employee is null || _employee.Id != Value?.PreparedBy))
+            {
+                _employee = employeeRepository.GetByNA(x => x.Id == Value.PreparedBy) ?? new();
+            }
+            return _employee is null ? new List<CmEmployeeMaster>() : new List<CmEmployeeMaster>() { _employee };
+        }
+        set
+        {
+            CmEmployeeMaster? _returnedEmployee = value?.FirstOrDefault() ?? null;
+            if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
+            if (_returnedEmployee is not null)
+            {
+                Value.PreparedBy = _returnedEmployee?.Id ?? 0;
+                _employee = _returnedEmployee;
+            }
+            else
+            {
+                _employee = null;
+                Value.PreparedBy = 0;
+            }
+        }
+    }
+    private CmEmployeeMaster? _employee = null;
 
-    private string PreparedByForPrint = string.Empty;
-    private string _EngineeringApproverForPrint = string.Empty;
-    private string _ProductionApproverForPrint = string.Empty;
-    private string _QualityApproverForPrint = string.Empty;
-    private string _RAndDApproverForPrint = string.Empty;
-    private string NewApproverStep = string.Empty;
-    private string SubmissionToggle = "Submit";
+    public List<CmEmployeeMaster>? EngineeringApprover
+    {
+        get
+        {
+            if ((Value is not null && Value.EngineeringApprover is not null) && (_EngineeringApprover is null || _EngineeringApprover.Id != Value?.EngineeringApprover))
+            {
+                _EngineeringApprover = employeeRepository.GetByNA(x => x.Id == Value.EngineeringApprover);
+            }
+            return _EngineeringApprover is null ? new List<CmEmployeeMaster>() : new List<CmEmployeeMaster>() { _EngineeringApprover };
 
-    private DxRichEdit Title;
-    private DxRichEdit Description;
-    private DxRichEdit EvaluationProtocol;
-    private DxRichEdit PassFail;
-    private DxRichEdit HandlingInstructions;
+        }
+        set
+        {
+            CmEmployeeMaster? _returnedEmployee = value?.FirstOrDefault() ?? null;
+            if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
+            if (_returnedEmployee is not null)
+            {
+                if (Value.Id != 0)
+                {
+                    if (!isApproverChangesBeingCanceled)
+                    {
+                        isApproverPopupVisible = true;
+                        newApproverStep = ApprovalSteps.ENGINEERING;
+                    }
+                    else
+                    {
+                        isApproverChangesBeingCanceled = false;
+                    }
+                }
 
-    public TaskCompletionSource<bool>? _TaskCompletionSource;
 
-    DocumentFormat format = DocumentFormat.Rtf;
+                Value.EngineeringApprover = _returnedEmployee.Id;
+                _EngineeringApprover = _returnedEmployee;
+            }
+            else
+            {
+                _EngineeringApprover = null;
+                Value.EngineeringApprover = null;
+            }
+        }
+    }
+    public CmEmployeeMaster? _EngineeringApprover;
+
+    public List<CmEmployeeMaster>? ProductionApprover
+    {
+        get
+        {
+            if ((Value is not null && Value.ProductionApprover is not null) && (_ProductionApprover is null || _ProductionApprover.Id != Value?.ProductionApprover))
+            {
+                _ProductionApprover = employeeRepository.GetByNA(x => x.Id == Value.ProductionApprover);
+            }
+            return _ProductionApprover is null ? new List<CmEmployeeMaster>() : new List<CmEmployeeMaster>() { _ProductionApprover };
+
+        }
+        set
+        {
+            CmEmployeeMaster? _returnedEmployee = value?.FirstOrDefault() ?? null;
+            if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
+            if (_returnedEmployee is not null)
+            {
+                if(Value.Id != 0)
+                {
+                    if (!isApproverChangesBeingCanceled)
+                    {
+                        isApproverPopupVisible = true;
+                        newApproverStep = ApprovalSteps.PRODUCTION;
+                    }
+                    else
+                    {
+                        isApproverChangesBeingCanceled = false;
+                    }
+                }
+
+                Value.ProductionApprover = _returnedEmployee.Id;
+                _ProductionApprover = _returnedEmployee;
+            }
+            else
+            {
+                _ProductionApprover = null;
+                Value.ProductionApprover = null;
+            }
+        }
+    }
+    public CmEmployeeMaster? _ProductionApprover;
+
+    public List<CmEmployeeMaster>? QualityApprover
+    {
+        get
+        {
+            if ((Value is not null && Value.QualityApprover is not null) && (_QualityApprover is null || _QualityApprover.Id != Value?.QualityApprover))
+            {
+                _QualityApprover = employeeRepository.GetByNA(x => x.Id == Value.QualityApprover);
+            }
+            return _QualityApprover is null ? new List<CmEmployeeMaster>() : new List<CmEmployeeMaster>() { _QualityApprover };
+
+        }
+        set
+        {
+            CmEmployeeMaster? _returnedEmployee = value?.FirstOrDefault() ?? null;
+            if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
+            if (_returnedEmployee is not null)
+            {
+                if(Value.Id != 0)
+                {
+                    if (!isApproverChangesBeingCanceled)
+                    {
+                        isApproverPopupVisible = true;
+                        newApproverStep = ApprovalSteps.QUALITY;
+                    }
+                    else
+                    {
+                        isApproverChangesBeingCanceled = false;
+                    }
+                }
+
+                Value.QualityApprover = _returnedEmployee.Id;
+                _QualityApprover = _returnedEmployee;
+            }
+            else
+            {
+                _QualityApprover = null;
+                Value.QualityApprover = null;
+            }
+        }
+    }
+    public CmEmployeeMaster? _QualityApprover;
+
+    public List<CmEmployeeMaster>? RAndDApprover
+    {
+        get
+        {
+            if ((Value is not null && Value.RAndDApprover is not null) && (_RAndDApprover is null || _RAndDApprover.Id != Value?.RAndDApprover))
+            {
+                _RAndDApprover = employeeRepository.GetByNA(x => x.Id == Value.RAndDApprover) ?? new();
+            }
+            return _RAndDApprover is null ? new List<CmEmployeeMaster>() : new List<CmEmployeeMaster>() { _RAndDApprover };
+
+        }
+        set
+        {
+            CmEmployeeMaster? _returnedEmployee = value?.FirstOrDefault() ?? null;
+            if (_returnedEmployee?.Id == 0) _returnedEmployee = null;
+            if (_returnedEmployee is not null)
+            {
+                if(Value.Id != 0)
+                {
+                    if (!isApproverChangesBeingCanceled)
+                    {
+                        isApproverPopupVisible = true;
+                        newApproverStep = ApprovalSteps.R_AND_D;
+                    }
+                    else
+                    {
+                        isApproverChangesBeingCanceled = false;
+                    }
+                }
+
+                Value.RAndDApprover = _returnedEmployee.Id;
+                _RAndDApprover = _returnedEmployee;
+            }
+            else
+            {
+                _RAndDApprover = null;
+                Value.RAndDApprover = null;
+            }
+        }
+    }
+    public CmEmployeeMaster? _RAndDApprover;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            if (Value.Id == 0)
+            {
+                if (Value.Gkey != Guid.Empty)
+                {
+                    ClearForm();
+                }
+                Value.Status = Statuses.NEW;
+            }
+            else
+            {
+                isUserApprover = Value.Approvals.Any(x => x.Approver == user.Employee?.Id && x.ReactionDate == null);
+                isUserPreparer = Value.PreparedBy == user.Employee?.Id;
+                Value.Attachments = Value.Attachments.Select(x => new TEO.EFModels.Attachment(x, jsRuntime)).ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex.ToString());
+        }
+    }
 
     private async Task<IEnumerable<CmSiteMaster>> SearchSites(string value)
     {
         string SearchTerm = value?.ToUpper() ?? string.Empty;
-        List<CmSiteMaster> _siteList = await Sites.GetListBy(x =>
+        List<CmSiteMaster> _siteList = await siteRepository.GetListBy(x =>
             x.IsActive == true
             && x.SiteCode.ToUpper().Contains(SearchTerm)
             || x.SiteName.ToUpper().Contains(SearchTerm));
         return _siteList;
     }
+
     public TEO.EFModels.Attachment InitializeAttachment(IBrowserFile file)
     {
-        return new(file, jsRuntime);
+        Attachment attachment = new(file, jsRuntime);
+        attachment.TEOId = Value.Id;
+        return attachment;
     }
+
     public async Task SaveAttachmentChanges(TEO.EFModels.Attachment attachment)
     {
-        // Insert record into database
-        // (Attachment is already uploaded to the UploadFolder)
-        await Task.Delay(1);
+        await teoRepository.UpdateAttachments(attachment);
     }
 
     private void initializeDocument()
     {
         try
         {
-            Document titleDocument = Title.DocumentAPI;
-            Document descriptionDocument = Description.DocumentAPI;
-            Document evaluationProtocolDocument = EvaluationProtocol.DocumentAPI;
-            Document passFailDocument = PassFail.DocumentAPI;
-            Document handlingInstructionsDocument = HandlingInstructions.DocumentAPI;
+            Document titleDocument = title.DocumentAPI;
+            Document descriptionDocument = description.DocumentAPI;
+            Document evaluationProtocolDocument = evaluationProtocol.DocumentAPI;
+            Document passFailDocument = passFail.DocumentAPI;
+            Document handlingInstructionsDocument = handlingInstructions.DocumentAPI;
         }
         catch (Exception ex)
         {
-            _submitting = false;
+            isSubmitting = false;
             logger.LogError(ex.ToString());
             snackbar.Add("There was an error initializing the document", Severity.Error);
         }
@@ -763,9 +752,14 @@
 
     private async Task Submit()
     {
-        _submitting = true;
+        if (isSubmitting)
+        {
+            return;            
+        }
 
-        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, Sites, config, logger, elsaReminders);
+        isSubmitting = true;
+
+        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
 
         try
         {
@@ -781,11 +775,11 @@
                 Value.ModifiedDate = DateTime.UtcNow.ToLocalTime();
             }
 
-            await Title.SaveDocumentAsync();
-            await Description.SaveDocumentAsync();
-            await EvaluationProtocol.SaveDocumentAsync();
-            await PassFail.SaveDocumentAsync();
-            await HandlingInstructions.SaveDocumentAsync();
+            await title.SaveDocumentAsync();
+            await description.SaveDocumentAsync();
+            await evaluationProtocol.SaveDocumentAsync();
+            await passFail.SaveDocumentAsync();
+            await handlingInstructions.SaveDocumentAsync();
 
             await dl.Approve(Value, user, Statuses.APPROVED);
 
@@ -794,7 +788,7 @@
         }
         catch (Exception ex)
         {
-            _submitting = false;
+            isSubmitting = false;
             logger.LogError(ex.ToString());
             snackbar.Add("There was an error submitting the form", Severity.Error);
         }
@@ -802,7 +796,7 @@
     }
     private async Task Reject()
     {
-        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, Sites, config, logger, elsaReminders);
+        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
 
         await dl.Approve(Value, user, Statuses.REJECTED);
 
@@ -830,12 +824,8 @@
             Value.Status = Statuses.CLOSED;
             Value.ModifiedBy = user.Employee.Id;
             Value.ModifiedDate = DateTime.UtcNow;
-            Value = await TeoRepo.Update(Value);
+            Value = await teoRepository.Update(Value);
         }
-    }
-    private void InvalidSubmit()
-    {
-
     }
 
     private async Task Print()
@@ -858,7 +848,7 @@
 
     public void CancelApproverChanges()
     {
-        approverCancelInProgress = true;
+        isApproverChangesBeingCanceled = true;
 
         Value.EngineeringApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING).Select(y => y.Approver).First();
         Value.ProductionApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.PRODUCTION).Select(y => y.Approver).First();
@@ -868,49 +858,22 @@
             Value.RAndDApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D).Select(y => y.Approver).First();
         }
 
-        showApproverChangePopup = false;
+        isApproverPopupVisible = false;
     }
 
     public async Task ExecuteApproverChanges()
     {
         try
         {
-            showApproverChangePopup = false;
+            isApproverPopupVisible = false;
 
             snackbar.Add("Notifying approver and saving changes...");
-            DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, Sites, config, logger, elsaReminders);
-            await dl.SaveNewApproverAndNotify(Value, NewApproverStep);
+            DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
+            await dl.SaveNewApproverAndNotify(Value, newApproverStep);
             snackbar.Add("Approver successfully changed", Severity.Success);
         }
 
         catch(Exception ex)
-        {
-            logger.LogError(ex.ToString());
-        }
-    }
-
-    protected override async Task OnParametersSetAsync()
-    {
-        try
-        {
-            if (Value.Id == 0)
-            {
-                if(Value.Gkey != Guid.Empty)
-                {
-                    ClearForm();
-                }
-                SubmissionToggle = "Submit";
-                Value.Status = Statuses.NEW;
-            }
-            else
-            {
-                SubmissionToggle = "Approve";
-                isUserApprover = Value.Approvals.Any(x => x.Approver == user.Employee?.Id && x.ReactionDate == null);
-                isUserPreparer = Value.PreparedBy == user.Employee?.Id;
-                Value.Attachments = Value.Attachments.Select(x => new TEO.EFModels.Attachment(x, jsRuntime)).ToList();
-            }
-        }
-        catch (Exception ex)
         {
             logger.LogError(ex.ToString());
         }
@@ -922,23 +885,23 @@
         {
             case nameof(Value.Title):
                 Value.Title = data;
-                await Title.SaveDocumentAsync();
+                await title.SaveDocumentAsync();
                 break;
             case nameof(Value.OrderDescription):
                 Value.OrderDescription = data;
-                await Description.SaveDocumentAsync();
+                await description.SaveDocumentAsync();
                 break;
             case nameof(Value.EvaluationProtocol):
                 Value.EvaluationProtocol = data;
-                await EvaluationProtocol.SaveDocumentAsync();
+                await evaluationProtocol.SaveDocumentAsync();
                 break;
             case nameof(Value.PassFailCriteria):
                 Value.PassFailCriteria = data;
-                await PassFail.SaveDocumentAsync();
+                await passFail.SaveDocumentAsync();
                 break;
             case nameof(Value.ResultantMaterialHandlingInstructions):
                 Value.ResultantMaterialHandlingInstructions = data;
-                await HandlingInstructions.SaveDocumentAsync();
+                await handlingInstructions.SaveDocumentAsync();
                 break;
         }
     }
@@ -965,10 +928,5 @@
         ProductionApprover = new();
         RAndDApprover = new();
         SelectedSite = new();
-        PreparedByForPrint = string.Empty;
-        _EngineeringApproverForPrint = string.Empty;
-        _ProductionApproverForPrint = string.Empty;
-        _QualityApproverForPrint = string.Empty;
-        _RAndDApproverForPrint = string.Empty;
     }
 }
