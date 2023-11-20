@@ -4,6 +4,7 @@
 @using TEO.Modules.Repositories;
 @inject ILogger<Form> _logger
 @inject IJSRuntime _jsRuntime
+@inject IConfiguration _config
 @inject NavigationManager navigationManager
 @inject TEORepository teoRepo
 @inject MudBlazor.ISnackbar _snackbar
@@ -103,11 +104,11 @@
         using TEOContext context = await DocumentDBFactory.CreateDbContextAsync();
         using CommonContext common = await CommonDBFactory.CreateDbContextAsync();
 
-        int userId = commonUser?.Employee?.Id
+        CmEmployeeMaster currentUser = commonUser?.Employee
             ?? throw new ArgumentNullException("The user does not have a valid Id!");
         string site = common.CmSiteMasters.FirstOrDefault(x => x.Id == (user.UserSite ?? 0))?.SiteCode
             ?? throw new ArgumentNullException("The user does not have a valid Site!");
 
-        isUserPermittedToViewForm = context.TEOExtendeds.FilterUserSiteData(userId, site).Any(x => x.Gkey.ToString() == Gkey);
+        isUserPermittedToViewForm = context.TEOExtendeds.FilterUserSiteData(currentUser, site, _config).Any(x => x.Gkey.ToString() == Gkey);
     }
 }
