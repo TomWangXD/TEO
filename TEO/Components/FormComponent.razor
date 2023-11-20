@@ -50,7 +50,7 @@
 
             @* PRINT ONLY *@
             <MudItem Class="display-on-print"xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
-                <MudTextField Label="Employee" T="string" Text="_employee?.FullName" ReadOnly=@(!Editable) />
+                <MudTextField Label="Employee" T="string" Text="@_employee?.FullName" ReadOnly=@(!Editable) />
                 <ValidationMessage For="() => Value.PreparedBy" />
             </MudItem>
 
