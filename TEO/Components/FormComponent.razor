@@ -129,7 +129,7 @@
                 <DxRichEdit @ref="@title"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DOC_FORMAT"
-                            CssClass="print-width w-100 title-print-style rich-edit-title "
+                            CssClass="w-100 rich-text"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar" 
                             DocumentContent="Value.Title"
@@ -143,7 +143,7 @@
                 <DxRichEdit @ref="@description"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DOC_FORMAT"
-                            CssClass="print-width w-100 description-print-style rich-edit-description"
+                            CssClass="w-100 rich-text"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
                              DocumentContent="Value.OrderDescription"
@@ -157,7 +157,7 @@
                 <DxRichEdit @ref="@evaluationProtocol"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DOC_FORMAT"
-                            CssClass="print-width w-100 evaluation-print-style rich-edit-evaluationprotocol"
+                            CssClass="w-100 rich-text"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
                             DocumentContent="Value.EvaluationProtocol"
@@ -171,7 +171,7 @@
                 <DxRichEdit @ref="@passFail"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DOC_FORMAT"
-                            CssClass="print-width w-100 passfail-print-style rich-edit-passfail"
+                            CssClass="w-100 rich-text"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
                             DocumentContent="Value.PassFailCriteria"
@@ -187,7 +187,7 @@
                 <DxRichEdit @ref="@handlingInstructions"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DOC_FORMAT"
-                            CssClass="print-width w-100 instructions-print-style rich-edit-instructions"
+                            CssClass="w-100 rich-text"
                             ReadOnly=@(!Editable)
                             DocumentContent="Value.ResultantMaterialHandlingInstructions"
                             AutoSaveTimeout="TimeSpan.FromSeconds(10)"
