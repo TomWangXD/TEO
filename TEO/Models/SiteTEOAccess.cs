@@ -1,4 +1,6 @@
-﻿namespace TEO.Models;
+﻿using static Org.BouncyCastle.Math.EC.ECCurve;
+
+namespace TEO.Models;
 
 public static class SiteTEOAccess
 {
@@ -20,19 +22,39 @@ public static class SiteTEOAccess
         };
     }
 
-    public static IQueryable<TEOFormExtended> FilterUserSiteData(this IQueryable<TEOFormExtended> source, int userId, string siteCode)
+    public static IQueryable<TEOFormExtended> FilterUserSiteData(this IQueryable<TEOFormExtended> source, CmEmployeeMaster user, string siteCode, IConfiguration config)
     {
+        if (IsUserSpecial(user, config))
+        {
+            List<string> sites = new() { BPD, RMD, ECD, ICD };
+            return source.Where(x => x.CreatedById == user.Id || sites.Contains(x.Site));
+        }
+
         switch (siteCode)
         {
-            case "BPD":
-            case "RMD":
-            case "ICD":
+            case BPD:
+            case RMD:
+            case ICD:
                 // If user is part of BPD, RMD, or ICD, allow them to view all three
-                List<string> sites = new() { "BPD", "RMD", "ICD" };
-                return source.Where(x => x.CreatedById == userId || sites.Contains(x.Site));
+                List<string> sites = new() { BPD, RMD, ICD };
+                return source.Where(x => x.CreatedById == user.Id || sites.Contains(x.Site));
             default:
                 // By default only let them see their own site
-                return source.Where(x => x.CreatedById == userId || x.Site == siteCode);
+                return source.Where(x => x.CreatedById == user.Id || x.Site == siteCode);
         }
+    }
+
+    public static bool IsUserSpecial(CmEmployeeMaster user, IConfiguration config)
+    {
+        string specialUsers = config["SpecialUsers"] ?? string.Empty;
+        if (!string.IsNullOrEmpty(specialUsers) && !string.IsNullOrEmpty(user.SamaccountName))
+        {
+            List<string> specialUserNames = specialUsers.Split(',').Select(userName => userName.Trim()).ToList();
+            if (specialUserNames.Contains(user.SamaccountName))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 }
