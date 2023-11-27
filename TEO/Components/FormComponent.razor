@@ -801,10 +801,11 @@
 
             snackbar.Add("Form submitted Successfully!", Severity.Success);
             navigationManager.NavigateTo(string.Empty);
+
+            isSubmitting = false;
         }
         catch (Exception ex)
         {
-            isSubmitting = false;
             logger.LogError(ex.ToString());
             snackbar.Add("There was an error submitting the form", Severity.Error);
         }
