@@ -806,6 +806,7 @@
         }
         catch (Exception ex)
         {
+            isSubmitting = false;
             logger.LogError(ex.ToString());
             snackbar.Add("There was an error submitting the form", Severity.Error);
         }
@@ -860,6 +861,8 @@
             snackbar.Add("TEO Re-Opened", Severity.Info);
             showReOpenPopup = false;
             navigationManager.NavigateTo(string.Empty);
+
+            isSubmitting = false;
         }
         catch(DbUpdateException ex)
         {
