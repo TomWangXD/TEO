@@ -1,34 +1,68 @@
-﻿::deep .rich-edit-title {
-    height: 130px !important;
-    overflow: visible;
-    height: 90% !important;
-}
-
-::deep .rich-edit-description {
-    height: 260px !important;
-    overflow: visible;
-    height: 90% !important;
-}
-
-::deep .rich-edit-evaluationprotocol {
-    height: 160px !important;
-    overflow: visible;
-    height: 90% !important;
-}
-
-::deep .rich-edit-passfail {
-    height: 160px !important;
-    overflow: visible;
-    height: 90% !important;
-}
-
-::deep .rich-edit-instructions {
-    height: 240px !important;
-    overflow: visible;
-    height: 90% !important;
-}
-
-::deep .approved-msg {
+﻿::deep .approved-msg {
     color: var(--bs-primary);
     text-align: center;
+}
+
+::deep .rich-text {
+    height: fit-content;
+}
+
+@media print {
+    ::deep .rich-text {
+        zoom: 1.2; /* Increase font size */
+        width: 460px;
+        height: fit-content;
+    }
+
+    ::deep .dxrePages {
+        height: fit-content !important;
+        position: relative;
+    }
+
+    ::deep .dxrePage {
+        height: fit-content !important;
+        position: relative;
+    }
+
+    ::deep .dxreMainPa {
+        height: fit-content !important;
+        position: relative;
+    }
+
+    ::deep .dxrePageArea {
+        height: fit-content !important;
+        position: relative;
+        left: 0 !important;
+        top: 0 !important;
+        margin: 4px;
+    }
+
+    ::deep .dxreColumn {
+        height: fit-content !important;
+        position: relative;
+    }
+
+    ::deep .dxreRows {
+        max-width: 450px;
+        height: fit-content;
+        position: relative;
+    }
+
+    ::deep .dxreRow {
+        width: fit-content !important;
+        height: fit-content !important;
+        position: relative;
+        left: 0 !important;
+        top: 0 !important;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    ::deep .dxreRow > span {
+        position: relative;
+        left: 0 !important;
+        top: 0 !important;
+        width: fit-content !important;
+    }
 }
