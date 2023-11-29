@@ -363,7 +363,17 @@
                     }
                     @if(Editable && Value.Status != Statuses.NEW)
                     {
-                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="SaveChanges">Save Changes</MudButton>
+                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="SaveChanges">
+                            @if (isSubmitting)
+                            {
+                                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                                <MudText Class="ms-2">Saving... </MudText>
+                            }
+                            else
+                            {
+                                <MudText>SAVE CHANGES</MudText>
+                            }
+                        </MudButton>
                     }
                     <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="Print">Print</MudButton>
                 </MudItem>
@@ -1001,6 +1011,7 @@
     {
         try
         {
+            isSubmitting = true;
             await teoRepository.Update(Value);
             snackbar.Add("Form updated successfully", Severity.Success);
             navigationManager.NavigateTo(string.Empty);
@@ -1010,6 +1021,7 @@
         {
             logger.LogError(ex.ToString());
             snackbar.Add("There was an error updating the form", Severity.Error);
+            isSubmitting = false;
         }
     }
 }
