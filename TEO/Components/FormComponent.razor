@@ -854,11 +854,15 @@
             isSubmitting = true;
             DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
 
-            await dl.ReOpenTeo(Value, user);
+            TEOForm reopenedForm = await dl.ReOpenTeo(Value, user);
 
             snackbar.Add("TEO Re-Opened", Severity.Info);
             showReOpenPopup = false;
-            navigationManager.NavigateTo(string.Empty);
+
+            string AppLocation = config["AppLocation"] ?? throw new Exception("App Location not found");
+            string basePath = navigationManager.BaseUri;
+            string fullPath = basePath + "/form/" + reopenedForm.Gkey; 
+            navigationManager.NavigateTo(fullPath);
         }
         catch(DbUpdateException ex)
         {

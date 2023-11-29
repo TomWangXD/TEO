@@ -237,7 +237,7 @@ namespace TEO.Modules
             return body;
         }
 
-        public async Task ReOpenTeo(TEOForm document, User user)
+        public async Task<TEOForm> ReOpenTeo(TEOForm document, User user)
         {
             TEOForm newDocument = document;
             newDocument.Id = 0;
@@ -253,7 +253,7 @@ namespace TEO.Modules
             ElsaDocument elsaDocument = new(newDocument, _siteRepository);
             elsaDocument.ApproverEmails = await GetEmailList(document);
 
-            await UpdateObjectStatus(elsaDocument);
+            return await UpdateObjectStatus(elsaDocument);
         }
 
     }
