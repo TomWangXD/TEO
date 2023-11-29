@@ -361,6 +361,10 @@
                     {
                         <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="ShowReOpenPopupAndGetResult">RE-OPEN</MudButton>
                     }
+                    @if(Editable && Value.Status != Statuses.NEW)
+                    {
+                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="SaveChanges">Save Changes</MudButton>
+                    }
                     <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="Print">Print</MudButton>
                 </MudItem>
 				<MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
@@ -713,7 +717,7 @@
     private bool showReOpenPopup = false;
     private bool isApproverChangesBeingCanceled = false;
     private bool isSubmitting = false;
-    private bool Editable => isUserPreparer && !Value.Approvals.Any(x => x.ReactionDate is not null);
+    private bool Editable => (isUserPreparer || userNew.IsAdmin) && !Value.Approvals.Any(x => x.ReactionDate is not null);
 
     private string newApproverStep = string.Empty;
     private string TeoNum => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty;
@@ -991,5 +995,21 @@
         ProductionApprover = new();
         RAndDApprover = new();
         SelectedSite = new();
+    }
+
+    public async Task SaveChanges()
+    {
+        try
+        {
+            await teoRepository.Update(Value);
+            snackbar.Add("Form updated successfully", Severity.Success);
+            navigationManager.NavigateTo(string.Empty);
+
+        }
+        catch(Exception ex)
+        {
+            logger.LogError(ex.ToString());
+            snackbar.Add("There was an error updating the form", Severity.Error);
+        }
     }
 }
