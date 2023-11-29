@@ -859,9 +859,9 @@
             snackbar.Add("TEO Re-Opened", Severity.Info);
             showReOpenPopup = false;
 
-            string AppLocation = config["AppLocation"] ?? throw new Exception("App Location not found");
             string basePath = navigationManager.BaseUri;
-            string fullPath = basePath + "/form/" + reopenedForm.Gkey; 
+            string formPath = "form/";
+            string fullPath = $"{basePath}{formPath}{reopenedForm.Gkey}"; 
             navigationManager.NavigateTo(fullPath);
         }
         catch(DbUpdateException ex)
