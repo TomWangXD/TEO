@@ -1,4 +1,5 @@
-﻿using Indium.Common.Models.SDRequestResponse;
+﻿using DevExpress.ClipboardSource.SpreadsheetML;
+using Indium.Common.Models.SDRequestResponse;
 using Indium.Common.Models.SDTemplateResponse;
 using Indium.Components.Form;
 using Microsoft.AspNetCore.Components;
@@ -144,7 +145,69 @@ namespace TEO.Models
         {
             String stringContent = await content.ReadAsStringAsync();
 
-            return JsonConvert.DeserializeObject<TEOFormElsaLong>(stringContent);
+            return System.Text.Json.JsonSerializer.Deserialize<TEOFormElsaLong>(stringContent);
+        }
+        public async Task<bool> CancelReminderEmails(Guid? key = null)
+        {
+            bool RemindersCanceled = false;
+
+            string keyPass = key?.ToString() ?? Gkey.ToString();
+
+            HttpClient client = new(new HttpClientHandler() { UseDefaultCredentials = true });
+            client.DefaultRequestHeaders.Accept.Clear();
+            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            string route = $"{_config["APIs:WorkflowEngine"]}{_config["WorkflowEndpoints:Reminders"]}/{keyPass}";
+            HttpResponseMessage response = await client.GetAsync(route);
+            if (response.IsSuccessStatusCode)
+            {
+                try
+                {
+                    string content = await response.Content.ReadAsStringAsync();
+                    bool result = System.Text.Json.JsonSerializer.Deserialize<bool>(content);
+                    if (result)
+                    {
+                        RemindersCanceled = result;
+                    }
+                }
+                catch (JsonException ex)
+                {
+                    //Makes it fail silently if we get invalid error. Which is fine, Its expected and doesn't have a huge impact on usability. 
+                    _logger.LogError(ex.ToString());
+                }
+            }
+            return RemindersCanceled;
+
+        }
+        public async Task<bool> SendCancelEmail()
+        {
+            bool result = false; 
+            String body = "";
+            body += "<h3>" + FullTeoNum + " Has Been Canceled!</h3> <br/>";
+            body += "<a href=\"https://" + AppLocation + "/TEO/Form/" + Gkey + "\">Click Here To View Details</a><br/>";
+            body += "<b>TEO Number: </b>" + FullTeoNum + "<br/>";
+            body += "<b>Expiration Date: </b>" + ExpirationDateString + "<br/>";
+            RegularEmailRequest email = new()
+            {
+                Recipients = PreparerEmail,
+                Subject = $"{FullTeoNum} Has Been Canceled!",
+                Body = body,
+                IsBodyHtml = true
+            };
+            try
+            {
+                HttpResponseMessage response = Indium.Common.Modules.APIs.SendRegularEmail(email, _logger, _config);
+                if (response.IsSuccessStatusCode)
+                {
+                    result = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                //This notification shouldn't halt the application based on sending the email. So it fails silently if it is unable to send email.
+                _logger.LogError(ex.ToString());
+                
+            }
+            return result;
         }
 
     }
