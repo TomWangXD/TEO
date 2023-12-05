@@ -333,7 +333,7 @@
 
                     @if (Value.Status == Statuses.NEW || isUserApprover)
                     {
-                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(isSubmitting || !Editable)>
+                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(isSubmitting)>
                             @if (isSubmitting)
                             {
                                 <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
@@ -841,8 +841,7 @@
     private bool CanCloseTeo()
     {
         DateTime now = DateTime.UtcNow;
-
-        if (Value.Status == Statuses.ACTIVE && Value.StartDate < now && now < Value.ExpirationDate && (userNew.IsAdmin || user.Employee?.Id == Value.PreparedBy))
+        if ((Value.Status == Statuses.ACTIVE  || Value.Status == Statuses.EXPIRED) && Value.StartDate < now && now < Value.ExpirationDate && (userNew.IsAdmin || user.Employee?.Id == Value.PreparedBy))
             return true;
         return false;
     }
@@ -850,12 +849,19 @@
     private async Task CloseTEO()
     {
         bool isAdmin = userNew.IsAdmin;
-        if (CanCloseTeo() && isAdmin)
+        if (CanCloseTeo() && (isAdmin || Value.PreparedBy == (user?.Employee?.Id ?? 0)))
         {
             Value.Status = Statuses.CLOSED;
             Value.ModifiedBy = user.Employee.Id;
             Value.ModifiedDate = DateTime.UtcNow;
             Value = await teoRepository.Update(Value);
+        }
+        if(Value.Gkey != Guid.Empty)
+        {
+            //Cancel expiration emails and Send Cancel Emails
+            elsaReminders.Init(Value);
+            await elsaReminders.CancelReminderEmails();
+            await elsaReminders.SendCancelEmail();
         }
     }
 
