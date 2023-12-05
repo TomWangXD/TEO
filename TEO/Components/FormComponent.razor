@@ -316,7 +316,7 @@
                              InitializeAttachment="InitializeAttachment"
                              SaveAttachmentChanges="SaveAttachmentChanges"
                              FileExtensionsList="FileExtensions.PermittedList"
-                             ReadOnly="@((Value.Status != Statuses.NEW && !isUserApprover) || !Editable)" />
+                             ReadOnly="@(!Editable)" />
 
                 <ValidationMessage For="() => Value.Attachments" />
             </MudItem>
@@ -727,7 +727,7 @@
     private bool showReOpenPopup = false;
     private bool isApproverChangesBeingCanceled = false;
     private bool isSubmitting = false;
-    private bool Editable => (isUserPreparer || userNew.IsAdmin) && !Value.Approvals.Any(x => x.ReactionDate is not null);
+    private bool Editable => (isUserPreparer || userNew.IsAdmin ) && !Value.Approvals.Any(x => x.ReactionDate is not null);
 
     private string newApproverStep = string.Empty;
     private string TeoNum => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty;
@@ -929,7 +929,8 @@
 
         bool result =  Value.Approvals.Any(x => x.Approver == user.Employee?.Id)
                         && !Value.Status.Contains(Statuses.REJECTED)
-                        && Value.Approvals.Where(y => y.Step == step && string.IsNullOrEmpty(y.Reaction)).Any();
+                        && Value.Approvals.Where(y => y.Step == step && string.IsNullOrEmpty(y.Reaction)).Any()
+                        || (Editable && Value.Status != Statuses.NEW); // Or if save changes button is showing allowing preparer/admin to edit
         return result;
     }
 

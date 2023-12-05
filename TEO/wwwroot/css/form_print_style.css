@@ -1,7 +1,7 @@
 ﻿@media print {
     .mud-container-fixed {
         max-width: 100% !important;
-        margin-top: 100px;
+        margin-top: 30px;
     }
 
     .print-form-container {
@@ -9,10 +9,12 @@
     }
 
     .teo-header {
-        position: fixed;
         top: 0;
         left: 0;
         display: flex;
+    }
+    @page{
+        margin-top: 70px;
     }
 
     .header-logo {
