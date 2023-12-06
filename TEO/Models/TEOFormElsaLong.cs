@@ -30,7 +30,7 @@ namespace TEO.Models
         public string TwoDaysAfter => ExpirationDate.AddDays(2).ToString("u").Replace(" ", "T");
         public string FourDaysAfter => ExpirationDate.AddDays(4).ToString("u").Replace(" ", "T");
         public string SixDaysAfter => ExpirationDate.AddDays(6).ToString("u").Replace(" ", "T");
-        public string FullTeoNum => $"{Site}-{TeoNumber}";
+        public string FullTeoNum => $"{Site}-{TeoNumber.ToString().PadLeft(4, '0')}";
         public string AppLocation => _config["AppLocation"] ?? string.Empty;
         public string EmailApi => _config["APIs:EmailAPI"] ?? string.Empty;
         public string ExpirationDateString => ExpirationDate.ToString("dd MMM yyyy  hh:mm tt (K) ");
