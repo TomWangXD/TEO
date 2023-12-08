@@ -316,7 +316,7 @@
                              InitializeAttachment="InitializeAttachment"
                              SaveAttachmentChanges="SaveAttachmentChanges"
                              FileExtensionsList="FileExtensions.PermittedList"
-                             ReadOnly="@((Value.Status != Statuses.NEW && !isUserApprover) || !Editable)" />
+                             ReadOnly="@(!Editable)" />
 
                 <ValidationMessage For="() => Value.Attachments" />
             </MudItem>
@@ -354,12 +354,26 @@
                     <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
                     @if (CanCloseTeo())
                     {
-                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="CloseTEO">Close TEO</MudButton>
+                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="ToggleCloseDialog">Close TEO</MudButton>
                     }
 
                     @if (CanReOpenTeo())
                     {
                         <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="ShowReOpenPopupAndGetResult">RE-OPEN</MudButton>
+                    }
+                    @if(Editable && Value.Status != Statuses.NEW)
+                    {
+                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="SaveChanges">
+                            @if (isSubmitting)
+                            {
+                                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                                <MudText Class="ms-2">Saving... </MudText>
+                            }
+                            else
+                            {
+                                <MudText>SAVE CHANGES</MudText>
+                            }
+                        </MudButton>
                     }
                     <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="Print">Print</MudButton>
                 </MudItem>
@@ -404,6 +418,8 @@
         </div>
     </BodyContentTemplate>
 </DxPopup>
+
+<CloseTeo CloseCall="CloseTEO" @bind-Open="@CloseDialogOpen"/>
 
 <style>
     .modal-button {
@@ -713,7 +729,7 @@
     private bool showReOpenPopup = false;
     private bool isApproverChangesBeingCanceled = false;
     private bool isSubmitting = false;
-    private bool Editable => isUserPreparer && !Value.Approvals.Any(x => x.ReactionDate is not null);
+    private bool Editable => (isUserPreparer || userNew.IsAdmin ) && !Value.Approvals.Any(x => x.ReactionDate is not null);
 
     private string newApproverStep = string.Empty;
     private string TeoNum => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty;
@@ -829,22 +845,31 @@
     private bool CanCloseTeo()
     {
         DateTime now = DateTime.UtcNow;
-
-        if (Value.Status == Statuses.ACTIVE && Value.StartDate < now && now < Value.ExpirationDate && (userNew.IsAdmin || user.Employee?.Id == Value.PreparedBy))
+        if ((Value.Status == Statuses.ACTIVE  || Value.Status == Statuses.EXPIRED) && Value.StartDate < now  && (userNew.IsAdmin || user.Employee?.Id == Value.PreparedBy))
             return true;
         return false;
     }
-
+    private bool CloseDialogOpen = false;
+    private void ToggleCloseDialog() => CloseDialogOpen = !CloseDialogOpen;
     private async Task CloseTEO()
     {
         bool isAdmin = userNew.IsAdmin;
-        if (CanCloseTeo() && isAdmin)
+        if (CanCloseTeo() && (isAdmin || Value.PreparedBy == (user?.Employee?.Id ?? 0)))
         {
             Value.Status = Statuses.CLOSED;
             Value.ModifiedBy = user.Employee.Id;
             Value.ModifiedDate = DateTime.UtcNow;
             Value = await teoRepository.Update(Value);
         }
+        if(Value.Gkey != Guid.Empty)
+        {
+            //Cancel expiration emails and Send Cancel Emails
+            elsaReminders.Init(Value);
+            await elsaReminders.CancelReminderEmails();
+            await elsaReminders.SendCancelEmail();
+        }
+        snackbar.Add("TEO has been closed.", Severity.Success);
+        navigationManager.NavigateTo(string.Empty);
     }
 
     private bool CanReOpenTeo() => (isUserPreparer || userNew.IsAdmin) && (Value.Status == Statuses.EXPIRED || Value.Status == Statuses.CLOSED);
@@ -856,13 +881,18 @@
             isSubmitting = true;
             DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
 
-            await dl.ReOpenTeo(Value, user);
+            TEOForm reopenedForm = await dl.ReOpenTeo(Value, user);
 
             snackbar.Add("TEO Re-Opened", Severity.Info);
             showReOpenPopup = false;
-            navigationManager.NavigateTo(string.Empty);
+            
 
             isSubmitting = false;
+
+            string basePath = navigationManager.BaseUri;
+            string formPath = "form/";
+            string fullPath = $"{basePath}{formPath}{reopenedForm.Gkey}"; 
+            navigationManager.NavigateTo(fullPath);
         }
         catch(DbUpdateException ex)
         {
@@ -909,7 +939,8 @@
 
         bool result =  Value.Approvals.Any(x => x.Approver == user.Employee?.Id)
                         && !Value.Status.Contains(Statuses.REJECTED)
-                        && Value.Approvals.Where(y => y.Step == step && string.IsNullOrEmpty(y.Reaction)).Any();
+                        && Value.Approvals.Where(y => y.Step == step && string.IsNullOrEmpty(y.Reaction)).Any()
+                        || (Editable && Value.Status != Statuses.NEW); // Or if save changes button is showing allowing preparer/admin to edit
         return result;
     }
 
@@ -996,4 +1027,23 @@
         RAndDApprover = new();
         SelectedSite = new();
     }
+
+    public async Task SaveChanges()
+    {
+        try
+        {
+            isSubmitting = true;
+            await teoRepository.Update(Value);
+            snackbar.Add("Form updated successfully", Severity.Success);
+            navigationManager.NavigateTo(string.Empty);
+
+        }
+        catch(Exception ex)
+        {
+            logger.LogError(ex.ToString());
+            snackbar.Add("There was an error updating the form", Severity.Error);
+            isSubmitting = false;
+        }
+    }
+
 }
