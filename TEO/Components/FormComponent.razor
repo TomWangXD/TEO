@@ -354,7 +354,7 @@
                     <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
                     @if (CanCloseTeo())
                     {
-                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="CloseTEO">Close TEO</MudButton>
+                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="ToggleCloseDialog">Close TEO</MudButton>
                     }
 
                     @if (CanReOpenTeo())
@@ -418,6 +418,8 @@
         </div>
     </BodyContentTemplate>
 </DxPopup>
+
+<CloseTeo CloseCall="CloseTEO" @bind-Open="@CloseDialogOpen"/>
 
 <style>
     .modal-button {
@@ -845,7 +847,8 @@
             return true;
         return false;
     }
-
+    private bool CloseDialogOpen = false;
+    private void ToggleCloseDialog() => CloseDialogOpen = !CloseDialogOpen;
     private async Task CloseTEO()
     {
         bool isAdmin = userNew.IsAdmin;
@@ -863,6 +866,8 @@
             await elsaReminders.CancelReminderEmails();
             await elsaReminders.SendCancelEmail();
         }
+        snackbar.Add("TEO has been closed.", Severity.Success);
+        navigationManager.NavigateTo(string.Empty);
     }
 
     private bool CanReOpenTeo() => (isUserPreparer || userNew.IsAdmin) && (Value.Status == Statuses.EXPIRED || Value.Status == Statuses.CLOSED);
