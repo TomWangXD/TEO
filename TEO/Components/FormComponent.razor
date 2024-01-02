@@ -239,7 +239,6 @@
                     <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.ENGINEERING" Label="Engineering" @bind-Employees="@EngineeringApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.ENGINEERING)) />
                     <ValidationMessage For="() => Value.EngineeringApprover" />
                     @{
-                        EngineeringReaction = Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
                         if (!string.IsNullOrEmpty(EngineeringReaction))
                         {
                             <h5 class="approved-msg">@EngineeringReaction</h5>
@@ -251,7 +250,6 @@
                 <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.PRODUCTION" Label="Production" @bind-Employees="@ProductionApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.PRODUCTION)) />
                 <ValidationMessage For="() => Value.ProductionApprover" />
                 @{
-                    ProductionReaction = Value.Approvals.Where(x => x.Step == ApprovalSteps.PRODUCTION).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
                     if (!string.IsNullOrEmpty(ProductionReaction))
                     {
                         <h5 class="approved-msg">@ProductionReaction</h5>
@@ -265,7 +263,6 @@
                     <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.R_AND_D" Label="R & D" @bind-Employees="@RAndDApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.R_AND_D)) />
                     <ValidationMessage For="() => Value.RAndDApprover" />
                     @{
-                        RAndDReaction = Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
                         if (!string.IsNullOrEmpty(RAndDReaction))
                         {
                             <h5 class="approved-msg">@RAndDReaction</h5>
@@ -278,7 +275,6 @@
                 <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.QUALITY" Label="Quality" @bind-Employees="@QualityApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.QUALITY)) />
                 <ValidationMessage For="() => Value.QualityApprover" />
                 @{
-                    QualityReaction = Value.Approvals.Where(x => x.Step == ApprovalSteps.QUALITY).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
                     if (!string.IsNullOrEmpty(QualityReaction))
                     {
                         <h5 class="approved-msg">@QualityReaction</h5>
@@ -742,10 +738,10 @@
 
     private string newApproverStep = string.Empty;
     private string TeoNum => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty;
-    private string EngineeringReaction = string.Empty;
-    private string ProductionReaction = string.Empty;
-    private string RAndDReaction = string.Empty;
-    private string QualityReaction = string.Empty;
+    private string EngineeringReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
+    private string ProductionReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.PRODUCTION).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
+    private string RAndDReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
+    private string QualityReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.QUALITY).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
 
     private DxRichEdit title;
     private DxRichEdit description;
