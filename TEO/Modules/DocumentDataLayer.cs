@@ -245,6 +245,7 @@ namespace TEO.Modules
             newDocument.Approvals = newDocument.Approvals.Select(x => { x.Reaction = string.Empty; x.ReactionDate = null; x.Id = 0; return x; }).ToList(); // Clear reaction, reaction date, set Id to 0 for save
             newDocument.Attachments = newDocument.Attachments.Select(x => { x.Id = 0; return x; }).ToList(); // Set Id to 0 for save
             newDocument.Status = Statuses.SUBMITTED;
+            newDocument.CreatedDate = DateTime.UtcNow;
             newDocument.ModifiedDate = DateTime.UtcNow;
             newDocument.ModifiedBy = user.Employee?.Id;
 
