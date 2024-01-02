@@ -865,7 +865,10 @@
         }
     }
 
-    private bool CanReOpenTeo() => (isUserPreparer || userNew.IsAdmin) && (Value.Status == Statuses.EXPIRED || Value.Status == Statuses.CLOSED);
+    private bool CanReOpenTeo() => (isUserPreparer || userNew.IsAdmin)
+                                   && (Value.Status == Statuses.EXPIRED
+                                          || Value.Status == Statuses.CLOSED
+                                              || Value.Status == Statuses.REJECTED);
 
     private async Task ExecuteReOpen()
     {
