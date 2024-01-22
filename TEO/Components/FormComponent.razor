@@ -131,6 +131,7 @@
                             DocumentFormat="DOC_FORMAT"
                             CssClass="w-100 rich-text"
                             ReadOnly=@(!Editable)
+                            CustomizeToolbar=ToggleNewButton
                             BarMode="BarMode.Toolbar" 
                             DocumentContent="Value.Title"
                             AutoSaveTimeout="TimeSpan.FromSeconds(10)"
@@ -145,10 +146,11 @@
                             DocumentFormat="DOC_FORMAT"
                             CssClass="w-100 rich-text"
                             ReadOnly=@(!Editable)
+                            CustomizeToolbar=ToggleNewButton
                             BarMode="BarMode.Toolbar"
-                             DocumentContent="Value.OrderDescription"
-                             AutoSaveTimeout="TimeSpan.FromSeconds(10)"
-                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.OrderDescription)))" />
+                            DocumentContent="Value.OrderDescription"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.OrderDescription)))" />
             </MudItem>
 
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
@@ -160,6 +162,7 @@
                             CssClass="w-100 rich-text"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
+                            CustomizeToolbar=ToggleNewButton
                             DocumentContent="Value.EvaluationProtocol"
                             AutoSaveTimeout="TimeSpan.FromSeconds(10)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.EvaluationProtocol)))"/>
@@ -174,6 +177,7 @@
                             CssClass="w-100 rich-text"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
+                            CustomizeToolbar=ToggleNewButton
                             DocumentContent="Value.PassFailCriteria"
                             AutoSaveTimeout="TimeSpan.FromSeconds(10)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.PassFailCriteria)))"/>
@@ -188,6 +192,7 @@
                             ViewType="ViewType.Simple"
                             DocumentFormat="DOC_FORMAT"
                             CssClass="w-100 rich-text"
+                             CustomizeToolbar=ToggleNewButton
                             ReadOnly=@(!Editable)
                             DocumentContent="Value.ResultantMaterialHandlingInstructions"
                             AutoSaveTimeout="TimeSpan.FromSeconds(10)"
@@ -1034,6 +1039,23 @@
             logger.LogError(ex.ToString());
             snackbar.Add("There was an error updating the form", Severity.Error);
             isSubmitting = false;
+        }
+    }
+
+    /// <summary>
+    ///Removes the toolbars "New" button when form is read only
+    /// </summary>
+    /// <param name="toolbar"></param>
+    private void ToggleNewButton(IToolbar toolbar)
+    {
+        if (!Editable)
+        {
+            IBarGroup fileGroup = toolbar.Groups[RichEditToolbarGroupNames.File];
+            IBarItem fileNewItem = fileGroup.Items[RichEditBarItemNames.NewDocument];
+            fileGroup.Items.Remove(fileNewItem.Name);
+            IBarItem fileOpenItem = fileGroup.Items[RichEditBarItemNames.OpenDocument];
+            fileGroup.Items.Remove(fileOpenItem.Name);
+            
         }
     }
 }
