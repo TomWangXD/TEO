@@ -885,7 +885,7 @@
             //Cancel expiration emails and Send Cancel Emails
             elsaReminders.Init(Value);
             await elsaReminders.CancelReminderEmails();
-            await elsaReminders.SendCancelEmail();
+            await elsaReminders.SendClosedEmail();
         }
     }
 

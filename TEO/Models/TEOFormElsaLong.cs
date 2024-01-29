@@ -178,18 +178,18 @@ namespace TEO.Models
             return RemindersCanceled;
 
         }
-        public async Task<bool> SendCancelEmail()
+        public async Task<bool> SendClosedEmail()
         {
             bool result = false; 
             String body = "";
-            body += "<h3>" + FullTeoNum + " Has Been Canceled!</h3> <br/>";
+            body += "<h3>" + FullTeoNum + " Has Been Closed.</h3> <br/>";
             body += "<a href=\"https://" + AppLocation + "/TEO/Form/" + Gkey + "\">Click Here To View Details</a><br/>";
             body += "<b>TEO Number: </b>" + FullTeoNum + "<br/>";
             body += "<b>Expiration Date: </b>" + ExpirationDateString + "<br/>";
             RegularEmailRequest email = new()
             {
                 Recipients = PreparerEmail,
-                Subject = $"{FullTeoNum} Has Been Canceled!",
+                Subject = $"{FullTeoNum} Has Been Closed",
                 Body = body,
                 IsBodyHtml = true
             };
