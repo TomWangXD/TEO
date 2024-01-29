@@ -36,7 +36,7 @@ namespace TEO.Models.Attributes
                     {
                         return ValidationResult.Success;
                     }
-                    return new ValidationResult($"Cannot select a date more then {Days.ToString()} in the future. Must be on or before {refValue.AddDays(Days).ToString("dd MMM yyyy")}", new[] { validationContext.MemberName ?? string.Empty });
+                    return new ValidationResult($"Cannot select a date more than {Days.ToString()} in the future. Must be on or before {refValue.AddDays(Days).ToString("dd MMM yyyy")}", new[] { validationContext.MemberName ?? string.Empty });
                 }
 
                 return ValidationResult.Success;
