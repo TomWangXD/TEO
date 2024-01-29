@@ -1,0 +1,88 @@
+﻿
+<MudDialog @bind-IsVisible="Open" Options="dialogOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.Edit" Class="mr-3" /> 
+            Close TEO
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudTextField @bind-Value="@Value"
+                      Label="Final Disposition Notes"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Lines="8"
+                      HelperText="to be completed after closing"
+                      MaxLength="1000"
+                      Counter="1000"
+                      Immediate
+                      Required
+                      For="@(() => DummyFormForValidation.FinalDispositionNotes)" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CloseTEODummy" Class="px-8">Close TEO</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="CloseDialog" Class="px-8">Cancel</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter]
+    public TEOForm DummyFormForValidation {get; set; }= new();
+    [Parameter]
+    public bool Open
+    {
+        get => _open;
+        set
+        {
+            if (!_open.Equals(value))
+            {
+                _open = value;
+                OpenChanged.InvokeAsync(_open);
+            }
+        }
+    }
+
+    private bool _open {get; set; }
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+
+    [Parameter]
+    public string? Value
+    {
+        get => _value;
+        set
+        {
+            if(value is not null && !_value.Equals(value))
+            {
+                _value = value;
+                DummyFormForValidation.FinalDispositionNotes = _value;
+                ValueChanged.InvokeAsync(_value);
+            }
+            else if (value is null)
+            {
+                _value = string.Empty;
+                DummyFormForValidation.FinalDispositionNotes = _value;
+                ValueChanged.InvokeAsync(null);
+            }
+
+        }
+    }
+    private string _value = string.Empty;
+    [Parameter]
+    public EventCallback<string?> ValueChanged {get; set; }
+
+    private DialogOptions dialogOptions = new() { FullWidth = true };
+    [Parameter]
+    public EventCallback CloseTEO { get; set; }
+
+    private void CloseTEODummy()
+    {
+        if (!string.IsNullOrWhiteSpace(Value))
+        {
+            CloseTEO.InvokeAsync();
+            CloseDialog();
+        }
+    }
+    private  void CloseDialog() => Open = false;
+}
