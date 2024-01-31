@@ -367,7 +367,7 @@
                     <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
                     @if (CanCloseTeo())
                     {
-                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="CloseTEO">Close TEO</MudButton>
+                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="OpenCloseTEODialog">Close TEO</MudButton>
                     }
 
                     @if (CanReOpenTeo())
@@ -395,6 +395,11 @@
                 </MudItem>
 			</div>
         </MudGrid>
+
+        <FinalDispostionNotesPopup @bind-Open="finalDispostionDialogOpen"
+                                   @bind-Value="Value.FinalDispositionNotes"
+                                   CloseTEO="CloseTEO" 
+                                   DummyFormForValidation=@Value/>
     </EditForm>
 </div>
 
@@ -431,6 +436,7 @@
         </div>
     </BodyContentTemplate>
 </DxPopup>
+
 
 <style>
     .modal-button {
@@ -745,6 +751,7 @@
     private bool isUserPreparer = true;
     private bool isApproverPopupVisible = false;
     private bool showReOpenPopup = false;
+    private bool finalDispostionDialogOpen = false;
     private bool isApproverChangesBeingCanceled = false;
     private bool isSubmitting = false;
     private bool Editable => (isUserPreparer || userNew.IsAdmin ) && !Value.Approvals.Any(x => x.ReactionDate is not null);
@@ -869,6 +876,7 @@
             return true;
         return false;
     }
+    private void OpenCloseTEODialog() => finalDispostionDialogOpen = true;
 
     private async Task CloseTEO()
     {
