@@ -135,7 +135,7 @@ namespace TEO.Modules
 
         public List<Approval> UpdateApproval(List<Approval> approvals, User user, string reaction)
         {
-            Approval? currentApproval = approvals.Where(x => x.Approver == user.Employee?.Id).FirstOrDefault();
+            Approval? currentApproval = approvals.Where(x => x.Approver == user.Employee?.Id && x.Reaction == "").FirstOrDefault();
 
             if(currentApproval is not null)
             {
