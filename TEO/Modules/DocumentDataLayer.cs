@@ -45,6 +45,9 @@ namespace TEO.Modules
                     case Statuses.IN_PROGRESS:
                         UpdateApproval(elsaDocument.Approvals, user, Statuses.APPROVED);
                         break;
+                    case Statuses.REJECTED:
+						UpdateApproval(elsaDocument.Approvals, user, Statuses.APPROVED);
+						break;
                 }
             }
             else
