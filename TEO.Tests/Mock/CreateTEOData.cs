@@ -54,7 +54,7 @@ internal static class CreateTEOData
 			EngineeringApprover = 9,
 			ProductionApprover = 10,
 			QualityApprover = 11,
-			RAndDApprover = 12,
+			RAndDApprover = 12
 		};
 	}
 
@@ -93,7 +93,8 @@ internal static class CreateTEOData
             FullName = "Fake Fakerson",
             SamaccountName = "FFakerson",
 			Id = 9,
-			SiteId = 42
+			SiteId = 42,
+			Email = "ffakerson@fakemail.com"
         };
     }
 
@@ -104,7 +105,38 @@ internal static class CreateTEOData
             FullName = "Not Realerson",
             SamaccountName = "NRealerson",
             Id = 10,
-            SiteId = 42
+            SiteId = 42,
+			Email = "nrealerson@fakemail.com"
         };
     }
+	public static CmEmployeeMaster CreateUserObject3()
+	{
+		return new()
+		{
+			FullName = "Jimmy Nonames",
+			SamaccountName = "JNonames",
+			Id = 11,
+			SiteId = 42,
+			Email = "jnonames@fakemail.com"
+		};
+	}
+	public static TEOForm CreateRejectedTEOWithApprovals(int id, List<Approval> approvals, Guid? gkey = null, string? comments = null)
+	{
+		return new()
+		{
+			Id = id,
+			Gkey = gkey ?? Guid.NewGuid(),
+			TeoNumber = id,
+			Comments = comments ?? "I am a comment",
+			StartDate = DateTime.UtcNow,
+			EngineeringApprover = 9,
+			ProductionApprover = 10,
+			QualityApprover = 11,
+			RAndDApprover = 12,
+			Approvals = approvals,
+			Status = "Rejected"
+			
+			
+		};
+	}
 }

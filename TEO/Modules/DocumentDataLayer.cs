@@ -46,8 +46,8 @@ namespace TEO.Modules
                         UpdateApproval(elsaDocument.Approvals, user, Statuses.APPROVED);
                         break;
                     case Statuses.REJECTED:
-						UpdateApproval(elsaDocument.Approvals, user, Statuses.APPROVED);
-						break;
+                        UpdateApproval(elsaDocument.Approvals, user, Statuses.APPROVED);
+                        break;
                 }
             }
             else
