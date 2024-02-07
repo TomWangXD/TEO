@@ -202,5 +202,41 @@ public class ApprovalTests
         Assert.AreEqual(approvals[1].Reaction, "Approved");
         Assert.AreEqual(approvals[2].Reaction, "Approved");
     }
+	[SupportedOSPlatform("windows")]
+	[TestMethod]
+	public async Task ProductionUserCanApproveWhenBothOtherUsersRejectTest()
+	{
+		Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
+
+		TEOForm dataset = CreateTEOData.CreateTEO(1,testGuid);
+		User user1 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object, StubAuthenticationStateProvider.Object)
+		{
+			Employee = CreateTEOData.CreateUserObject()
+		};
+
+		User user2 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object, StubAuthenticationStateProvider.Object)
+		{
+			Employee = CreateTEOData.CreateUserObject2()
+		};
+
+		User user3 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object, StubAuthenticationStateProvider.Object)
+		{
+			Employee = CreateTEOData.CreateUserObject3()
+		};
+		DocumentDataLayer documentDataLayer = new(StubTEORepository.Object, StubEmployeeRepository.Object, StubApproverRepository.Object, StubApprovalRepository.Object, StubSiteRepository.Object, StubConfiguration.Object, StubLogger.Object, StubTEOFormElsaLong.Object);
+		List<Approval> approvals = await documentDataLayer.SetNewApprovals(dataset);
+
+		approvals = documentDataLayer.UpdateApproval(approvals, user1, "Rejected");
+	
+		approvals = documentDataLayer.UpdateApproval(approvals, user3, "Rejected");
+
+		dataset = CreateTEOData.CreateRejectedTEOWithApprovals(1, approvals, testGuid);
+
+		Task<TEOForm> formData = documentDataLayer.Approve(dataset, user2, "Approved");
+		Assert.AreEqual(formData.Result.Status, "Rejected");
+        Assert.AreEqual(formData.Result.Approvals[0].Reaction, "Rejected");
+		Assert.AreEqual(formData.Result.Approvals[1].Reaction, "Approved");
+		Assert.AreEqual(formData.Result.Approvals[2].Reaction, "Rejected");
+	}
 }
 
