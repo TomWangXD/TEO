@@ -45,6 +45,9 @@ namespace TEO.Modules
                     case Statuses.IN_PROGRESS:
                         UpdateApproval(elsaDocument.Approvals, user, Statuses.APPROVED);
                         break;
+                    case Statuses.REJECTED:
+                        UpdateApproval(elsaDocument.Approvals, user, Statuses.APPROVED);
+                        break;
                 }
             }
             else
@@ -132,7 +135,7 @@ namespace TEO.Modules
 
         public List<Approval> UpdateApproval(List<Approval> approvals, User user, string reaction)
         {
-            Approval? currentApproval = approvals.Where(x => x.Approver == user.Employee?.Id).FirstOrDefault();
+            Approval? currentApproval = approvals.Where(x => x.Approver == user.Employee?.Id && x.Reaction == "").FirstOrDefault();
 
             if(currentApproval is not null)
             {

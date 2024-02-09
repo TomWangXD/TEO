@@ -91,7 +91,8 @@
             <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
                 <MudDatePicker Label="Start Date"
                                Disabled=@(!Editable)
-                @bind-Date="@StartDate"
+                               Date="@StartDate"
+                               DateChanged="StartDateModified"
                                DateFormat="dd MMM yyyy"
                                Margin="Margin.Dense"
                                Variant="Variant.Outlined"
@@ -488,12 +489,19 @@
             if (Value.StartDate != value)
             {
                 Value.StartDate = value ?? DateTime.UtcNow;
-            }
-            if (ExpirationDate is null && Value.StartDate != DateTime.MinValue)
-            {
-                ExpirationDate = Value.StartDate.AddDays(90);
+                if(UserEdited && Value.StartDate != DateTime.MinValue)
+                {
+                    ExpirationDate = Value.StartDate.AddDays(90);
+                    UserEdited = false; 
+                }
             }
         }
+    }
+    private bool UserEdited = false; 
+    private void StartDateModified(DateTime? value)
+    {
+        UserEdited = true;
+        StartDate = value;
     }
 
     [Required]
@@ -887,7 +895,7 @@
             //Cancel expiration emails and Send Cancel Emails
             elsaReminders.Init(Value);
             await elsaReminders.CancelReminderEmails();
-            await elsaReminders.SendCancelEmail();
+            await elsaReminders.SendClosedEmail();
         }
     }
 
