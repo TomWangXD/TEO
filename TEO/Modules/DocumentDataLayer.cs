@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using TEO.DataTransferObjects;
 
 namespace TEO.Modules
 {
@@ -52,7 +53,7 @@ namespace TEO.Modules
             }
             else
             {
-                elsaDocument.Status = Statuses.REJECTED;
+                elsaDocument.Status = Statuses.REJECTED; 
                 elsaDocument.CreatedByEmail = await GetIndividualEmail(elsaDocument.CreatedBy);
                 UpdateApproval(elsaDocument.Approvals, user, Statuses.REJECTED);
             }
@@ -176,7 +177,17 @@ namespace TEO.Modules
 
         public async Task SaveNewApproverAndNotify(TEOForm Value, string newApproverStep)
         {
-            Approval? approval = Value.Approvals.Where(x => x.Step == newApproverStep).FirstOrDefault() ?? throw new Exception("Approval not found");
+            Approval? approval = Value.Approvals.Where(x => x.Step == newApproverStep).FirstOrDefault();
+            if(approval is null)
+            {
+                approval = new()
+                {
+                    TEOId = Value.Id,
+                    Step = newApproverStep,
+
+                };
+                Value.Approvals.Add(approval);
+            }
             switch(newApproverStep)
             {
                 case ApprovalSteps.ENGINEERING:
@@ -245,7 +256,7 @@ namespace TEO.Modules
             TEOForm newDocument = document;
             newDocument.Id = 0;
             newDocument.Gkey = Guid.Empty;
-            newDocument.Approvals = newDocument.Approvals.Select(x => { x.Reaction = string.Empty; x.ReactionDate = null; x.Id = 0; return x; }).ToList(); // Clear reaction, reaction date, set Id to 0 for save
+            newDocument.Approvals = newDocument.Approvals.Select(x => { x.Approver = 0; x.Reaction = string.Empty; x.ReactionDate = null; x.Id = 0; return x; }).ToList(); // Clear reaction, reaction date, set Id to 0 for save
             newDocument.Attachments = newDocument.Attachments.Select(x => { x.Id = 0; return x; }).ToList(); // Set Id to 0 for save
             newDocument.Status = Statuses.SUBMITTED;
             newDocument.CreatedDate = DateTime.UtcNow;
@@ -254,10 +265,7 @@ namespace TEO.Modules
 
             newDocument = await _teoRepository.Create(newDocument);
 
-            ElsaDocument elsaDocument = new(newDocument, _siteRepository);
-            elsaDocument.ApproverEmails = await GetEmailList(document);
-
-            return await UpdateObjectStatus(elsaDocument);
+            return newDocument;
         }
 
     }
