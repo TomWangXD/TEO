@@ -53,7 +53,7 @@ namespace TEO.Modules
             }
             else
             {
-                elsaDocument.Status = Statuses.REJECTED;
+                elsaDocument.Status = Statuses.REJECTED; 
                 elsaDocument.CreatedByEmail = await GetIndividualEmail(elsaDocument.CreatedBy);
                 UpdateApproval(elsaDocument.Approvals, user, Statuses.REJECTED);
             }
