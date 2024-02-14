@@ -746,16 +746,32 @@
                 isUserApprover = Value.Approvals.Any(x => x.Approver == user.Employee?.Id && x.ReactionDate == null);
                 isUserPreparer = Value.PreparedBy == user.Employee?.Id;
                 Value.Attachments = Value.Attachments.Select(x => new TEO.EFModels.Attachment(x, jsRuntime)).ToList();
-                if(Value.Status.Equals(Statuses.SUBMITTED))
+                if (Value.Status.Equals(Statuses.SUBMITTED) && Value.Approvals is not null && Value.Approvals.Count > 0)
                 {
-                    RAndDApprover = null;
-                    QualityApprover = null;
-                    ProductionApprover = null;
-                    EngineeringApprover = null;
-                    Value.RAndDApprover = null;
-                    Value.QualityApprover = null;
-                    Value.ProductionApprover = null;
-                    Value.EngineeringApprover = null;
+                    bool ClearEngineering = Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING && x.Approver == 0).Any();
+                    bool ClearQuality = Value.Approvals.Where(x => x.Step == ApprovalSteps.QUALITY && x.Approver == 0).Any();
+                    bool ClearProduction = Value.Approvals.Where(x => x.Step == ApprovalSteps.PRODUCTION && x.Approver == 0).Any();
+                    bool ClearRnD = Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D && x.Approver == 0).Any();
+                    if(ClearEngineering)
+                    {
+                        EngineeringApprover = null;
+                        Value.EngineeringApprover = null;
+                    }
+                    if (ClearQuality)
+                    {
+                        QualityApprover = null;
+                        Value.QualityApprover = null;
+                    }
+                    if(ClearProduction)
+                    {
+                        ProductionApprover = null;
+                        Value.ProductionApprover = null;
+                    }
+                    if (ClearRnD)
+                    {
+                        RAndDApprover = null;
+                        Value.RAndDApprover = null;
+                    }
                 }
             }
         }
