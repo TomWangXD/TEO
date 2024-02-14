@@ -32,7 +32,10 @@ namespace TEO.Models.Attributes
                 if (refVal is not null)
                 {
                     DateTime refValue = refVal ?? DateTime.UtcNow;
-                    if (newValue <= refValue.AddDays(Days))
+                    TimeSpan ts = new TimeSpan(23, 59, 59);
+                    DateTime refValeuPlusNinty = refValue.AddDays(Days);
+                    refValeuPlusNinty = refValeuPlusNinty.Date + ts;
+                    if (newValue <= refValeuPlusNinty)
                     {
                         return ValidationResult.Success;
                     }
@@ -43,7 +46,7 @@ namespace TEO.Models.Attributes
             }
             catch
             {
-                return new ValidationResult($"Unable to validate {validationContext.DisplayName}.", new[] { validationContext.MemberName ?? string.Empty });
+                return new ValidationResult($"Unable to validate {validationContext.DisplayName}.", new[] { validationContext.DisplayName ?? string.Empty });
             }
         }
     }

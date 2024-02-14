@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using TEO.DataTransferObjects;
 
 namespace TEO.Modules
 {
@@ -176,7 +177,17 @@ namespace TEO.Modules
 
         public async Task SaveNewApproverAndNotify(TEOForm Value, string newApproverStep)
         {
-            Approval? approval = Value.Approvals.Where(x => x.Step == newApproverStep).FirstOrDefault() ?? throw new Exception("Approval not found");
+            Approval? approval = Value.Approvals.Where(x => x.Step == newApproverStep).FirstOrDefault();
+            if(approval is null)
+            {
+                approval = new()
+                {
+                    TEOId = Value.Id,
+                    Step = newApproverStep,
+
+                };
+                Value.Approvals.Add(approval);
+            }
             switch(newApproverStep)
             {
                 case ApprovalSteps.ENGINEERING:
@@ -251,13 +262,18 @@ namespace TEO.Modules
             newDocument.CreatedDate = DateTime.UtcNow;
             newDocument.ModifiedDate = DateTime.UtcNow;
             newDocument.ModifiedBy = user.Employee?.Id;
+            //newDocument.RAndDApprover = null;
+            //newDocument.QualityApprover = null;
+            //newDocument.ProductionApprover = null;
+            //newDocument.EngineeringApprover = null;
 
             newDocument = await _teoRepository.Create(newDocument);
 
-            ElsaDocument elsaDocument = new(newDocument, _siteRepository);
-            elsaDocument.ApproverEmails = await GetEmailList(document);
+            //ElsaDocument elsaDocument = new(newDocument, _siteRepository);
+            //elsaDocument.ApproverEmails = await GetEmailList(document);
+            //await UpdateObjectStatus(elsaDocument);
 
-            return await UpdateObjectStatus(elsaDocument);
+            return newDocument;
         }
 
     }

@@ -24,9 +24,10 @@
 @inject TEORepository teoRepository
 
 <div class="-print-form-container">
-    <EditForm
+    <EditForm 
               OnValidSubmit="Submit"
-                EditContext="@formContext">
+                EditContext="@formContext"
+                >
         <DataAnnotationsValidator />
         <MudGrid>
             <MudItem Class="teo-header" xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
@@ -345,13 +346,17 @@
             <div class="hide-on-print">
                 <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
 
-                    @if (Value.Status == Statuses.NEW || isUserApprover)
+                    @if (Value.Status == Statuses.NEW || Value.Status == Statuses.SUBMITTED || isUserApprover)
                     {
                         <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(isSubmitting)>
                             @if (isSubmitting)
                             {
                                 <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
                                 <MudText Class="ms-2">Submitting... </MudText>
+                            }
+                            else if (Value.Status == Statuses.SUBMITTED && Value.Id != 0)
+                            {
+                                <MudText>Submit Re-Opened TEO</MudText>
                             }
                             else
                             {
@@ -375,7 +380,7 @@
                     {
                         <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="ShowReOpenPopupAndGetResult">RE-OPEN</MudButton>
                     }
-                    @if(Editable && Value.Status != Statuses.NEW)
+                    @if (Editable && Value.Status != Statuses.NEW && !(Value.Status == Statuses.SUBMITTED && Value.Id != 0))
                     {
                         <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="SaveChanges" >
                             @if (isSubmitting)
@@ -405,13 +410,13 @@
 </div>
 
 <DxPopup Visible="@isApproverPopupVisible"
-         HeaderText="Warning"
+         HeaderText="Updating Approver"
          Closed="CancelApproverChanges">
     <BodyContentTemplate Context="popupCtx">
-        <p>Caution: Making these changes will alter the originally selected approver, and will notify the newly selected approver. Do you wish to proceed?</p>
+        <p>Caution: Making this change will alter the TEO and will immediately notify the selected approver. Do you wish to proceed?</p>
         <div class="modal-button">
-            <DxButton SizeMode="SizeMode.Large" Click="ExecuteApproverChanges">Proceed</DxButton>
-            <DxButton SizeMode="SizeMode.Large" Click="CancelApproverChanges">Cancel</DxButton>
+            <DxButton SizeMode="SizeMode.Large" Click="ExecuteApproverChanges" Enabled="@(!isSubmitting)">Proceed</DxButton>
+            <DxButton SizeMode="SizeMode.Large" Click="CancelApproverChanges" RenderStyleMode="@ButtonRenderStyleMode.Outline">Cancel</DxButton>
         </div>
     </BodyContentTemplate>
 </DxPopup>
@@ -461,6 +466,7 @@
             {
                 _value = value;
                 ValueChanged.InvokeAsync(_value);
+                formContext = new EditContext(Value);
             }
         }
     }
@@ -740,6 +746,17 @@
                 isUserApprover = Value.Approvals.Any(x => x.Approver == user.Employee?.Id && x.ReactionDate == null);
                 isUserPreparer = Value.PreparedBy == user.Employee?.Id;
                 Value.Attachments = Value.Attachments.Select(x => new TEO.EFModels.Attachment(x, jsRuntime)).ToList();
+                if(Value.Status.Equals(Statuses.SUBMITTED))
+                {
+                    RAndDApprover = null;
+                    QualityApprover = null;
+                    ProductionApprover = null;
+                    EngineeringApprover = null;
+                    Value.RAndDApprover = null;
+                    Value.QualityApprover = null;
+                    Value.ProductionApprover = null;
+                    Value.EngineeringApprover = null;
+                }
             }
         }
         catch (Exception ex)
@@ -978,12 +995,13 @@
         Value.EngineeringApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING).Select(y => y.Approver).First();
         Value.ProductionApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.PRODUCTION).Select(y => y.Approver).First();
         Value.QualityApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.QUALITY).Select(y => y.Approver).First();
-        if (Value.RAndDApprover != 0)
+        if (Value.RAndDApprover is not null && Value.RAndDApprover != 0)
         {
             Value.RAndDApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D).Select(y => y.Approver).First();
         }
 
         isApproverPopupVisible = false;
+        isApproverChangesBeingCanceled = false;
     }
 
     public async Task ExecuteApproverChanges()
@@ -991,6 +1009,7 @@
         try
         {
             isApproverPopupVisible = false;
+            isSubmitting = true;
 
             snackbar.Add("Notifying approver and saving changes...");
             DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
@@ -1002,6 +1021,8 @@
         {
             logger.LogError(ex.ToString());
         }
+        isApproverPopupVisible = false;
+        isSubmitting = false;
     }
 
     public async Task AutoSave(byte[] data, string type)
