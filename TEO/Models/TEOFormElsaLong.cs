@@ -23,11 +23,6 @@ namespace TEO.Models
             _config = config;
             _navMan = navMan;
         }
-        [JsonConstructor]
-        public TEOFormElsaLong(object thing)
-        {
-
-        }
         public string Site { get; set; } = string.Empty;
         public string PreparerEmail { get; set; } = string.Empty;
         public string SevenDaysBefore => ExpirationDate.AddDays(-7).ToString("u").Replace(" ", "T");

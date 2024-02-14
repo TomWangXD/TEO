@@ -262,16 +262,8 @@ namespace TEO.Modules
             newDocument.CreatedDate = DateTime.UtcNow;
             newDocument.ModifiedDate = DateTime.UtcNow;
             newDocument.ModifiedBy = user.Employee?.Id;
-            //newDocument.RAndDApprover = null;
-            //newDocument.QualityApprover = null;
-            //newDocument.ProductionApprover = null;
-            //newDocument.EngineeringApprover = null;
 
             newDocument = await _teoRepository.Create(newDocument);
-
-            //ElsaDocument elsaDocument = new(newDocument, _siteRepository);
-            //elsaDocument.ApproverEmails = await GetEmailList(document);
-            //await UpdateObjectStatus(elsaDocument);
 
             return newDocument;
         }
