@@ -2,11 +2,14 @@
 <MudDialog @bind-IsVisible="Open" Options="dialogOptions">
     <TitleContent>
         <MudText Typo="Typo.h6">
-            <MudIcon Icon="@Icons.Material.Filled.Edit" Class="mr-3" /> 
             Close TEO
         </MudText>
     </TitleContent>
     <DialogContent>
+
+        <MudText Typo="Typo.body2">Are you sure you want to close this TEO?</MudText>
+        <MudText Typo="Typo.subtitle2">This action can not be undone. </MudText>
+        <MudText Typo="Typo.body2" Class="pt-4">This will alert the preparer that this action has been taken.</MudText>
         <MudTextField @bind-Value="@Value"
                       Label="Final Disposition Notes"
                       Variant="Variant.Outlined"
@@ -20,7 +23,18 @@
                       For="@(() => DummyFormForValidation.FinalDispositionNotes)" />
     </DialogContent>
     <DialogActions>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CloseTEODummy" Class="px-8">Close TEO</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CloseTEODummy" Class="px-8">
+
+            @if (pending)
+            {
+                <MudProgressCircular Color="Color.Default" Size="Size.Small" Indeterminate="true" />
+                <MudText>Closing TEO...</MudText>
+            }
+            else
+            {
+                <MudText>Close TEO</MudText>
+            }
+        </MudButton>
         <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="CloseDialog" Class="px-8">Cancel</MudButton>
     </DialogActions>
 </MudDialog>
@@ -76,13 +90,18 @@
     [Parameter]
     public EventCallback CloseTEO { get; set; }
 
+    private bool pending = false;
+
     private void CloseTEODummy()
     {
+        pending = true;
         if (!string.IsNullOrWhiteSpace(Value))
         {
             CloseTEO.InvokeAsync();
             CloseDialog();
         }
+
+        pending = false;
     }
     private  void CloseDialog() => Open = false;
 }
