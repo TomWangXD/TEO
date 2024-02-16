@@ -443,6 +443,7 @@
     </BodyContentTemplate>
 </DxPopup>
 
+<CloseTeo CloseCall="CloseTEO" @bind-Open="@CloseDialogOpen"/>
 
 <style>
     .modal-button {
@@ -881,6 +882,8 @@
 
             snackbar.Add("Form submitted Successfully!", Severity.Success);
             navigationManager.NavigateTo(string.Empty);
+
+            isSubmitting = false;
         }
         catch (Exception ex)
         {
@@ -913,6 +916,8 @@
     }
     private void OpenCloseTEODialog() => finalDispostionDialogOpen = true;
 
+    private bool CloseDialogOpen = false;
+    private void ToggleCloseDialog() => CloseDialogOpen = !CloseDialogOpen;
     private async Task CloseTEO()
     {
         bool isAdmin = userNew.IsAdmin;
@@ -930,6 +935,8 @@
             await elsaReminders.CancelReminderEmails();
             await elsaReminders.SendClosedEmail();
         }
+        snackbar.Add("TEO has been closed.", Severity.Success);
+        navigationManager.NavigateTo(string.Empty);
     }
 
     private bool CanReOpenTeo() => (isUserPreparer || userNew.IsAdmin)
@@ -948,6 +955,9 @@
 
             snackbar.Add("TEO Re-Opened", Severity.Info);
             showReOpenPopup = false;
+            
+
+            isSubmitting = false;
 
             string basePath = navigationManager.BaseUri;
             string formPath = "form/";
@@ -1136,4 +1146,5 @@
         }
         base.OnInitializedAsync();
     }
+
 }
