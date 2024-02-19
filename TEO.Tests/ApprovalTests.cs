@@ -154,7 +154,7 @@ public class ApprovalTests
         Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
 
         TEOForm dataset = CreateTEOData.CreateTEO(1, testGuid);
-        User user = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object, StubAuthenticationStateProvider.Object)
+        User user = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
         {
             Employee = CreateTEOData.CreateUserObject()
         };
@@ -173,12 +173,12 @@ public class ApprovalTests
         Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
 
         TEOForm dataset = CreateTEOData.CreateDuplicateUserTEO(1, testGuid);
-        User user1 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object, StubAuthenticationStateProvider.Object)
+        User user1 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
         {
             Employee = CreateTEOData.CreateUserObject()
         };
 
-        User user2 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object, StubAuthenticationStateProvider.Object)
+        User user2 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
         {
             Employee = CreateTEOData.CreateUserObject2()
         };
@@ -209,17 +209,17 @@ public class ApprovalTests
 		Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
 
 		TEOForm dataset = CreateTEOData.CreateTEO(1,testGuid);
-		User user1 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object, StubAuthenticationStateProvider.Object)
+		User user1 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
 		{
 			Employee = CreateTEOData.CreateUserObject()
 		};
 
-		User user2 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object, StubAuthenticationStateProvider.Object)
+		User user2 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
 		{
 			Employee = CreateTEOData.CreateUserObject2()
 		};
 
-		User user3 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object, StubAuthenticationStateProvider.Object)
+		User user3 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
 		{
 			Employee = CreateTEOData.CreateUserObject3()
 		};
