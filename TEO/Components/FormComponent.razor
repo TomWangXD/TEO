@@ -24,8 +24,10 @@
 @inject TEORepository teoRepository
 
 <div class="-print-form-container">
-    <EditForm Model="@Value"
-              OnValidSubmit="Submit">
+    <EditForm 
+              OnValidSubmit="Submit"
+                EditContext="@formContext"
+                >
         <DataAnnotationsValidator />
         <MudGrid>
             <MudItem Class="teo-header" xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
@@ -90,7 +92,8 @@
             <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
                 <MudDatePicker Label="Start Date"
                                Disabled=@(!Editable)
-                @bind-Date="@StartDate"
+                               Date="@StartDate"
+                               DateChanged="StartDateModified"
                                DateFormat="dd MMM yyyy"
                                Margin="Margin.Dense"
                                Variant="Variant.Outlined"
@@ -131,9 +134,10 @@
                             DocumentFormat="DOC_FORMAT"
                             CssClass="w-100 rich-text"
                             ReadOnly=@(!Editable)
+                            CustomizeToolbar=ToggleNewButton
                             BarMode="BarMode.Toolbar" 
                             DocumentContent="Value.Title"
-                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.Title)))"/>
             </MudItem>
 
@@ -145,10 +149,11 @@
                             DocumentFormat="DOC_FORMAT"
                             CssClass="w-100 rich-text"
                             ReadOnly=@(!Editable)
+                            CustomizeToolbar=ToggleNewButton
                             BarMode="BarMode.Toolbar"
-                             DocumentContent="Value.OrderDescription"
-                             AutoSaveTimeout="TimeSpan.FromSeconds(10)"
-                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.OrderDescription)))" />
+                            DocumentContent="Value.OrderDescription"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
+                            DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.OrderDescription)))" />
             </MudItem>
 
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
@@ -160,8 +165,9 @@
                             CssClass="w-100 rich-text"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
+                            CustomizeToolbar=ToggleNewButton
                             DocumentContent="Value.EvaluationProtocol"
-                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.EvaluationProtocol)))"/>
             </MudItem>
 
@@ -174,8 +180,9 @@
                             CssClass="w-100 rich-text"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
+                            CustomizeToolbar=ToggleNewButton
                             DocumentContent="Value.PassFailCriteria"
-                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.PassFailCriteria)))"/>
             </MudItem>
 
@@ -188,9 +195,10 @@
                             ViewType="ViewType.Simple"
                             DocumentFormat="DOC_FORMAT"
                             CssClass="w-100 rich-text"
+                             CustomizeToolbar=ToggleNewButton
                             ReadOnly=@(!Editable)
                             DocumentContent="Value.ResultantMaterialHandlingInstructions"
-                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.ResultantMaterialHandlingInstructions)))"
                             BarMode="BarMode.Toolbar" />
             </MudItem>
@@ -235,32 +243,38 @@
                 <MudText Class="align-self-center">R&D Signature @(Value.RAndDSignatureNeeded ? "Needed": "Not Needed")</MudText>
             </MudItem>
 
-             <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
-                 <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.ENGINEERING" Label="Engineering" @bind-Employees="@EngineeringApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.ENGINEERING)) />
-                 <ValidationMessage For="() => Value.EngineeringApprover" />
-                @if(HasApproved(EngineeringApprover))
-                {
-                    <h5 class="approved-msg">Approved</h5>
-                }
+                <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
+                    <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.ENGINEERING" Label="Engineering" @bind-Employees="@EngineeringApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.ENGINEERING)) />
+                    <ValidationMessage For="() => Value.EngineeringApprover" />
+                    @{
+                        if (!string.IsNullOrEmpty(EngineeringReaction))
+                        {
+                            <h5 class="approved-msg">@EngineeringReaction</h5>
+                        }
+                    }
             </MudItem>
 
-             <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
-                <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.PRODUCTION" Label="Production" @bind-Employees="@ProductionApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.PRODUCTION))/>
+            <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
+                <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.PRODUCTION" Label="Production" @bind-Employees="@ProductionApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.PRODUCTION)) />
                 <ValidationMessage For="() => Value.ProductionApprover" />
-                @if (HasApproved(ProductionApprover))
-                {
-                    <h5 class="approved-msg">Approved</h5>
+                @{
+                    if (!string.IsNullOrEmpty(ProductionReaction))
+                    {
+                        <h5 class="approved-msg">@ProductionReaction</h5>
+                    }
                 }
             </MudItem>
 
-            @if(Value.RAndDSignatureNeeded)
+            @if (Value.RAndDSignatureNeeded)
             {
                 <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
                     <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.R_AND_D" Label="R & D" @bind-Employees="@RAndDApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.R_AND_D)) />
                     <ValidationMessage For="() => Value.RAndDApprover" />
-                    @if(HasApproved(RAndDApprover))
-                    {
-                        <h5 class="approved-msg">Approved</h5>
+                    @{
+                        if (!string.IsNullOrEmpty(RAndDReaction))
+                        {
+                            <h5 class="approved-msg">@RAndDReaction</h5>
+                        }
                     }
                 </MudItem>
             }
@@ -268,11 +282,12 @@
             <MudItem Class="hide-on-print" xs="3" sm="3" md="3" lg="3" xl="3" xxl="3">
                 <ApproverPicker SiteId="Value.SiteId" Step="@ApprovalSteps.QUALITY" Label="Quality" @bind-Employees="@QualityApprover" ReadOnly=@(!CanApproverEdit(ApprovalSteps.QUALITY)) />
                 <ValidationMessage For="() => Value.QualityApprover" />
-                    @if(HasApproved(QualityApprover))
+                @{
+                    if (!string.IsNullOrEmpty(QualityReaction))
                     {
-                        <h5 class="approved-msg">Approved</h5>
+                        <h5 class="approved-msg">@QualityReaction</h5>
                     }
-                
+                }
             </MudItem>
 
              @if(Value.Approvals.Count > 0)
@@ -331,13 +346,17 @@
             <div class="hide-on-print">
                 <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12">
 
-                    @if (Value.Status == Statuses.NEW || isUserApprover)
+                    @if (Value.Status == Statuses.NEW || Value.Status == Statuses.SUBMITTED || isUserApprover)
                     {
                         <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled=@(isSubmitting)>
                             @if (isSubmitting)
                             {
                                 <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
                                 <MudText Class="ms-2">Submitting... </MudText>
+                            }
+                            else if (Value.Status == Statuses.SUBMITTED && Value.Id != 0)
+                            {
+                                <MudText>Submit Re-Opened TEO</MudText>
                             }
                             else
                             {
@@ -354,16 +373,16 @@
                     <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
                     @if (CanCloseTeo())
                     {
-                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="ToggleCloseDialog">Close TEO</MudButton>
+                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="OpenCloseTEODialog">Close TEO</MudButton>
                     }
 
                     @if (CanReOpenTeo())
                     {
                         <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="ShowReOpenPopupAndGetResult">RE-OPEN</MudButton>
                     }
-                    @if(Editable && Value.Status != Statuses.NEW)
+                    @if (Editable && Value.Status != Statuses.NEW && !(Value.Status == Statuses.SUBMITTED && Value.Id != 0))
                     {
-                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="SaveChanges">
+                        <MudButton Class="ml-1" Variant="Variant.Outlined" Color="Color.Primary" OnClick="SaveChanges" >
                             @if (isSubmitting)
                             {
                                 <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
@@ -382,17 +401,22 @@
                 </MudItem>
 			</div>
         </MudGrid>
+
+        <FinalDispostionNotesPopup @bind-Open="finalDispostionDialogOpen"
+                                   @bind-Value="Value.FinalDispositionNotes"
+                                   CloseTEO="CloseTEO" 
+                                   DummyFormForValidation=@Value/>
     </EditForm>
 </div>
 
 <DxPopup Visible="@isApproverPopupVisible"
-         HeaderText="Warning"
+         HeaderText="Updating Approver"
          Closed="CancelApproverChanges">
     <BodyContentTemplate Context="popupCtx">
-        <p>Caution: Making these changes will alter the originally selected approver, and will notify the newly selected approver. Do you wish to proceed?</p>
+        <p>Caution: Making this change will alter the TEO and will immediately notify the selected approver. Do you wish to proceed?</p>
         <div class="modal-button">
-            <DxButton SizeMode="SizeMode.Large" Click="ExecuteApproverChanges">Proceed</DxButton>
-            <DxButton SizeMode="SizeMode.Large" Click="CancelApproverChanges">Cancel</DxButton>
+            <DxButton SizeMode="SizeMode.Large" Click="ExecuteApproverChanges" Enabled="@(!isSubmitting)">Proceed</DxButton>
+            <DxButton SizeMode="SizeMode.Large" Click="CancelApproverChanges" RenderStyleMode="@ButtonRenderStyleMode.Outline">Cancel</DxButton>
         </div>
     </BodyContentTemplate>
 </DxPopup>
@@ -443,6 +467,7 @@
             {
                 _value = value;
                 ValueChanged.InvokeAsync(_value);
+                formContext = new EditContext(Value);
             }
         }
     }
@@ -471,12 +496,19 @@
             if (Value.StartDate != value)
             {
                 Value.StartDate = value ?? DateTime.UtcNow;
-            }
-            if (ExpirationDate is null && Value.StartDate != DateTime.MinValue)
-            {
-                ExpirationDate = Value.StartDate.AddDays(90);
+                if(UserEdited && Value.StartDate != DateTime.MinValue)
+                {
+                    ExpirationDate = Value.StartDate.AddDays(90);
+                    UserEdited = false; 
+                }
             }
         }
+    }
+    private bool UserEdited = false; 
+    private void StartDateModified(DateTime? value)
+    {
+        UserEdited = true;
+        StartDate = value;
     }
 
     [Required]
@@ -715,6 +747,33 @@
                 isUserApprover = Value.Approvals.Any(x => x.Approver == user.Employee?.Id && x.ReactionDate == null);
                 isUserPreparer = Value.PreparedBy == user.Employee?.Id;
                 Value.Attachments = Value.Attachments.Select(x => new TEO.EFModels.Attachment(x, jsRuntime)).ToList();
+                if (Value.Status.Equals(Statuses.SUBMITTED) && Value.Approvals is not null && Value.Approvals.Count > 0)
+                {
+                    bool ClearEngineering = Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING && x.Approver == 0).Any();
+                    bool ClearQuality = Value.Approvals.Where(x => x.Step == ApprovalSteps.QUALITY && x.Approver == 0).Any();
+                    bool ClearProduction = Value.Approvals.Where(x => x.Step == ApprovalSteps.PRODUCTION && x.Approver == 0).Any();
+                    bool ClearRnD = Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D && x.Approver == 0).Any();
+                    if(ClearEngineering)
+                    {
+                        EngineeringApprover = null;
+                        Value.EngineeringApprover = null;
+                    }
+                    if (ClearQuality)
+                    {
+                        QualityApprover = null;
+                        Value.QualityApprover = null;
+                    }
+                    if(ClearProduction)
+                    {
+                        ProductionApprover = null;
+                        Value.ProductionApprover = null;
+                    }
+                    if (ClearRnD)
+                    {
+                        RAndDApprover = null;
+                        Value.RAndDApprover = null;
+                    }
+                }
             }
         }
         catch (Exception ex)
@@ -727,12 +786,18 @@
     private bool isUserPreparer = true;
     private bool isApproverPopupVisible = false;
     private bool showReOpenPopup = false;
+    private bool finalDispostionDialogOpen = false;
     private bool isApproverChangesBeingCanceled = false;
     private bool isSubmitting = false;
+    private EditContext formContext;
     private bool Editable => (isUserPreparer || userNew.IsAdmin ) && !Value.Approvals.Any(x => x.ReactionDate is not null);
 
     private string newApproverStep = string.Empty;
     private string TeoNum => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty;
+    private string EngineeringReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
+    private string ProductionReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.PRODUCTION).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
+    private string RAndDReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
+    private string QualityReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.QUALITY).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
 
     private DxRichEdit title;
     private DxRichEdit description;
@@ -849,6 +914,8 @@
             return true;
         return false;
     }
+    private void OpenCloseTEODialog() => finalDispostionDialogOpen = true;
+
     private bool CloseDialogOpen = false;
     private void ToggleCloseDialog() => CloseDialogOpen = !CloseDialogOpen;
     private async Task CloseTEO()
@@ -866,13 +933,16 @@
             //Cancel expiration emails and Send Cancel Emails
             elsaReminders.Init(Value);
             await elsaReminders.CancelReminderEmails();
-            await elsaReminders.SendCancelEmail();
+            await elsaReminders.SendClosedEmail();
         }
         snackbar.Add("TEO has been closed.", Severity.Success);
         navigationManager.NavigateTo(string.Empty);
     }
 
-    private bool CanReOpenTeo() => (isUserPreparer || userNew.IsAdmin) && (Value.Status == Statuses.EXPIRED || Value.Status == Statuses.CLOSED);
+    private bool CanReOpenTeo() => (isUserPreparer || userNew.IsAdmin)
+                                   && (Value.Status == Statuses.EXPIRED
+                                          || Value.Status == Statuses.CLOSED
+                                              || Value.Status == Statuses.REJECTED);
 
     private async Task ExecuteReOpen()
     {
@@ -951,12 +1021,13 @@
         Value.EngineeringApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING).Select(y => y.Approver).First();
         Value.ProductionApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.PRODUCTION).Select(y => y.Approver).First();
         Value.QualityApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.QUALITY).Select(y => y.Approver).First();
-        if (Value.RAndDApprover != 0)
+        if (Value.RAndDApprover is not null && Value.RAndDApprover != 0)
         {
             Value.RAndDApprover = Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D).Select(y => y.Approver).First();
         }
 
         isApproverPopupVisible = false;
+        isApproverChangesBeingCanceled = false;
     }
 
     public async Task ExecuteApproverChanges()
@@ -964,6 +1035,7 @@
         try
         {
             isApproverPopupVisible = false;
+            isSubmitting = true;
 
             snackbar.Add("Notifying approver and saving changes...");
             DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
@@ -975,6 +1047,8 @@
         {
             logger.LogError(ex.ToString());
         }
+        isApproverPopupVisible = false;
+        isSubmitting = false;
     }
 
     public async Task AutoSave(byte[] data, string type)
@@ -1004,19 +1078,6 @@
         }
     }
 
-    public bool HasApproved(List<CmEmployeeMaster> Approver)
-    {
-        if (Approver is not null && Approver.Count != 0)
-        {
-            Approval? approver = Value.Approvals.Where(x => x.Approver == Approver[0].Id).FirstOrDefault();
-            if (approver is not null)
-            {
-                return approver.ReactionDate != null;
-            }
-        }
-        return false;
-    }
-
     public void ClearForm()
     {
         Value = new() { Gkey = Guid.Empty };
@@ -1033,17 +1094,57 @@
         try
         {
             isSubmitting = true;
-            await teoRepository.Update(Value);
-            snackbar.Add("Form updated successfully", Severity.Success);
-            navigationManager.NavigateTo(string.Empty);
+            bool validForm = formContext?.Validate() ?? false;
+            if(validForm)
+            {
+                await teoRepository.Update(Value);
+                snackbar.Add("Form updated successfully", Severity.Success);
+                navigationManager.NavigateTo(string.Empty);
+            }
+            else
+            {
+                snackbar.Add("There are some issues with your request. Please correct and try again.", Severity.Error);
+            }
+
 
         }
         catch(Exception ex)
         {
             logger.LogError(ex.ToString());
             snackbar.Add("There was an error updating the form", Severity.Error);
-            isSubmitting = false;
         }
+        isSubmitting = false;
+    }
+
+    /// <summary>
+    ///Removes the toolbars "New" button when form is read only
+    /// </summary>
+    /// <param name="toolbar"></param>
+    private void ToggleNewButton(IToolbar toolbar)
+    {
+        if (!Editable)
+        {
+            IBarGroup fileGroup = toolbar.Groups[RichEditToolbarGroupNames.File];
+            IBarItem fileNewItem = fileGroup.Items[RichEditBarItemNames.NewDocument];
+            fileGroup.Items.Remove(fileNewItem.Name);
+            IBarItem fileOpenItem = fileGroup.Items[RichEditBarItemNames.OpenDocument];
+            fileGroup.Items.Remove(fileOpenItem.Name);
+
+        }
+    }
+    protected override void OnInitialized()
+    {
+        try
+        {
+            formContext = new EditContext(Value);
+        }
+        catch (Exception ex)
+        {
+            snackbar.Add("An Error Occurred", MudBlazor.Severity.Error);
+            logger.LogError(ex.ToString());
+            jsRuntime.InvokeVoidAsync("console.error", ex.ToString());
+        }
+        base.OnInitializedAsync();
     }
 
 }

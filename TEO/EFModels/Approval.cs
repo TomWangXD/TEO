@@ -9,6 +9,7 @@ public partial class Approval
 	public int TEOId { get; set; }
 
 	[Required]
+	[NotDefault]
 	public int Approver { get; set; }
 
 	[Required]

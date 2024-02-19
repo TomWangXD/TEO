@@ -113,7 +113,7 @@ namespace TEO.Models
         {
             TEOForm Retort = this.ToForm();
             HttpContent response = await GetWorkflowEngineResponseAsync<TEOFormElsaLong>(this);
-            TEOFormElsaLong? ResponseForm = await ParseWorkflowEngineResponseAsync<TEOFormElsaLong>(response);
+            TEOFormElsaLong? ResponseForm = await ParseWorkflowEngineResponseAsync(response);
             if (ResponseForm is not null)
             {
                 Retort = ResponseForm.ToForm();
@@ -141,11 +141,23 @@ namespace TEO.Models
             return response.Content;
         }
 
-        public async Task<TEOFormElsaLong?> ParseWorkflowEngineResponseAsync<T>(HttpContent content)
+        public async Task<TEOFormElsaLong?> ParseWorkflowEngineResponseAsync(HttpContent content)
         {
-            String stringContent = await content.ReadAsStringAsync();
-
-            return System.Text.Json.JsonSerializer.Deserialize<TEOFormElsaLong>(stringContent);
+            TEOFormElsaLong tempObject = this;
+            try
+            {
+                String stringContent = await content.ReadAsStringAsync();
+                bool? Success = System.Text.Json.JsonSerializer.Deserialize<bool>(stringContent);
+                if (Success != true)
+                {
+                    _logger.LogError($"Error in triggering Elsa Long Workflow for {this.Site + "-" + this.TeoNumber.ToString()}{Environment.NewLine}Received null or false in response from triggering.");
+                }
+            }
+            catch (Exception ex )
+            {
+                _logger.LogError(ex.ToString());
+            }
+            return tempObject;
         }
         public async Task<bool> CancelReminderEmails(Guid? key = null)
         {
@@ -178,18 +190,18 @@ namespace TEO.Models
             return RemindersCanceled;
 
         }
-        public async Task<bool> SendCancelEmail()
+        public async Task<bool> SendClosedEmail()
         {
             bool result = false; 
             String body = "";
-            body += "<h3>" + FullTeoNum + " Has Been Canceled!</h3> <br/>";
+            body += "<h3>" + FullTeoNum + " Has Been Closed.</h3> <br/>";
             body += "<a href=\"https://" + AppLocation + "/TEO/Form/" + Gkey + "\">Click Here To View Details</a><br/>";
             body += "<b>TEO Number: </b>" + FullTeoNum + "<br/>";
             body += "<b>Expiration Date: </b>" + ExpirationDateString + "<br/>";
             RegularEmailRequest email = new()
             {
                 Recipients = PreparerEmail,
-                Subject = $"{FullTeoNum} Has Been Canceled!",
+                Subject = $"{FullTeoNum} Has Been Closed",
                 Body = body,
                 IsBodyHtml = true
             };

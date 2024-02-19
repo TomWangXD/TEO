@@ -32,18 +32,21 @@ namespace TEO.Models.Attributes
                 if (refVal is not null)
                 {
                     DateTime refValue = refVal ?? DateTime.UtcNow;
-                    if (newValue <= refValue.AddDays(Days))
+                    TimeSpan ts = new TimeSpan(23, 59, 59);
+                    DateTime refValeuPlusNinty = refValue.AddDays(Days);
+                    refValeuPlusNinty = refValeuPlusNinty.Date + ts;
+                    if (newValue <= refValeuPlusNinty)
                     {
                         return ValidationResult.Success;
                     }
-                    return new ValidationResult($"Cannot select a date more then {Days.ToString()} in the future. Must be on or before {refValue.AddDays(Days).ToString("dd MMM yyyy")}", new[] { validationContext.MemberName ?? string.Empty });
+                    return new ValidationResult($"Cannot select a date more than {Days.ToString()} in the future. Must be on or before {refValue.AddDays(Days).ToString("dd MMM yyyy")}", new[] { validationContext.MemberName ?? string.Empty });
                 }
 
                 return ValidationResult.Success;
             }
             catch
             {
-                return new ValidationResult($"Unable to validate {validationContext.DisplayName}.", new[] { validationContext.MemberName ?? string.Empty });
+                return new ValidationResult($"Unable to validate {validationContext.DisplayName}.", new[] { validationContext.DisplayName ?? string.Empty });
             }
         }
     }

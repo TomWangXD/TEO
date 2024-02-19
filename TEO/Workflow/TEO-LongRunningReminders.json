@@ -1,10 +1,10 @@
 {
   "$id": "1",
   "definitionId": "fdf8c9072ebe41c09771439c920eacc6",
-  "versionId": "fca808c33815416087934b02390671e8",
+  "versionId": "38c2c65248af4026afe80b9141fcc050",
   "name": "TeoLong",
   "displayName": "TEO Reminders (Long Running)",
-  "version": 24,
+  "version": 28,
   "variables": {
     "$id": "2",
     "data": {}
@@ -18,7 +18,7 @@
   "deleteCompletedInstances": false,
   "isPublished": true,
   "isLatest": true,
-  "createdAt": "2023-12-04T18:42:17.0934082Z",
+  "createdAt": "2024-02-14T16:12:01.1071725Z",
   "activities": [
     {
       "$id": "4",
@@ -370,7 +370,7 @@
           "syntax": "JavaScript",
           "expressions": {
             "$id": "74",
-            "JavaScript": "return Document"
+            "JavaScript": "return true;"
           }
         },
         {
@@ -467,7 +467,7 @@
           "syntax": "JavaScript",
           "expressions": {
             "$id": "96",
-            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" is set to expire in 7 days!</h3> <br/>\"\r\nbody += \"<a href=\\\"https://\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" 7 Days Remaining Before Experation\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
+            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" is set to expire in 7 days!</h3> <br/>\"\r\nbody += \"<a href=\\\"\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" 7 Days Remaining Before Experation\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
           }
         },
         {
@@ -559,7 +559,7 @@
           "syntax": "JavaScript",
           "expressions": {
             "$id": "118",
-            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" Expired Today!</h3> <br/>\"\r\nbody += \"<a href=\\\"https://\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" Expired Today!\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
+            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" Expired Today!</h3> <br/>\"\r\nbody += \"<a href=\\\"\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" Expired Today!\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
           }
         },
         {
@@ -649,7 +649,7 @@
           "syntax": "JavaScript",
           "expressions": {
             "$id": "140",
-            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" Expired 2 Days Ago!</h3> <br/>\"\r\nbody += \"<a href=\\\"https://\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" Expired 2 Days Ago!\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
+            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" Expired 2 Days Ago!</h3> <br/>\"\r\nbody += \"<a href=\\\"\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" Expired 2 Days Ago!\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
           }
         },
         {
@@ -739,7 +739,7 @@
           "syntax": "JavaScript",
           "expressions": {
             "$id": "162",
-            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" Expired 4 Days Ago!</h3> <br/>\"\r\nbody += \"<a href=\\\"https://\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" Expired 4 Days Ago!\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
+            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" Expired 4 Days Ago!</h3> <br/>\"\r\nbody += \"<a href=\\\"\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" Expired 4 Days Ago!\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
           }
         },
         {
@@ -829,7 +829,7 @@
           "syntax": "JavaScript",
           "expressions": {
             "$id": "184",
-            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" Expired 6 Days Ago!</h3> <br/>\"\r\nbody += \"<a href=\\\"https://\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" Expired 6 Days Ago!\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
+            "JavaScript": "\r\nTEONum = Document.FullTeoNum ? Document.FullTeoNum : \"TEO\"\r\nbody = \"\"\r\nbody += \"<h3>\" + TEONum +\" Expired 6 Days Ago!</h3> <br/>\"\r\nbody += \"<a href=\\\"\" +  AppLocation  + \"/TEO/Form/\"  + Document.Gkey + \"\\\">Click Here To View Details</a><br/>\"\r\nbody += Document.FullTeoNum ? \"<b>TEO Number: </b>\" + Document.FullTeoNum + \"<br/>\" : \"\"\r\nbody += Document.ExpirationDate ? \"<b>Expiration Date: </b>\" + Document.ExpirationDateString + \"<br/>\" : \"\"\r\n\r\ndata = {\r\n    Recipients: Document.PreparerEmail,\r\n    Subject: TEONum + \" Expired 6 Days Ago!\",\r\n    Body:body,\r\n    IsBodyHtml:true\r\n};\r\nreturn JSON.stringify(data);"
           }
         },
         {
@@ -1084,5 +1084,5 @@
       "outcome": "Done"
     }
   ],
-  "id": "fca808c33815416087934b02390671e8"
+  "id": "38c2c65248af4026afe80b9141fcc050"
 }
