@@ -137,7 +137,7 @@
                             CustomizeToolbar=ToggleNewButton
                             BarMode="BarMode.Toolbar" 
                             DocumentContent="Value.Title"
-                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.Title)))"/>
             </MudItem>
 
@@ -152,7 +152,7 @@
                             CustomizeToolbar=ToggleNewButton
                             BarMode="BarMode.Toolbar"
                             DocumentContent="Value.OrderDescription"
-                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.OrderDescription)))" />
             </MudItem>
 
@@ -167,7 +167,7 @@
                             BarMode="BarMode.Toolbar"
                             CustomizeToolbar=ToggleNewButton
                             DocumentContent="Value.EvaluationProtocol"
-                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.EvaluationProtocol)))"/>
             </MudItem>
 
@@ -182,7 +182,7 @@
                             BarMode="BarMode.Toolbar"
                             CustomizeToolbar=ToggleNewButton
                             DocumentContent="Value.PassFailCriteria"
-                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.PassFailCriteria)))"/>
             </MudItem>
 
@@ -198,7 +198,7 @@
                              CustomizeToolbar=ToggleNewButton
                             ReadOnly=@(!Editable)
                             DocumentContent="Value.ResultantMaterialHandlingInstructions"
-                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.ResultantMaterialHandlingInstructions)))"
                             BarMode="BarMode.Toolbar" />
             </MudItem>
