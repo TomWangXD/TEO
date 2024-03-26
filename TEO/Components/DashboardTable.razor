@@ -21,6 +21,7 @@
         ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
         AllowSelectRowByClick=true
         PageSize=20
+        CssClass="mb-5"
         SelectedDataItemChanged="@((object item) => TEO.Models.Extensions.NavigationManagerExtensions.NavigateToForm(navigationManager, (TEOFormExtended)item))">
     <Columns>
         <DxGridDataColumn FieldName="@nameof(TEOFormExtended.PreparedBy)" Caption="Prepared By" MinWidth="100" />

@@ -1,0 +1,45 @@
+﻿@inject NavigationManager navigationManager
+@inject TEORepository TeoRepo
+
+@using TEO.EFModels
+
+
+    <MudTable Items="SearchData"
+              Dense="true"
+              Hover="true" 
+              Bordered="true" 
+              Striped="false"
+              Class="mt-1 mb-4"
+              OnRowClick="@((TableRowClickEventArgs<RichTextSearch> e) => OnRowClick(e))">
+        <HeaderContent>
+            <MudTh>TEO #</MudTh>
+            <MudTh>Field Name</MudTh>
+            <MudTh>Value</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="TEO Number">@context.Id</MudTd>
+            <MudTd DataLabel="Field Name">@context.Field</MudTd>
+            <MudTd DataLabel="Dimension Value">@context.Value</MudTd>
+        </RowTemplate>
+
+        <NoRecordsContent>
+            No records found
+        </NoRecordsContent>
+
+        <LoadingContent>
+            <MudText>Loading...</MudText>
+        </LoadingContent>
+        <PagerContent>
+                <MudTablePager PageSizeOptions="new int[]{5, 10, 25, 50, 100}" />
+        </PagerContent>
+    </MudTable>
+
+
+@code {
+
+    [Parameter]
+    public List<RichTextSearch> SearchData { get; set; } = new();
+
+    public void OnRowClick(TableRowClickEventArgs<RichTextSearch> args) => navigationManager.NavigateTo($"/Form/{args.Item.Gkey}");
+
+}

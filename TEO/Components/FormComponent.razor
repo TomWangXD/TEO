@@ -804,6 +804,12 @@
     private DxRichEdit passFail;
     private DxRichEdit handlingInstructions;
 
+    private Document titleDocument;
+    private Document descriptionDocument;
+    private Document evaluationProtocolDocument;
+    private Document passFailDocument;
+    private Document handlingInstructionsDocument;
+
     private const DocumentFormat DOC_FORMAT = DocumentFormat.Rtf;
 
     private async Task<IEnumerable<CmSiteMaster>> SearchSites(string value)
@@ -828,15 +834,15 @@
         await teoRepository.UpdateAttachments(attachment);
     }
 
-    private void initializeDocument()
+    private void InitializeDocument()
     {
         try
         {
-            Document titleDocument = title.DocumentAPI;
-            Document descriptionDocument = description.DocumentAPI;
-            Document evaluationProtocolDocument = evaluationProtocol.DocumentAPI;
-            Document passFailDocument = passFail.DocumentAPI;
-            Document handlingInstructionsDocument = handlingInstructions.DocumentAPI;
+            titleDocument = title.DocumentAPI;
+            descriptionDocument = description.DocumentAPI;
+            evaluationProtocolDocument = evaluationProtocol.DocumentAPI;
+            passFailDocument = passFail.DocumentAPI;
+            handlingInstructionsDocument = handlingInstructions.DocumentAPI;
         }
         catch (Exception ex)
         {
@@ -867,15 +873,11 @@
             }
             else
             {
-                Value.ModifiedBy = user.Employee.Id;
+                Value.ModifiedBy = user.Employee?.Id;
                 Value.ModifiedDate = DateTime.UtcNow.ToLocalTime();
             }
 
-            await title.SaveDocumentAsync();
-            await description.SaveDocumentAsync();
-            await evaluationProtocol.SaveDocumentAsync();
-            await passFail.SaveDocumentAsync();
-            await handlingInstructions.SaveDocumentAsync();
+            await SetRichTextData();
 
             await dl.Approve(Value, user, Statuses.APPROVED);
 
@@ -1135,5 +1137,31 @@
             jsRuntime.InvokeVoidAsync("console.error", ex.ToString());
         }
         base.OnInitializedAsync();
+    }
+
+    public async Task<string?> GetPlainTextFromRichTexts(Document richText)
+    {
+        IReadOnlyList<Paragraph> allParagraphs = await richText.Paragraphs.GetAllAsync();
+        Paragraph lastParagraph = allParagraphs.Last();
+        int mainSubDocumentLength = lastParagraph.Interval.Start + lastParagraph.Interval.Length;
+        TextSpan textSpan = await richText.GetTextSpanAsync(0, mainSubDocumentLength);
+        string mainSubDocumentText = textSpan.Text;
+        return mainSubDocumentText.Trim(new char[] { '\r', '\n' });
+    }
+
+    public async Task SetRichTextData()
+    {
+            await title.SaveDocumentAsync();
+            await description.SaveDocumentAsync();
+            await evaluationProtocol.SaveDocumentAsync();
+            await passFail.SaveDocumentAsync();
+            await handlingInstructions.SaveDocumentAsync();
+
+            InitializeDocument();
+            Value.TitleText = await GetPlainTextFromRichTexts(titleDocument);
+            Value.OrderDescriptionText = await GetPlainTextFromRichTexts(descriptionDocument);
+            Value.EvaluationProtocolText = await GetPlainTextFromRichTexts(evaluationProtocolDocument);
+            Value.PassFailCriteriaText = await GetPlainTextFromRichTexts(passFailDocument);
+            Value.ResultantMaterialHandlingInstructionsText = await GetPlainTextFromRichTexts(handlingInstructionsDocument);        
     }
 }
