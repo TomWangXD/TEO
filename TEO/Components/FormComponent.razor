@@ -1146,7 +1146,7 @@
         int mainSubDocumentLength = lastParagraph.Interval.Start + lastParagraph.Interval.Length;
         TextSpan textSpan = await richText.GetTextSpanAsync(0, mainSubDocumentLength);
         string mainSubDocumentText = textSpan.Text;
-        return mainSubDocumentText.TrimEnd(new char[] { '\r', '\n' });
+        return mainSubDocumentText.Trim(new char[] { '\r', '\n' });
     }
 
     public async Task SetRichTextData()
