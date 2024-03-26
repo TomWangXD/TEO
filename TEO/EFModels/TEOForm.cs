@@ -94,14 +94,29 @@ public partial class TEOForm
     [StringLength(1000)]
 	public string? FinalDispositionNotes { get; set; }
 
+    /// <summary>
+    /// Used for rich text search
+    /// </summary>
     [StringLength(8000)]
     public string? TitleText { get; set; } = null!;
+    /// <summary>
+    /// Used for rich text search
+    /// </summary>
     [StringLength(8000)]
     public string? EvaluationProtocolText { get; set; } = null!;
+    /// <summary>
+    /// Used for rich text search
+    /// </summary>
     [StringLength(8000)]
     public string? OrderDescriptionText { get; set; } = null;
+    /// <summary>
+    /// Used for rich text search
+    /// </summary>
     [StringLength(8000)]
     public string? PassFailCriteriaText { get; set; } = null!;
+    /// <summary>
+    /// Used for rich text search
+    /// </summary>
     [StringLength(8000)]
     public string? ResultantMaterialHandlingInstructionsText { get; set; } = null!;
 

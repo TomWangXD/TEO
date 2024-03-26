@@ -4,31 +4,37 @@
 @inject ILogger<RichTextSearchComponent> logger
 
 
-<MudItem xs="4" sm="4" md="4" xl="4" xxl="4"/>
-<MudItem xs="4" sm="4" md="4" xl="4" xxl="4">
+<MudContainer MaxWidth="MaxWidth.Small">
+
+    <MudText Typo="Typo.h5" Class="text-center"> Rich Text Search</MudText>
     <MudTextField T="string"
-                  Text="@searchCriteria" 
-                  Variant="Variant.Outlined"
-                  TextChanged="(async(value) => {
+                    Text="@searchCriteria" 
+                    Variant="Variant.Outlined"
+                    TextChanged="(async(value) => {
                     isLoading = true;
                     searchCriteria = value;
                     SearchResultsFormatted = await Search(value);
                     isLoading = false;
                     })"
-                  Label="Search"
-                  Adornment="Adornment.End"
-                  AdornmentIcon="@MudBlazor.Icons.Filled.Search"
-                  OnAdornmentClick="(async() => await Search())"
-                  />
-</MudItem>
+                    Label="Search"
+                    Adornment="Adornment.End"
+                    AdornmentIcon="@MudBlazor.Icons.Filled.Search"
+                    OnAdornmentClick="(async() => await Search())"
+                    />
+    @if (isLoading)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+</MudContainer>
+
+
 
 @if (SearchResultsFormatted is not null && SearchResultsFormatted.Count > 0)
 {
-    <MudItem xs="4" sm="4" md="4" xl="4" xxl="4" />
-        <RichTextSearchResults SearchData="SearchResultsFormatted" IsLoading="isLoading"/>
-    <MudItem xs="4" sm="4" md="4" xl="4" xxl="4" />
+    <MudContainer MaxWidth="MaxWidth.Medium">
+        <RichTextSearchResults SearchData="SearchResultsFormatted"/>
+    </MudContainer>
 }
-
 
 @code {
     public List<RichTextSearch> SearchResultsFormatted { get; set; } = new();
@@ -40,9 +46,7 @@
         List<RichTextSearch> results = new();
         try
         {
-            isLoading = true;
             results = await TeoRepo.RichTextSearch(searchCriteria, value);
-            isLoading = false;
         }
         catch(Exception ex)
         {

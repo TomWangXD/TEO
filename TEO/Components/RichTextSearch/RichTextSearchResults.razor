@@ -3,15 +3,14 @@
 
 @using TEO.EFModels
 
-<MudItem xs="2" sm="2" md="2" xl="2" xxl="2" />
-<MudItem xs="8" sm="8" md="8" xl="8" xxl="8">
+
     <MudTable Items="SearchData"
               Dense="true"
               Hover="true" 
               Bordered="true" 
               Striped="false"
               Class="mt-1 mb-4"
-              OnRowClick="@(async(TableRowClickEventArgs<RichTextSearch> e) => await OnRowClick(e))">
+              OnRowClick="@((TableRowClickEventArgs<RichTextSearch> e) => OnRowClick(e))">
         <HeaderContent>
             <MudTh>TEO #</MudTh>
             <MudTh>Field Name</MudTh>
@@ -34,21 +33,13 @@
                 <MudTablePager PageSizeOptions="new int[]{5, 10, 25, 50, 100}" />
         </PagerContent>
     </MudTable>
-    @if (IsLoading)
-    {
-        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
-    }
-</MudItem>
-<MudItem xs="2" sm="2" md="2" xl="2" xxl="2" />
+
 
 @code {
 
     [Parameter]
     public List<RichTextSearch> SearchData { get; set; } = new();
 
-    [Parameter]
-    public bool IsLoading { get; set; }
-
-    public async Task OnRowClick(TableRowClickEventArgs<RichTextSearch> args) => navigationManager.NavigateTo($"/ViewForm/{args.Item.Gkey}");
+    public void OnRowClick(TableRowClickEventArgs<RichTextSearch> args) => navigationManager.NavigateTo($"/Form/{args.Item.Gkey}");
 
 }
