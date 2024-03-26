@@ -1,6 +1,9 @@
 ﻿@page "/home"
 @page "/"
+
 @using Indium.Infor.EFContexts
+@using TEO.Components.RichTextSearch
+
 @inject ILogger<Homepage> _logger
 @inject IJSRuntime _jsRuntime
 @inject NavigationManager navigationManager
@@ -19,6 +22,7 @@
         }
         else
         {
+            <RichTextSearchComponent/>
            <DashboardTable />
         }
     </div>

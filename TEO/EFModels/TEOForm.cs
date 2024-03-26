@@ -65,7 +65,7 @@ public partial class TEOForm
 	public byte[] EvaluationProtocol { get; set; } = null!;
 
     [Required]
-    [Display(Name = "Pass/Faill Criteria")]
+    [Display(Name = "Pass/Fail Criteria")]
 	public byte[] PassFailCriteria { get; set; } = null!;
 
     [Required]
@@ -94,6 +94,17 @@ public partial class TEOForm
     [StringLength(1000)]
 	public string? FinalDispositionNotes { get; set; }
 
+    [StringLength(8000)]
+    public string? TitleText { get; set; } = null!;
+    [StringLength(8000)]
+    public string? EvaluationProtocolText { get; set; } = null!;
+    [StringLength(8000)]
+    public string? OrderDescriptionText { get; set; } = null;
+    [StringLength(8000)]
+    public string? PassFailCriteriaText { get; set; } = null!;
+    [StringLength(8000)]
+    public string? ResultantMaterialHandlingInstructionsText { get; set; } = null!;
+
     [NotMapped]
     [Required(ErrorMessage = "Please select an engineering approver")]
     public int? EngineeringApprover { get; set; }
@@ -115,6 +126,7 @@ public partial class TEOForm
     {
 
     }
+
     public TEOForm(ElsaDocument elsa)
     {
             Id = elsa.Id;
@@ -139,6 +151,11 @@ public partial class TEOForm
             JobRef = elsa.JobRef;
             MRBNumber = elsa.MRBNumber;
             Comments = elsa.Comments;
+            TitleText = elsa.TitleText;
+            EvaluationProtocolText = elsa.EvaluationProtocolText;
+            OrderDescriptionText = elsa.OrderDescriptionText;
+            PassFailCriteriaText = elsa.PassFailCriteriaText;
+            ResultantMaterialHandlingInstructionsText = elsa.ResultantMaterialHandlingInstructionsText;
             EngineeringApprover = elsa.EngineeringApprover;
             ProductionApprover = elsa.ProductionApprover;
             QualityApprover = elsa.QualityApprover;
