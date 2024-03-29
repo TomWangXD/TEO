@@ -246,7 +246,7 @@
             </MudItem>
 
             <MudItem xs="12" sm="6" md="6" lg="3" xl="3" xxl="3">
-                <MudSelect Dense=true Label="Virtual Cells" ReadOnly="@(Value.SiteId == 0 || !Editable)" Variant="Variant.Outlined" T="string" MultiSelection=true @bind-Value=Value.VirtualCells @bind-SelectedValues="VFValues">
+                <MudSelect Margin="Margin.Dense" Label="Virtual Cells" ReadOnly="@(Value.SiteId == 0 || !Editable)" Variant="Variant.Outlined" T="string" MultiSelection=true @bind-Value=Value.VirtualCells @bind-SelectedValues="VFValues">
                 @foreach (var item in virtualCells)
                 {
                     <MudSelectItem T="string" Value="@item">@item</MudSelectItem>
