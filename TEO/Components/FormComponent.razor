@@ -246,7 +246,7 @@
             </MudItem>
 
             <MudItem xs="12" sm="6" md="6" lg="3" xl="3" xxl="3">
-                <MudSelect Dense=true Label="Virtual Cells" ReadOnly="@(Value.SiteId == 0 || !Editable)" Variant="Variant.Outlined" T="string" MultiSelection=true @bind-Value=Value.VirtualCells>
+                <MudSelect Dense=true Label="Virtual Cells" ReadOnly="@(Value.SiteId == 0 || !Editable)" Variant="Variant.Outlined" T="string" MultiSelection=true @bind-Value=Value.VirtualCells @bind-SelectedValues="VFValues">
                 @foreach (var item in virtualCells)
                 {
                     <MudSelectItem T="string" Value="@item">@item</MudSelectItem>
@@ -499,6 +499,9 @@
 
     [Parameter]
     public EventCallback<TEOForm> ValueChanged { get; set; }
+
+
+    public EventCallback<string> VFValuesChanged { get; set; }
 
 
     public DateTime? ExpirationDate
@@ -771,6 +774,13 @@
                 isUserApprover = Value.Approvals.Any(x => x.Approver == user.Employee?.Id && x.ReactionDate == null);
                 isUserPreparer = Value.PreparedBy == user.Employee?.Id;
                 Value.Attachments = Value.Attachments.Select(x => new TEO.EFModels.Attachment(x, jsRuntime)).ToList();
+                virtualCells = await virtualFactoryRepository.GetVirutalFactoriesFromSite(SelectedSite?.SiteCode ?? string.Empty);
+
+                if (!string.IsNullOrEmpty(Value.VirtualCells))
+                {
+                    VFValues = Value.VirtualCells.Split(',').Select(x => x.Trim()).ToList();
+                }
+
                 if (Value.Status.Equals(Statuses.SUBMITTED) && Value.Approvals is not null && Value.Approvals.Count > 0)
                 {
                     bool ClearEngineering = Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING && x.Approver == 0).Any();
@@ -824,6 +834,7 @@
     private string QualityReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.QUALITY).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
 
     private List<string> virtualCells = new();
+    private IEnumerable<string> VFValues { get; set; } = new HashSet<string>() { };
 
     private DxRichEdit title;
     private DxRichEdit description;

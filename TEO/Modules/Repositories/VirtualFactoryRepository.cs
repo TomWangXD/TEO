@@ -14,16 +14,16 @@ namespace TEO.Modules.Repositories
         }
 
 
-        //public async Task<List<string>> GetVirutalFactoriesFromSite(string siteCode)
-        //{
-        //    IND_APPContext context = inforContextFactory.CreateDbContext();
+        public async Task<List<string>> GetVirutalFactoriesFromSite(string siteCode)
+        {
+            IND_APPContext context = inforContextFactory.CreateDbContext();
 
-        //    //List<string> vfs = await context.IndVirtualFactoryMsts.Where(x => x.SiteRef.Equals(siteCode))
-        //    //                                                      .Select(x => x.IndVirtualFactory)
-        //    //                                                      .AsNoTracking()
-        //    //                                                      .ToListAsync() ?? new();
+            List<string> vfs = await context.IndVirtualFactoryMsts.Where(x => x.SiteRef.Equals(siteCode))
+                                                                  .Select(x => x.IndVirtualFactory)
+                                                                  .AsNoTracking()
+                                                                  .ToListAsync() ?? new();
 
-        //    return vfs;
-        //}
+            return vfs;
+        }
     }
 }
