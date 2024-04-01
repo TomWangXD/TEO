@@ -48,5 +48,6 @@
         public string? FinalDispositionNotes { get; set; }
         public string Status { get; set; }
         public string? VirtualCells { get; set; }
+        public string? TitleText { get; set; }
     }
 }

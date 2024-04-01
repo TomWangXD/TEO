@@ -30,7 +30,7 @@ namespace TEO.DataTransferObjects
         public string? MachineId { get; set; }
         public bool RAndDSignatureNeeded { get; set; }
 
-        public byte[] Title { get; set; } = null!;
+        public byte[]? Title { get; set; } = null!;
 
         public byte[] OrderDescription { get; set; } = null!;
 
