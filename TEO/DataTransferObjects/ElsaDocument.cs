@@ -67,6 +67,7 @@ namespace TEO.DataTransferObjects
         public string? PassFailCriteriaText { get; set; } = null!;
 
         public string ResultantMaterialHandlingInstructionsText { get; set; } = null!;
+        public string? VirtualCells { get; set; } = null!;
 
         public int? EngineeringApprover { get; set; }
 
@@ -118,6 +119,7 @@ namespace TEO.DataTransferObjects
             OrderDescriptionText = teo.OrderDescriptionText;
             PassFailCriteriaText = teo.PassFailCriteriaText;
             ResultantMaterialHandlingInstructionsText = teo.ResultantMaterialHandlingInstructionsText;
+            VirtualCells = teo.VirtualCells;
             EngineeringApprover = teo.EngineeringApprover;
             ProductionApprover = teo.ProductionApprover;
             QualityApprover = teo.QualityApprover;

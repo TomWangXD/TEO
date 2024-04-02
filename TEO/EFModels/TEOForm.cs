@@ -94,6 +94,10 @@ public partial class TEOForm
     [StringLength(1000)]
 	public string? FinalDispositionNotes { get; set; }
 
+    [Display(Name = "Virtual Cells")]
+    [StringLength(100)]
+    public string? VirtualCells { get; set; }
+
     /// <summary>
     /// Used for rich text search
     /// </summary>
@@ -171,6 +175,7 @@ public partial class TEOForm
             OrderDescriptionText = elsa.OrderDescriptionText;
             PassFailCriteriaText = elsa.PassFailCriteriaText;
             ResultantMaterialHandlingInstructionsText = elsa.ResultantMaterialHandlingInstructionsText;
+            VirtualCells = elsa.VirtualCells;
             EngineeringApprover = elsa.EngineeringApprover;
             ProductionApprover = elsa.ProductionApprover;
             QualityApprover = elsa.QualityApprover;

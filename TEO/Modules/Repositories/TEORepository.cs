@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using System.Linq.Expressions;
 using Indium.Common.Modules.Repositories;
+using Indium.Infor.EFModels;
 
 namespace TEO.Modules.Repositories;
 
