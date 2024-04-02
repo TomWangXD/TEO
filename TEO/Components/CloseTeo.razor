@@ -1,0 +1,60 @@
+﻿
+<MudDialog @bind-IsVisible="Open" Options="@dialogOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            Close TEO
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudText Typo="Typo.body2">Are you sure you want to close this TEO?</MudText>
+        <MudText Typo="Typo.subtitle2">This action can not be undone. </MudText>
+        <MudText Typo="Typo.body2" Class="pt-4">This will alert the preparer that this action has been taken.</MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="CloseDialog">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Error" OnClick="CloseTheTeo" Class="px-5" Disabled=pending>
+            @if(pending) {
+                <MudProgressCircular Color="Color.Default" Size="Size.Small" Indeterminate="true" />
+                <MudText>Closing TEO...</MudText>
+            }
+            else
+            {
+                <MudText>Close TEO</MudText>
+            }
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+
+@code{
+    [Parameter]
+    public bool Open {
+        get => _open;
+        set
+        {
+            if(_open != value)
+            {
+                _open = value;
+                OpenChanged.InvokeAsync(_open);
+            }
+        }
+    }
+    private bool _open = false;
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+
+    [Parameter]
+    public EventCallback CloseCall {get; set; }
+
+    private bool pending = false;
+
+    private DialogOptions dialogOptions = new() { FullWidth = true, CloseButton = true };
+
+    private async Task CloseTheTeo()
+    {
+        pending = true;
+        await CloseCall.InvokeAsync();
+    }
+    private void CloseDialog() => Open = !Open;
+}

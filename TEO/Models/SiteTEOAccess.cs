@@ -4,8 +4,10 @@ namespace TEO.Models;
 
 public static class SiteTEOAccess
 {
+    public const string APO = "APO";
     public const string BPD = "BPD";
     public const string RMD = "RMD";
+    public const string ICS = "ICS";
     public const string ICD = "ICD";
     public const string ECD = "ECD";
     public const string MYP = "MYP";
@@ -14,8 +16,10 @@ public static class SiteTEOAccess
     {
         return new List<string>()
         {
+            APO,
             BPD,
             RMD,
+            ICS,
             ICD,
             ECD,
             MYP
