@@ -1217,7 +1217,7 @@
 
     public async Task<string?> GetPlainTextFromRichTexts(Document richText)
     {
-        IReadOnlyList<Paragraph?> allParagraphs = await richText.Paragraphs.GetAllAsync();
+        IReadOnlyList<Paragraph> allParagraphs = await richText.Paragraphs.GetAllAsync();
         Paragraph lastParagraph = allParagraphs.Last();
         int mainSubDocumentLength = lastParagraph.Interval.Start + lastParagraph.Interval.Length;
         TextSpan textSpan = await richText.GetTextSpanAsync(0, mainSubDocumentLength);
