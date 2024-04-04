@@ -53,8 +53,8 @@ public partial class TEOForm
     [StringLength(20)]
 	public string? MachineId { get; set; }
 
-    [Required]
-	public byte[] Title { get; set; } = null!;
+    [ValidateTitle]
+	public byte[]? Title { get; set; } = null!;
 
     [Required]
     [Display(Name = "Description")]
@@ -101,6 +101,7 @@ public partial class TEOForm
     /// <summary>
     /// Used for rich text search
     /// </summary>
+    [ValidateTitle]
     [StringLength(8000)]
     public string? TitleText { get; set; } = null!;
     /// <summary>

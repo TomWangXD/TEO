@@ -261,7 +261,6 @@ namespace TEO.EFContexts.Migrations
                         .HasColumnType("int");
 
                     b.Property<byte[]>("Title")
-                        .IsRequired()
                         .HasColumnType("varbinary(max)");
 
                     b.Property<string>("TitleText")
@@ -358,6 +357,12 @@ namespace TEO.EFContexts.Migrations
 
                     b.Property<string>("TeoNumber")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TitleText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VirtualCells")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
