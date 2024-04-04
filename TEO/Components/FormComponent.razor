@@ -174,7 +174,7 @@
                             CustomizeToolbar=ToggleNewButton
                             BarMode="BarMode.Toolbar" 
                             DocumentContent="(byte[])Value.Title"
-                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.Title)))"/>
                 </MudItem>
             }
@@ -192,7 +192,7 @@
                             CustomizeToolbar=ToggleNewButton
                             BarMode="BarMode.Toolbar"
                             DocumentContent="Value.OrderDescription"
-                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.OrderDescription)))" />
             </MudItem>
 
@@ -207,7 +207,7 @@
                             BarMode="BarMode.Toolbar"
                             CustomizeToolbar=ToggleNewButton
                             DocumentContent="Value.EvaluationProtocol"
-                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.EvaluationProtocol)))"/>
             </MudItem>
 
@@ -222,7 +222,7 @@
                             BarMode="BarMode.Toolbar"
                             CustomizeToolbar=ToggleNewButton
                             DocumentContent="Value.PassFailCriteria"
-                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.PassFailCriteria)))"/>
             </MudItem>
 
@@ -238,7 +238,7 @@
                              CustomizeToolbar=ToggleNewButton
                             ReadOnly=@(!Editable)
                             DocumentContent="Value.ResultantMaterialHandlingInstructions"
-                            AutoSaveTimeout="TimeSpan.FromSeconds(10)"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.ResultantMaterialHandlingInstructions)))"
                             BarMode="BarMode.Toolbar" />
             </MudItem>
@@ -492,6 +492,7 @@
     </BodyContentTemplate>
 </DxPopup>
 
+<CloseTeo CloseCall="CloseTEO" @bind-Open="@CloseDialogOpen"/>
 
 <style>
     .modal-button {
@@ -949,6 +950,8 @@
 
             snackbar.Add("Form submitted Successfully!", Severity.Success);
             navigationManager.NavigateTo(string.Empty);
+
+            isSubmitting = false;
         }
         catch (Exception ex)
         {
@@ -981,6 +984,8 @@
     }
     private void OpenCloseTEODialog() => finalDispostionDialogOpen = true;
 
+    private bool CloseDialogOpen = false;
+    private void ToggleCloseDialog() => CloseDialogOpen = !CloseDialogOpen;
     private async Task CloseTEO()
     {
         bool isAdmin = userNew.IsAdmin;
@@ -998,6 +1003,8 @@
             await elsaReminders.CancelReminderEmails();
             await elsaReminders.SendClosedEmail();
         }
+        snackbar.Add("TEO has been closed.", Severity.Success);
+        navigationManager.NavigateTo(string.Empty);
     }
 
     private bool CanReOpenTeo() => (isUserPreparer || userNew.IsAdmin)
@@ -1016,6 +1023,9 @@
 
             snackbar.Add("TEO Re-Opened", Severity.Info);
             showReOpenPopup = false;
+            
+
+            isSubmitting = false;
 
             string basePath = navigationManager.BaseUri;
             string formPath = "form/";
