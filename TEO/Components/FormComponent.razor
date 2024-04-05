@@ -902,7 +902,7 @@
     {
         try
         {
-            @if (Value.Title is not null)
+            @if (Value.Title is not null && displayTitleInRichText)
             {
                 titleDocument = title.DocumentAPI;
             }
@@ -1227,7 +1227,9 @@
 
     public async Task SetRichTextData()
     {
-        if (Value.Title is not null)
+        InitializeDocument();
+
+        if (Value.Title is not null && displayTitleInRichText)
         {
             await title.SaveDocumentAsync();
         }
@@ -1236,9 +1238,9 @@
         await passFail.SaveDocumentAsync();
         await handlingInstructions.SaveDocumentAsync();
 
-        InitializeDocument();
+        
 
-        if (Value.Title is not null)
+        if (Value.Title is not null && displayTitleInRichText)
         {
             Value.TitleText = await GetPlainTextFromRichTexts(titleDocument);
         }
