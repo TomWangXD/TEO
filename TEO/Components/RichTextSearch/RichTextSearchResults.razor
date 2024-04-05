@@ -40,6 +40,6 @@
     [Parameter]
     public List<RichTextSearch> SearchData { get; set; } = new();
 
-    public void OnRowClick(TableRowClickEventArgs<RichTextSearch> args) => navigationManager.NavigateTo($"/Form/{args.Item.Gkey}");
+    public void OnRowClick(TableRowClickEventArgs<RichTextSearch> args) => navigationManager.NavigateTo($"form/{args.Item.Gkey}");
 
 }
