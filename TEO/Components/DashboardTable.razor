@@ -21,12 +21,13 @@
         ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
         AllowSelectRowByClick=true
         PageSize=20
-        CssClass="mb-5"
+        CssClass="mt-5"
         SelectedDataItemChanged="@((object item) => TEO.Models.Extensions.NavigationManagerExtensions.NavigateToForm(navigationManager, (TEOFormExtended)item))">
     <Columns>
         <DxGridDataColumn FieldName="@nameof(TEOFormExtended.PreparedBy)" Caption="Prepared By" MinWidth="100" />
         <DxGridDataColumn FieldName="@nameof(TEOFormExtended.ModifiedBy)" Caption="Modified By" MinWidth="100" />
         <DxGridDataColumn FieldName="@nameof(TEOFormExtended.Site)" Caption="Site" MinWidth="150" />
+        <DxGridDataColumn FieldName="@nameof(TEOFormExtended.VirtualCells)" Caption="Virtual Factories" MinWidth="150" />
         <DxGridDataColumn FieldName="@nameof(TEOFormExtended.TeoNumber)" Caption="TEO Number" MinWidth="150" />
         <DxGridDataColumn FieldName="@nameof(TEOFormExtended.TitleText)" Caption="Title" MinWidth="150" />
         <DxGridDataColumn FieldName="@nameof(TEOFormExtended.StartDate)" Caption="Start Date" MinWidth="150" >
@@ -48,7 +49,6 @@
         <DxGridDataColumn FieldName="@nameof(TEOFormExtended.MachineId)" Caption="Machine Id" MinWidth="150" />
         <DxGridDataColumn FieldName="@nameof(TEOFormExtended.Comments)" Caption="Comments" MinWidth="150" />
         <DxGridDataColumn FieldName="@nameof(TEOFormExtended.Status)" Caption="Status" MinWidth="150" />
-        <DxGridDataColumn FieldName="@nameof(TEOFormExtended.VirtualCells)" Caption="Virtual Cells" MinWidth="150" />
         <DxGridDataColumn FieldName="@nameof(TEOFormExtended.FinalDispositionNotes)" Caption="Notes" MinWidth="150" />
     </Columns>
 </DxGrid>
