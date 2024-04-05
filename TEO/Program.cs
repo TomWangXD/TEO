@@ -4,6 +4,7 @@ using Indium.Infor.EFContexts;
 using Microsoft.AspNetCore.Authorization;
 using MudBlazor.Services;
 using TEO.Modules;
+using TEO.Workflow;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,7 +35,7 @@ builder.Services.AddScoped<TEORepository>();
 builder.Services.AddScoped<TEOFormElsaLong>();
 builder.Services.AddScoped<ExpireTeo>();
 builder.Services.AddScoped<VirtualFactoryRepository>();
-
+builder.Services.AddScoped<TEOStateMachine>();
 
 
 builder.Services.AddAuthorization(options =>

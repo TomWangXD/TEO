@@ -6,6 +6,7 @@
 @using TEO.Components.Picker;
 @using TEO.Components.Attachments;
 @using TEO.Modules.Repositories;
+@using TEO.Workflow
 @using Indium.Infor.EFModels;
 
 @inject IConfiguration config
@@ -17,6 +18,8 @@
 @inject TEOFormElsaLong elsaReminders
 @inject User user
 @inject TEO.Models.Extensions.User userNew
+
+@inject TEOStateMachine stateMachine
 
 @inject ApprovalRepository approvalRepository
 @inject ApproverRepository approverRepository
@@ -834,6 +837,8 @@
                     }
                 }
             }
+
+            stateMachine.InitializeWorkflowState(Value.Status);
         }
         catch (Exception ex)
         {
@@ -928,25 +933,16 @@
 
         isSubmitting = true;
 
-        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
-
         try
         {
-            if (Value.Id == 0)
-            {
-                Value.CreatedDate = DateTime.UtcNow.ToLocalTime();
-                Value.CreatedBy = user.Employee.Id;
-                Value.TeoNumber = await teoRepository.GetNextTeoNum();
-            }
-            else
-            {
-                Value.ModifiedBy = user.Employee?.Id;
-                Value.ModifiedDate = DateTime.UtcNow.ToLocalTime();
-            }
-
             await SetRichTextData();
 
-            await dl.Approve(Value, user, Statuses.APPROVED);
+            // TODO: FormComponent is pretty tangled with logic
+            // The changes to the Workflow should allow for this to be simplified
+            // Ideally the Approve button should be its own method and not the default submit
+            Triggers determineTrigger = Value.Status == Statuses.NEW ? Triggers.Submit : Triggers.Approve;
+
+            await stateMachine.HandleWorkflow(Value, determineTrigger);
 
             snackbar.Add("Form submitted Successfully!", Severity.Success);
             navigationManager.NavigateTo(string.Empty);
@@ -963,9 +959,7 @@
     }
     private async Task Reject()
     {
-        DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
-
-        await dl.Approve(Value, user, Statuses.REJECTED);
+        await stateMachine.HandleWorkflow(Value, Triggers.Reject);
 
         snackbar.Add("Form rejected!", Severity.Success);
         navigationManager.NavigateTo(string.Empty);
@@ -991,17 +985,7 @@
         bool isAdmin = userNew.IsAdmin;
         if (CanCloseTeo() && (isAdmin || Value.PreparedBy == (user?.Employee?.Id ?? 0)))
         {
-            Value.Status = Statuses.CLOSED;
-            Value.ModifiedBy = user.Employee.Id;
-            Value.ModifiedDate = DateTime.UtcNow;
-            Value = await teoRepository.Update(Value);
-        }
-        if(Value.Gkey != Guid.Empty)
-        {
-            //Cancel expiration emails and Send Cancel Emails
-            elsaReminders.Init(Value);
-            await elsaReminders.CancelReminderEmails();
-            await elsaReminders.SendClosedEmail();
+            await stateMachine.HandleWorkflow(Value, Triggers.Close);
         }
         snackbar.Add("TEO has been closed.", Severity.Success);
         navigationManager.NavigateTo(string.Empty);
@@ -1017,9 +1001,8 @@
         try
         {
             isSubmitting = true;
-            DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
 
-            TEOForm reopenedForm = await dl.ReOpenTeo(Value, user);
+            await stateMachine.HandleWorkflow(Value, Triggers.Reopen);
 
             snackbar.Add("TEO Re-Opened", Severity.Info);
             showReOpenPopup = false;
@@ -1029,7 +1012,7 @@
 
             string basePath = navigationManager.BaseUri;
             string formPath = "form/";
-            string fullPath = $"{basePath}{formPath}{reopenedForm.Gkey}"; 
+            string fullPath = $"{basePath}{formPath}{Value.Gkey}";
             navigationManager.NavigateTo(fullPath);
         }
         catch(DbUpdateException ex)
@@ -1173,8 +1156,6 @@
             {
                 snackbar.Add("There are some issues with your request. Please correct and try again.", Severity.Error);
             }
-
-
         }
         catch(Exception ex)
         {

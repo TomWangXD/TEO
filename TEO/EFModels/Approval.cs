@@ -20,4 +20,16 @@ public partial class Approval
 	public string? Reaction { get; set; }
 
 	public DateTime? ReactionDate { get; set; }
+
+	public Approval()
+	{
+
+	}
+
+    public Approval(int teoId, string step, int? approver)
+    {
+		TEOId = teoId;
+		Approver = approver ?? 0;
+		Step = step;
+    }
 }
