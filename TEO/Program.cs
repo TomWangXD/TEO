@@ -1,4 +1,5 @@
 
+using Indium.Common.Extensions;
 using Indium.Common.Modules.Auth;
 using Indium.Infor.EFContexts;
 using Microsoft.AspNetCore.Authorization;
@@ -14,7 +15,7 @@ builder.Services.AddServerSideBlazor();
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddMudServices();
-
+builder.Services.UseDraftManager(builder.Configuration["APIs:DraftManager"]);
 builder.Services.AddDevExpressBlazor();
 builder.Services.AddScoped<TimeZoneService>();
 builder.Services.AddScoped<IAuthorizationHandler, ActiveDirectoryAuthorizationHandler>();
