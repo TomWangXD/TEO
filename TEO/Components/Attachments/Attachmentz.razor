@@ -9,7 +9,7 @@
 <div class="no-print">
 	@if (Value.Count() < 1)
 	{
-		<UploadFile TAttachment="TAttachment"
+		<TEO.Components.Attachments.UploadFile TAttachment="TAttachment"
 				OnFilesChanged="@OnFilesChanged"
 				MaximumFileCount="@MaximumFileCount"
 				ReadOnly="@ReadOnly"
@@ -31,7 +31,7 @@
 								 NewButtonVisible="!ReadOnly"
 								 DeleteButtonVisible="!ReadOnly">
 					<HeaderTemplate>
-						<UploadFile TAttachment="TAttachment"
+						<TEO.Components.Attachments.UploadFile TAttachment="TAttachment"
 								OnFilesChanged="@OnFilesChanged"
 								MaximumFileCount="@MaximumFileCount"
 								ReadOnly="@ReadOnly"

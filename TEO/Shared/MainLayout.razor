@@ -12,44 +12,22 @@
 @inject Indium.Common.Models.User commonUser
 @*@inject Microsoft.Extensions.Logging.ILogger logger
 *@
-<MudThemeProvider Theme="@MudblazorTheme" />
+<IndiumThemeProvider DarkMode="false" IncludeTypography="true" />
 <MudDialogProvider />
 <MudSnackbarProvider />
 
 <DxLayoutBreakpoint MaxWidth="1200"
                     @bind-IsActive="@IsMobileLayout" />
-<div class="page">
-    <DxGridLayout CssClass="page-layout">
-        <Rows>
-            <DxGridLayoutRow Areas="header" Height="auto"></DxGridLayoutRow>
-            <DxGridLayoutRow Areas="content" Height="1fr" />
-            <DxGridLayoutRow Areas="footer" Height="auto"></DxGridLayoutRow>
-        </Rows>
-        <Columns>
-            <DxGridLayoutColumn />
-        </Columns>
-        <Items>
-            <DxGridLayoutItem Area="header" CssClass="layout-item">
-                <Template>
-                    <Header Title="TEO" TabList="@Items" AssumeVisibility=true />
-                </Template>
-            </DxGridLayoutItem>
-            <DxGridLayoutItem Area="content" CssClass="layout-item" >
-                <Template>
-                    <main class="content px-4">
-                        @Body
-                    </main>
-                </Template>
-            </DxGridLayoutItem>
-            <DxGridLayoutItem Area="footer" CssClass="layout-item hide-on-print">
-                <Template>
-                    <Footer ApplicationID=@AppId />
-                </Template>
-            </DxGridLayoutItem>
-        </Items>
-    </DxGridLayout>
-    <TrafficCount 
-        TrafficCountUri="@TrafficCountUri"/>
+
+<div class="MainLayout">
+    <MudLayout>
+        <Header Title="TEO" TabList="@Items" AssumeVisibility=true />
+        <MudMainContent Class="page">
+            @Body
+        </MudMainContent>
+        <Footer ApplicationID=@AppId />
+    </MudLayout>
+    <TrafficCount TrafficCountUri="@TrafficCountUri" />
 </div>
 
 @code {
@@ -104,23 +82,6 @@
         if (!string.IsNullOrWhiteSpace(AppName)) {
             AppId = context.CmApplicationMasters.Where(app => app.DisplayName == AppName).Select(app => app.Id).FirstOrDefault();
             AppId = AppId == 0 ? null : AppId;
-        }
-
-        if (Env.IsEnvironment("Production"))
-        {
-            MudblazorTheme = IndiumMudBlazorThemes.IndiumLightTheme;
-        }
-        else if (Env.IsEnvironment("Testing"))
-        {
-            MudblazorTheme = IndiumMudBlazorThemes.IndiumLightTheme_Test;
-        }
-        else if (Env.IsEnvironment("Development"))
-        {
-            MudblazorTheme = IndiumMudBlazorThemes.IndiumLightTheme_Dev;
-        }
-        else
-        {
-            MudblazorTheme = IndiumMudBlazorThemes.IndiumLightTheme_Other;
         }
 
         user.IsAdmin = await commonUser.HasPermissions("IsAdmin");

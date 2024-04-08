@@ -4,6 +4,7 @@ global using Indium.Common.EFContexts;
 global using Indium.Common.EFModels;
 global using Indium.Common.Models;
 global using Indium.Common.Modules;
+global using Indium.Components.Form;
 global using Indium.Form.Models;
 global using Indium.Form.Modules;
 global using Microsoft.AspNetCore.Http;
