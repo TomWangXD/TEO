@@ -77,6 +77,8 @@ public class TEOStateMachine
             .OnEntryAsync(HandleClosed);
 
         StateMachine.Configure(Statuses.REJECTED)
+            .PermitReentry(Triggers.Reject)
+            .Permit(Triggers.Approve, Statuses.IN_PROGRESS)
             .Permit(Triggers.Close, Statuses.CLOSED)
             .Permit(Triggers.Reopen, Statuses.NEW)
             .OnEntryAsync(HandleRejected);
@@ -140,7 +142,7 @@ public class TEOStateMachine
             currentApproval.ReactionDate = DateTime.UtcNow;
         }
 
-        if (!FormData.Approvals.Any(x => x.Reaction == null))
+        if (!FormData.Approvals.Any(x => x.Reaction == null || x.Reaction == Statuses.REJECTED))
         {
             FormData.Status = Statuses.ACTIVE;
         }
@@ -209,6 +211,7 @@ public class TEOStateMachine
     {
         ArgumentNullException.ThrowIfNull(FormData);
 
+        // This is creating a new form and leaving the old one untouched
         FormData.Id = 0;
         FormData.Gkey = Guid.Empty;
         FormData.Approvals = new();
