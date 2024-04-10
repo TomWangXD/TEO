@@ -1,5 +1,5 @@
-﻿using System.Linq.Expressions;
-using Indium.Common.Modules.Repositories;
+﻿using Indium.Common.Modules.Repositories;
+using System.Linq.Expressions;
 
 namespace TEO.Modules.Repositories;
 

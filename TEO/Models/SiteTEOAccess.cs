@@ -1,6 +1,4 @@
-﻿using static Org.BouncyCastle.Math.EC.ECCurve;
-
-namespace TEO.Models;
+﻿namespace TEO.Models;
 
 public static class SiteTEOAccess
 {

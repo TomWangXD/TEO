@@ -1,6 +1,4 @@
-﻿using Indium.Common.Modules.Repositories;
-using Indium.Infor.EFContexts;
-using Indium.Infor.EFModels;
+﻿using Indium.Infor.EFContexts;
 
 namespace TEO.Modules.Repositories
 {

@@ -1,5 +1,4 @@
 ﻿using System.Data;
-using TEO.DataTransferObjects;
 
 namespace TEO.Modules
 {
@@ -33,7 +32,7 @@ namespace TEO.Modules
             document.Approvals = document.Approvals.Count == 0 ? await SetNewApprovals(document) : document.Approvals;
 
             ElsaDocument elsaDocument = new(document, _siteRepository);
-            
+
             if (reaction == Statuses.APPROVED)
             {
                 switch (elsaDocument.Status)
@@ -53,13 +52,13 @@ namespace TEO.Modules
             }
             else
             {
-                elsaDocument.Status = Statuses.REJECTED; 
+                elsaDocument.Status = Statuses.REJECTED;
                 elsaDocument.CreatedByEmail = await GetIndividualEmail(elsaDocument.CreatedBy);
                 UpdateApproval(elsaDocument.Approvals, user, Statuses.REJECTED);
             }
 
             TEOForm result = await UpdateObjectStatus(elsaDocument);
-            if(result is not null && result.Status == Statuses.ACTIVE)
+            if (result is not null && result.Status == Statuses.ACTIVE)
             {
                 _elsaReminders.Init(result);
                 result = await _elsaReminders.SendToElsa();
@@ -74,7 +73,7 @@ namespace TEO.Modules
 
             return string.Join(',', Employees.Select(x => x.Email).ToList());
         }
-        public async Task<string?>GetIndividualEmail(int employeeId)
+        public async Task<string?> GetIndividualEmail(int employeeId)
         {
             return (await _employeeRepository.GetBy(x => x.Id == employeeId) ?? throw new Exception("Employee not found")).Email;
         }
@@ -138,7 +137,7 @@ namespace TEO.Modules
         {
             Approval? currentApproval = approvals.Where(x => x.Approver == user.Employee?.Id && x.Reaction == "").FirstOrDefault();
 
-            if(currentApproval is not null)
+            if (currentApproval is not null)
             {
                 currentApproval.Reaction = reaction;
                 currentApproval.ReactionDate = DateTime.UtcNow;
@@ -178,7 +177,7 @@ namespace TEO.Modules
         public async Task SaveNewApproverAndNotify(TEOForm Value, string newApproverStep)
         {
             Approval? approval = Value.Approvals.Where(x => x.Step == newApproverStep).FirstOrDefault();
-            if(approval is null)
+            if (approval is null)
             {
                 approval = new()
                 {
@@ -188,10 +187,10 @@ namespace TEO.Modules
                 };
                 Value.Approvals.Add(approval);
             }
-            switch(newApproverStep)
+            switch (newApproverStep)
             {
                 case ApprovalSteps.ENGINEERING:
-                    if(Value.EngineeringApprover is not null) 
+                    if (Value.EngineeringApprover is not null)
                         approval.Approver = (int)Value.EngineeringApprover;
                     break;
                 case ApprovalSteps.PRODUCTION:

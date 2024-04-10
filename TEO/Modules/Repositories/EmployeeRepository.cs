@@ -1,5 +1,5 @@
-﻿using System.Linq.Expressions;
-using Indium.Common.Modules.Repositories;
+﻿using Indium.Common.Modules.Repositories;
+using System.Linq.Expressions;
 
 namespace TEO.Modules.Repositories;
 
@@ -15,22 +15,22 @@ public class EmployeeRepository : IReadOnlyRepository<CmEmployeeMaster, int>
     public async Task<CmEmployeeMaster?> Get(int key)
     {
         using CommonContext context = contextFactory.CreateDbContext();
-		CmEmployeeMaster? value = await context.CmEmployeeMasters
-			.Where(x => x.Id == key)
-			.Include(x => x.Dept)
-			.AsNoTracking()
-			.FirstOrDefaultAsync();
+        CmEmployeeMaster? value = await context.CmEmployeeMasters
+            .Where(x => x.Id == key)
+            .Include(x => x.Dept)
+            .AsNoTracking()
+            .FirstOrDefaultAsync();
         return value;
     }
 
-	public CmEmployeeMaster? GetNA(int key)
+    public CmEmployeeMaster? GetNA(int key)
     {
         using CommonContext context = contextFactory.CreateDbContext();
-		CmEmployeeMaster? value = context.CmEmployeeMasters
-			.Where(x => x.Id == key)
-			.Include(x => x.Dept)
-			.AsNoTracking()
-			.FirstOrDefault();
+        CmEmployeeMaster? value = context.CmEmployeeMasters
+            .Where(x => x.Id == key)
+            .Include(x => x.Dept)
+            .AsNoTracking()
+            .FirstOrDefault();
         return value;
     }
 

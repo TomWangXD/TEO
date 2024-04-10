@@ -1,7 +1,4 @@
-﻿using NPOI.SS.Formula.Functions;
-using System.Globalization;
-
-namespace TEO.Models.Attributes
+﻿namespace TEO.Models.Attributes
 {
     /// <summary>
     /// Is property the default value. If it is, it will fail

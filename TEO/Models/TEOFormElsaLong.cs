@@ -1,12 +1,4 @@
-﻿using DevExpress.ClipboardSource.SpreadsheetML;
-using Indium.Common.Models.SDRequestResponse;
-using Indium.Common.Models.SDTemplateResponse;
-using Indium.Components.Form;
-using Microsoft.AspNetCore.Components;
-using NPOI.SS.Formula.Functions;
-using System.Reflection.PortableExecutable;
-using System.Security.Cryptography;
-using TEO.Modules;
+﻿using Microsoft.AspNetCore.Components;
 
 namespace TEO.Models
 {
@@ -78,7 +70,7 @@ namespace TEO.Models
         }
         public TEOForm ToForm()
         {
-            return new TEOForm() 
+            return new TEOForm()
             {
                 Id = this.Id,
                 Gkey = this.Gkey,
@@ -107,7 +99,7 @@ namespace TEO.Models
                 Attachments = this.Attachments,
                 Approvals = this.Approvals
             };
-         
+
         }
         public async Task<TEOForm> SendToElsa()
         {
@@ -153,7 +145,7 @@ namespace TEO.Models
                     _logger.LogError($"Error in triggering Elsa Long Workflow for {this.Site + "-" + this.TeoNumber.ToString()}{Environment.NewLine}Received null or false in response from triggering.");
                 }
             }
-            catch (Exception ex )
+            catch (Exception ex)
             {
                 _logger.LogError(ex.ToString());
             }
@@ -192,7 +184,7 @@ namespace TEO.Models
         }
         public async Task<bool> SendClosedEmail()
         {
-            bool result = false; 
+            bool result = false;
             String body = "";
             body += "<h3>" + FullTeoNum + " Has Been Closed.</h3> <br/>";
             body += "<a href=\"https://" + AppLocation + "/TEO/Form/" + Gkey + "\">Click Here To View Details</a><br/>";
@@ -217,7 +209,7 @@ namespace TEO.Models
             {
                 //This notification shouldn't halt the application based on sending the email. So it fails silently if it is unable to send email.
                 _logger.LogError(ex.ToString());
-                
+
             }
             return result;
         }

@@ -17,7 +17,7 @@
 
         public string PreparedBy { get; set; } = string.Empty;
 
-        public int PreparedById { get; set; } 
+        public int PreparedById { get; set; }
 
         public string Site { get; set; } = string.Empty;
 
@@ -47,7 +47,5 @@
 
         public string? FinalDispositionNotes { get; set; }
         public string Status { get; set; }
-        public string? VirtualCells { get; set; }
-        public string? TitleText { get; set; }
     }
 }

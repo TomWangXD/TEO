@@ -1,5 +1,5 @@
-﻿using System.Linq.Expressions;
-using Indium.Common.Modules.Repositories;
+﻿using Indium.Common.Modules.Repositories;
+using System.Linq.Expressions;
 
 namespace TEO.Modules.Repositories;
 
@@ -94,7 +94,7 @@ public class ApprovalRepository : IRepository<Approval, int>
             return document;
         }
     }
-    
+
 
     public async Task<List<Approval>> SaveNewApprovals(List<Approval> approvals)
     {
@@ -104,7 +104,7 @@ public class ApprovalRepository : IRepository<Approval, int>
             context.AddRange(approvals);
             await context.SaveChangesAsync();
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
             Console.Write(ex.ToString());
         }
@@ -112,7 +112,7 @@ public class ApprovalRepository : IRepository<Approval, int>
         return approvals;
     }
 
-    public async Task<List<Approval>>UpdateExistingApprovals(List<Approval> approvals)
+    public async Task<List<Approval>> UpdateExistingApprovals(List<Approval> approvals)
     {
         using TEOContext context = contextFactory.CreateDbContext();
         context.UpdateRange(approvals);

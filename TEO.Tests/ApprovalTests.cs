@@ -1,36 +1,30 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
-using System.Runtime.Versioning;
-using System.Threading;
-using System.Threading.Tasks;
+﻿using Indium.Common.EFContexts;
+using Indium.Common.Models;
+using Indium.Infor.EFContexts;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-
 using Moq;
 using MudBlazor;
-
-using Indium.Common.EFContexts;
-using Indium.Common.Models;
-using Indium.Common.Modules.ActionItems;
-using Indium.Infor.EFContexts;
-
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Runtime.Versioning;
+using System.Threading;
+using System.Threading.Tasks;
 using TEO.EFContexts;
 using TEO.EFModels;
-using TEO.DataTransferObjects;
 using TEO.Models;
 using TEO.Modules;
 using TEO.Modules.Repositories;
 using TEO.Tests.Mock;
-using System.Data;
 
 namespace TEO.Tests;
 
@@ -202,41 +196,41 @@ public class ApprovalTests
         Assert.AreEqual(approvals[1].Reaction, "Approved");
         Assert.AreEqual(approvals[2].Reaction, "Approved");
     }
-	[SupportedOSPlatform("windows")]
-	[TestMethod]
-	public async Task ProductionUserCanApproveWhenBothOtherUsersRejectTest()
-	{
-		Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
+    [SupportedOSPlatform("windows")]
+    [TestMethod]
+    public async Task ProductionUserCanApproveWhenBothOtherUsersRejectTest()
+    {
+        Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
 
-		TEOForm dataset = CreateTEOData.CreateTEO(1,testGuid);
-		User user1 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
-		{
-			Employee = CreateTEOData.CreateUserObject()
-		};
+        TEOForm dataset = CreateTEOData.CreateTEO(1, testGuid);
+        User user1 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
+        {
+            Employee = CreateTEOData.CreateUserObject()
+        };
 
-		User user2 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
-		{
-			Employee = CreateTEOData.CreateUserObject2()
-		};
+        User user2 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
+        {
+            Employee = CreateTEOData.CreateUserObject2()
+        };
 
-		User user3 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
-		{
-			Employee = CreateTEOData.CreateUserObject3()
-		};
-		DocumentDataLayer documentDataLayer = new(StubTEORepository.Object, StubEmployeeRepository.Object, StubApproverRepository.Object, StubApprovalRepository.Object, StubSiteRepository.Object, StubConfiguration.Object, StubLogger.Object, StubTEOFormElsaLong.Object);
-		List<Approval> approvals = await documentDataLayer.SetNewApprovals(dataset);
+        User user3 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
+        {
+            Employee = CreateTEOData.CreateUserObject3()
+        };
+        DocumentDataLayer documentDataLayer = new(StubTEORepository.Object, StubEmployeeRepository.Object, StubApproverRepository.Object, StubApprovalRepository.Object, StubSiteRepository.Object, StubConfiguration.Object, StubLogger.Object, StubTEOFormElsaLong.Object);
+        List<Approval> approvals = await documentDataLayer.SetNewApprovals(dataset);
 
-		approvals = documentDataLayer.UpdateApproval(approvals, user1, "Rejected");
-	
-		approvals = documentDataLayer.UpdateApproval(approvals, user3, "Rejected");
+        approvals = documentDataLayer.UpdateApproval(approvals, user1, "Rejected");
 
-		dataset = CreateTEOData.CreateRejectedTEOWithApprovals(1, approvals, testGuid);
+        approvals = documentDataLayer.UpdateApproval(approvals, user3, "Rejected");
 
-		Task<TEOForm> formData = documentDataLayer.Approve(dataset, user2, "Approved");
-		Assert.AreEqual(formData.Result.Status, "Rejected");
+        dataset = CreateTEOData.CreateRejectedTEOWithApprovals(1, approvals, testGuid);
+
+        Task<TEOForm> formData = documentDataLayer.Approve(dataset, user2, "Approved");
+        Assert.AreEqual(formData.Result.Status, "Rejected");
         Assert.AreEqual(formData.Result.Approvals[0].Reaction, "Rejected");
-		Assert.AreEqual(formData.Result.Approvals[1].Reaction, "Approved");
-		Assert.AreEqual(formData.Result.Approvals[2].Reaction, "Rejected");
-	}
+        Assert.AreEqual(formData.Result.Approvals[1].Reaction, "Approved");
+        Assert.AreEqual(formData.Result.Approvals[2].Reaction, "Rejected");
+    }
 }
 

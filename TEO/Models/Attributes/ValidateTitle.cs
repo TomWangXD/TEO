@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Components;
-using ValidationContext = System.ComponentModel.DataAnnotations.ValidationContext;
+﻿using ValidationContext = System.ComponentModel.DataAnnotations.ValidationContext;
 
 namespace TEO.Models.Attributes;
 
@@ -12,7 +11,7 @@ public class ValidateTitle : ValidationAttribute
         {
             TEOForm teoForm = (TEOForm)validationContext.ObjectInstance;
 
-            if(teoForm.Title is null && string.IsNullOrEmpty(teoForm.TitleText))
+            if (teoForm.Title is null && string.IsNullOrEmpty(teoForm.TitleText))
             {
                 return new ValidationResult($"Title is required", new[] { validationContext.MemberName ?? string.Empty });
             }
