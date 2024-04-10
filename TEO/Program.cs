@@ -1,4 +1,6 @@
 
+using Indium.Common.Extensions;
+using Indium.Common.Modules.ActionItems;
 using Indium.Common.Modules.Auth;
 using Indium.Infor.EFContexts;
 using Microsoft.AspNetCore.Authorization;
@@ -36,6 +38,7 @@ builder.Services.AddScoped<TEOFormElsaLong>();
 builder.Services.AddScoped<ExpireTeo>();
 builder.Services.AddScoped<VirtualFactoryRepository>();
 builder.Services.AddScoped<TEOStateMachine>();
+builder.Services.UseActionItems(builder.Configuration["APIs:ActionItems"]);
 
 
 builder.Services.AddAuthorization(options =>

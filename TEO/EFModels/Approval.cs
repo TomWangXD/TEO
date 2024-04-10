@@ -21,6 +21,8 @@ public partial class Approval
 
     public DateTime? ReactionDate { get; set; }
 
+    public int? ActionItemId { get; set; }
+
     public Approval()
     {
 

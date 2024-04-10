@@ -1,14 +1,20 @@
-﻿using Stateless;
+﻿using Indium.Common.DataTransferObjects.ActionItems;
+using Indium.Common.Models.ActionItems;
+using Indium.Common.Modules.ActionItems;
+using Stateless;
+using System.Collections.Generic;
 
 namespace TEO.Workflow;
 
 public class TEOStateMachine
 {
-    public TEOStateMachine(User user, TEORepository teoRepository, TEOFormElsaLong elsaReminders)
+    public TEOStateMachine(User user, TEORepository teoRepository, TEOFormElsaLong elsaReminders, ApiActionItems actionItemService, IConfiguration configuration)
     {
         _user = user;
         _teoRepository = teoRepository;
         _elsaReminders = elsaReminders;
+        _actionItemService = actionItemService;
+        _configuration = configuration;
 
         Configure();
     }
@@ -22,6 +28,8 @@ public class TEOStateMachine
     private readonly User _user;
     private readonly TEORepository _teoRepository;
     private readonly TEOFormElsaLong _elsaReminders;
+    private readonly ApiActionItems _actionItemService;
+    private readonly IConfiguration _configuration;
     #endregion
 
     #region Methods
@@ -41,7 +49,7 @@ public class TEOStateMachine
         }
         else
         {
-            //TODO: Handle this
+            throw new ArgumentNullException($"No workflow is configured for a status of: {StateMachine.State} and a trigger of: {trigger}");
         }
     }
     #endregion
@@ -121,7 +129,7 @@ public class TEOStateMachine
                 FormData.Approvals.Add(new(FormData.Id, ApprovalSteps.R_AND_D, FormData.RAndDApprover));
             }
 
-            //TODO: Create Action Items
+            CreateActionItems(FormData);
         }
 
         FormData.Status = Statuses.IN_PROGRESS;
@@ -140,6 +148,8 @@ public class TEOStateMachine
         {
             currentApproval.Reaction = Statuses.APPROVED;
             currentApproval.ReactionDate = DateTime.UtcNow;
+
+            RemoveActionItem(currentApproval);
         }
 
         if (!FormData.Approvals.Any(x => x.Reaction == null || x.Reaction == Statuses.REJECTED))
@@ -170,8 +180,6 @@ public class TEOStateMachine
 
         await _teoRepository.Update(FormData);
 
-        //TODO: Remove Action Items
-
         if (FormData.Gkey != Guid.Empty)
         {
             _elsaReminders.Init(FormData);
@@ -192,6 +200,8 @@ public class TEOStateMachine
         {
             currentApproval.Reaction = Statuses.REJECTED;
             currentApproval.ReactionDate = DateTime.UtcNow;
+
+            RemoveActionItem(currentApproval);
         }
 
         await _teoRepository.Update(FormData);
@@ -223,6 +233,76 @@ public class TEOStateMachine
         await _teoRepository.Create(FormData);
 
         await HandleWorkflow(FormData, Triggers.Submit);
+    }
+
+    private void CreateActionItems(TEOForm formData)
+    {
+        try
+        {
+            string appName = _configuration["ApplicationTitle"] ?? throw new ArgumentException("Cannot get application title");
+            string basePath = _configuration["AppLocation"] ?? throw new ArgumentException("Cannot get base path");
+            string relativePath = _configuration["NewFormURL"] ?? throw new ArgumentException("Cannot get relative path");
+
+            List<ActionItemModel> actionItems = new();
+            foreach (Approval approval in formData.Approvals)
+            {
+                actionItems.Add(new()
+                {
+                    Application = appName,
+                    CreatedBy = _user.Employee?.Id ?? 0,
+                    Type = ActionItemTypes.Reoccurring,
+                    ReminderInterval = 1,
+                    ReminderIntervalUnit = IntervalUnits.Days,
+                    IsEscalating = false,
+                    StartDate = DateTime.UtcNow,
+                    EndDate = null,
+                    Title = $"TEO #{formData.TeoNumber} {approval.Step}",
+                    Description = "A new TEO is waiting for your approval.",
+                    URL = $"{basePath}{relativePath}{formData.Gkey}",
+                    AssignedTo = new List<AssignedToModel>()
+                    {
+                        new()
+                        {
+                            UserAssigned = approval.Approver,
+                            EscalationLevel = 0
+                        }
+                    }
+                });
+            }
+
+            IEnumerable<ActionItemModel> newlyCreatedActionItems = _actionItemService.Create(actionItems);
+            foreach(Approval approval in formData.Approvals)
+            {
+                ActionItemModel? relatedActioItem = newlyCreatedActionItems.FirstOrDefault(
+                    x => x.Title.Contains(approval.Step)
+                    && x.AssignedTo.Any(x => x.UserAssigned == approval.Approver)
+                );
+                if (relatedActioItem != null)
+                {
+                    approval.ActionItemId = relatedActioItem.Id;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"Unable to create Action Item! Error: {ex}");
+        }
+    }
+
+    private async void RemoveActionItem(Approval approval)
+    {
+        try
+        {
+            if (approval.ActionItemId is not null)
+            {
+                List<int> actionItemIds = new() { (int)approval.ActionItemId };
+                await _actionItemService.Delete(actionItemIds);
+            }
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"Unable to delete Action Item #{approval.ActionItemId}! Error: {ex}");
+        }
     }
     #endregion
 }
