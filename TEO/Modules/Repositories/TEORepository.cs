@@ -141,4 +141,64 @@ public class TEORepository : IRepository<TEOForm, Guid>
         }
         await context.SaveChangesAsync();
     }
+
+    public async Task<List<RichTextSearch>> RichTextSearch(string searchCriteria, string value = "")
+    {
+        using TEOContext context = contextFactory.CreateDbContext();
+
+        List<TEOForm> results = new();
+        List<RichTextSearch> SearchResultsFormatted = new();
+
+        if (string.IsNullOrEmpty(value))
+        {
+            value = searchCriteria;
+        }
+
+        if (!string.IsNullOrEmpty(value))
+        {
+            value = value.ToLower();
+
+            //Grabs all results
+            results = await context.TEOs.Where(x => x.TitleText != null && x.TitleText.ToLower().Contains(value.ToLower())
+                                                || x.OrderDescriptionText != null && x.OrderDescriptionText.ToLower().Contains(value.ToLower())
+                                                || x.EvaluationProtocolText != null && x.EvaluationProtocolText.ToLower().Contains(value.ToLower())
+                                                || x.PassFailCriteriaText != null && x.PassFailCriteriaText.ToLower().Contains(value.ToLower())
+                                                || x.ResultantMaterialHandlingInstructionsText != null && x.ResultantMaterialHandlingInstructionsText.ToLower().Contains(value.ToLower()))
+                                        .Take(100)
+                                        .AsNoTracking()
+                                        .ToListAsync();
+
+            //If there are results, run them through SetSearchResult and add them to SearchResultsFormatted. This formats the data for display in the UI
+            if (results is not null && results.Count > 0)
+            {
+                SearchResultsFormatted = new();
+                foreach (TEOForm result in results)
+                {
+                    if (!SearchResultsFormatted.Any(x => x.Id == result.Id.ToString()))
+                    {
+                        PopulateSearchResultsFormatted(SearchResultsFormatted, "Teo Id", result.Id.ToString(), result.Gkey, result.Id.ToString(), value);
+                        PopulateSearchResultsFormatted(SearchResultsFormatted, "Title", result.Id.ToString(), result.Gkey, result.TitleText, value);
+                        PopulateSearchResultsFormatted(SearchResultsFormatted, "Order Description", result.Id.ToString(), result.Gkey, result.OrderDescriptionText, value);
+                        PopulateSearchResultsFormatted(SearchResultsFormatted, "Evaluation Protocol", result.Id.ToString(), result.Gkey, result.EvaluationProtocolText, value);
+                        PopulateSearchResultsFormatted(SearchResultsFormatted, "PassFailCriteria", result.Id.ToString(), result.Gkey, result.PassFailCriteriaText, value);
+                        PopulateSearchResultsFormatted(SearchResultsFormatted, "ResultantMaterialHandlingInstructions", result.Id.ToString(), result.Gkey, result.ResultantMaterialHandlingInstructionsText, value);
+                    }
+                }
+                return SearchResultsFormatted;
+            }
+        }
+        return new();
+    }
+
+    public void PopulateSearchResultsFormatted(List<RichTextSearch> SearchResultsFormatted, string field, string teoId, Guid gkey, string? fieldData, string searchValue)
+    {
+        RichTextSearch formattedResult = new();
+        if (!SearchResultsFormatted.Any(x => x.Id?.ToString() == teoId))
+        {
+            if (fieldData is not null && fieldData.ToLower().Contains(searchValue))
+            {
+                SearchResultsFormatted.Add(new RichTextSearch(gkey, teoId, field, fieldData));
+            }
+        }
+    }
 }
