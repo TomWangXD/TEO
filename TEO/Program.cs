@@ -17,7 +17,6 @@ builder.Services.AddServerSideBlazor();
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddMudServices();
-
 builder.Services.AddDevExpressBlazor();
 builder.Services.AddScoped<TimeZoneService>();
 builder.Services.AddScoped<IAuthorizationHandler, ActiveDirectoryAuthorizationHandler>();
@@ -39,6 +38,7 @@ builder.Services.AddScoped<ExpireTeo>();
 builder.Services.AddScoped<VirtualFactoryRepository>();
 builder.Services.AddScoped<TEOStateMachine>();
 builder.Services.UseActionItems(builder.Configuration["APIs:ActionItems"]);
+builder.Services.UseDraftManager(builder.Configuration["APIs:DraftManager"]);
 
 
 builder.Services.AddAuthorization(options =>
