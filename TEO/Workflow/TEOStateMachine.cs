@@ -2,7 +2,6 @@
 using Indium.Common.Models.ActionItems;
 using Indium.Common.Modules.ActionItems;
 using Stateless;
-using System.Collections.Generic;
 
 namespace TEO.Workflow;
 
@@ -92,6 +91,7 @@ public class TEOStateMachine
             .OnEntryAsync(HandleRejected);
 
         StateMachine.Configure(Statuses.EXPIRED)
+            .Permit(Triggers.Approve, Statuses.IN_PROGRESS)
             .Permit(Triggers.Close, Statuses.CLOSED)
             .Permit(Triggers.Reopen, Statuses.NEW)
             .OnEntryAsync(HandleExpired);
@@ -139,6 +139,11 @@ public class TEOStateMachine
     private async Task HandleApprovalInProgress()
     {
         ArgumentNullException.ThrowIfNull(FormData);
+
+        if (FormData.Status == Statuses.EXPIRED && DateTime.Now < FormData.ExpirationDate)
+        {
+            FormData.Status = Statuses.IN_PROGRESS;
+        }
 
         FormData.ModifiedBy = _user.Employee?.Id ?? 0;
         FormData.ModifiedDate = DateTime.UtcNow.ToLocalTime();
@@ -243,44 +248,38 @@ public class TEOStateMachine
             string basePath = _configuration["AppLocation"] ?? throw new ArgumentException("Cannot get base path");
             string relativePath = _configuration["NewFormURL"] ?? throw new ArgumentException("Cannot get relative path");
 
-            List<ActionItemModel> actionItems = new();
             foreach (Approval approval in formData.Approvals)
             {
-                actionItems.Add(new()
-                {
-                    Application = appName,
-                    CreatedBy = _user.Employee?.Id ?? 0,
-                    Type = ActionItemTypes.Reoccurring,
-                    ReminderInterval = 1,
-                    ReminderIntervalUnit = IntervalUnits.Days,
-                    IsEscalating = false,
-                    StartDate = DateTime.UtcNow,
-                    EndDate = null,
-                    Title = $"TEO #{formData.TeoNumber} {approval.Step}",
-                    Description = "A new TEO is waiting for your approval.",
-                    URL = $"{basePath}{relativePath}{formData.Gkey}",
-                    AssignedTo = new List<AssignedToModel>()
+                List<ActionItemModel> actionItems = new() {
+                    new()
                     {
-                        new()
+                        Application = appName,
+                        CreatedBy = _user.Employee?.Id ?? 0,
+                        Type = ActionItemTypes.Reoccurring,
+                        ReminderInterval = 1,
+                        ReminderIntervalUnit = IntervalUnits.Days,
+                        IsEscalating = false,
+                        StartDate = DateTime.UtcNow,
+                        EndDate = null,
+                        Title = $"TEO #{formData.TeoNumber} {approval.Step}",
+                        Description = "A new TEO is waiting for your approval.",
+                        URL = $"{basePath}{relativePath}{formData.Gkey}",
+                        AssignedTo = new List<AssignedToModel>()
                         {
-                            UserAssigned = approval.Approver,
-                            EscalationLevel = 0
+                            new()
+                            {
+                                UserAssigned = approval.Approver,
+                                EscalationLevel = 0
+                            }
                         }
                     }
-                });
-            }
+                };
+                
+                // There currently seems to be a bug with creating multiple action items at once
+                // Creating them individually for now
+                IEnumerable<ActionItemModel> newlyCreatedActionItems = _actionItemService.Create(actionItems);
 
-            IEnumerable<ActionItemModel> newlyCreatedActionItems = _actionItemService.Create(actionItems);
-            foreach(Approval approval in formData.Approvals)
-            {
-                ActionItemModel? relatedActioItem = newlyCreatedActionItems.FirstOrDefault(
-                    x => x.Title.Contains(approval.Step)
-                    && x.AssignedTo.Any(x => x.UserAssigned == approval.Approver)
-                );
-                if (relatedActioItem != null)
-                {
-                    approval.ActionItemId = relatedActioItem.Id;
-                }
+                approval.ActionItemId = newlyCreatedActionItems.First().Id;
             }
         }
         catch (Exception ex)
@@ -295,8 +294,11 @@ public class TEOStateMachine
         {
             if (approval.ActionItemId is not null)
             {
-                List<int> actionItemIds = new() { (int)approval.ActionItemId };
-                await _actionItemService.Delete(actionItemIds);
+                // ApiActionItems seems to be broken for List<int> so we are using List<ActionItemModel>
+                // This is not ideal and should be fixed once Action Items is corrected
+                IEnumerable<ActionItemModel> actionItems = await _actionItemService.Get(new List<int>() { (int)approval.ActionItemId });
+                List<Guid> guids = actionItems.Select(x => x.GKey).ToList();
+                await _actionItemService.Delete(guids);
             }
         }
         catch (Exception ex)
