@@ -52,5 +52,10 @@ namespace TEO.Tests.Mock
         {
             throw new NotImplementedException();
         }
+
+        public void RemoveByKey(string key)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

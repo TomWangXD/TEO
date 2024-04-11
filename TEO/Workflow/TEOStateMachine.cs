@@ -244,9 +244,9 @@ public class TEOStateMachine
     {
         try
         {
-            string appName = _configuration["ApplicationTitle"] ?? throw new ArgumentException("Cannot get application title");
-            string basePath = _configuration["AppLocation"] ?? throw new ArgumentException("Cannot get base path");
-            string relativePath = _configuration["NewFormURL"] ?? throw new ArgumentException("Cannot get relative path");
+            string appName = _configuration.GetValue<string>("ApplicationTitle") ?? throw new ArgumentException("Cannot get application title");
+            string basePath = _configuration.GetValue<string>("AppLocation") ?? throw new ArgumentException("Cannot get base path");
+            string relativePath = _configuration.GetValue<string>("NewFormURL") ?? throw new ArgumentException("Cannot get relative path");
 
             foreach (Approval approval in formData.Approvals)
             {
