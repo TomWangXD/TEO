@@ -46,6 +46,7 @@ public class ApprovalTests
     private Mock<ILogger> StubLogger { get; set; } = null!;
     private Mock<ILogger<User>> StubUserLogger { get; set; } = null!;
     private Mock<ILogger<TEOFormElsaLong>> StubElsaUserLogger { get; set; } = null!;
+    private Mock<ILogger<TEOStateMachine>> StubStateMachineLogger { get; set; } = null!;
     private Mock<IJSRuntime> StubJSRuntime { get; set; } = null!;
     private Mock<ISnackbar> StubSnackbar { get; set; } = null!;
 
@@ -53,9 +54,6 @@ public class ApprovalTests
     private Mock<TEORepository> StubTEORepository { get; set; } = null!;
     private Mock<ExpireTeo> StubExpireTEO { get; set; } = null!;
     private Mock<EmployeeRepository> StubEmployeeRepository { get; set; } = null!;
-    private Mock<ApproverRepository> StubApproverRepository { get; set; } = null!;
-    private Mock<ApprovalRepository> StubApprovalRepository { get; set; } = null!;
-    private Mock<SiteRepository> StubSiteRepository { get; set; } = null!;
     private Mock<TEOFormElsaLong> StubTEOFormElsaLong { get; set; } = null!;
     private Mock<NavigationManager> StubNavigationManager { get; set; } = null!;
     private Mock<User> StubUser { get; set; } = null!;
@@ -94,6 +92,7 @@ public class ApprovalTests
         StubLogger = new Mock<ILogger>();
         StubUserLogger = new Mock<ILogger<User>>();
         StubElsaUserLogger = new Mock<ILogger<TEOFormElsaLong>>();
+        StubStateMachineLogger = new();
         StubJSRuntime = new Mock<IJSRuntime>();
         StubSnackbar = new Mock<ISnackbar>();
 
@@ -103,13 +102,10 @@ public class ApprovalTests
         StubUser = new Mock<User>(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object);
         StubExpireTEO = new Mock<ExpireTeo>(StubDocumentContextFactory.Object);
         StubTEORepository = new Mock<TEORepository>(StubDocumentContextFactory.Object, StubConfiguration.Object, StubExpireTEO.Object);
-        StubApproverRepository = new Mock<ApproverRepository>(StubDocumentContextFactory.Object);
-        StubApprovalRepository = new Mock<ApprovalRepository>(StubDocumentContextFactory.Object);
-        StubSiteRepository = new Mock<SiteRepository>(StubCommonContextFactory.Object);
         StubEmployeeRepository = new Mock<EmployeeRepository>(StubCommonContextFactory.Object);
         StubTEOFormElsaLong = new Mock<TEOFormElsaLong>(StubElsaUserLogger.Object, StubCommonContextFactory.Object, StubConfiguration.Object, StubNavigationManager.Object);
         StubActionItemService = new Mock<ApiActionItems>(StubHttpClientFactory.Object);
-        StubStateMachine = new Mock<TEOStateMachine>(StubUser.Object, StubTEORepository.Object, StubTEOFormElsaLong.Object, StubActionItemService.Object, StubConfiguration.Object);
+        StubStateMachine = new Mock<TEOStateMachine>(StubUser.Object, StubTEORepository.Object, StubEmployeeRepository.Object, StubTEOFormElsaLong.Object, StubActionItemService.Object, StubConfiguration.Object, StubStateMachineLogger.Object);
 
         TEOContext teoContext = StubDocumentContextFactory.Object.CreateDbContext();
 
@@ -142,7 +138,7 @@ public class ApprovalTests
 
         TEOForm dataset = CreateTEOData.CreateTEO(1, testGuid);
 
-        DocumentDataLayer documentDataLayer = new(StubTEORepository.Object, StubEmployeeRepository.Object, StubApproverRepository.Object, StubApprovalRepository.Object, StubSiteRepository.Object, StubConfiguration.Object, StubLogger.Object, StubTEOFormElsaLong.Object);
+        DocumentDataLayer documentDataLayer = new(StubTEORepository.Object, StubEmployeeRepository.Object, StubConfiguration.Object, StubLogger.Object);
         List<Approval> approvals = await documentDataLayer.SetNewApprovals(dataset);
 
         Assert.AreEqual(dataset.RAndDSignatureNeeded, false);
@@ -202,7 +198,7 @@ public class ApprovalTests
             Employee = CreateTEOData.CreateUserObject2()
         };
 
-        DocumentDataLayer documentDataLayer = new(StubTEORepository.Object, StubEmployeeRepository.Object, StubApproverRepository.Object, StubApprovalRepository.Object, StubSiteRepository.Object, StubConfiguration.Object, StubLogger.Object, StubTEOFormElsaLong.Object);
+        DocumentDataLayer documentDataLayer = new(StubTEORepository.Object, StubEmployeeRepository.Object, StubConfiguration.Object, StubLogger.Object);
         List<Approval> approvals = await documentDataLayer.SetNewApprovals(dataset);
         approvals = documentDataLayer.UpdateApproval(approvals, user1, "Approved");
 
