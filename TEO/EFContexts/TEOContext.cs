@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore.Design;
-using TEO.EFModels;
 
 namespace TEO.EFContexts;
 
@@ -19,12 +18,12 @@ public partial class TEOContext : DbContext
     public virtual DbSet<TEOFormExtended> TEOExtendeds { get; set; } = null!;
     public virtual DbSet<Approval> Approvals { get; set; } = null!;
 
-	public virtual DbSet<Approver> Approvers { get; set; } = null!;
+    public virtual DbSet<Approver> Approvers { get; set; } = null!;
     public virtual DbSet<ApproverExtended> ApproverExtendeds { get; set; } = null!;
 
-	public virtual DbSet<Attachment> Attachments { get; set; } = null!;
+    public virtual DbSet<Attachment> Attachments { get; set; } = null!;
 
-	protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         if (!optionsBuilder.IsConfigured)
         {
@@ -54,7 +53,7 @@ public class DocumentDesignTimeDbContextFactory : IDesignTimeDbContextFactory<TE
         //}
         //else
         //{
-            optionsBuilder.UseSqlServer("Server=app-db-dev;Database=TEO;Trusted_Connection=True;MultipleActiveResultSets=True;");
+        optionsBuilder.UseSqlServer("Server=app-db-dev;Database=TEO;Trusted_Connection=True;MultipleActiveResultSets=True;");
         //}
 
         return new TEOContext(optionsBuilder.Options);

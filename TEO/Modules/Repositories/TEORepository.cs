@@ -1,7 +1,6 @@
-﻿using System.Data;
+﻿using Indium.Common.Modules.Repositories;
+using System.Data;
 using System.Linq.Expressions;
-using Indium.Common.Modules.Repositories;
-using Indium.Infor.EFModels;
 
 namespace TEO.Modules.Repositories;
 
@@ -135,7 +134,9 @@ public class TEORepository : IRepository<TEOForm, Guid>
         if (record is null)
         {
             context.Attachments.Add(attachment);
-        } else {
+        }
+        else
+        {
             context.Entry(record).CurrentValues.SetValues(attachment);
         }
         await context.SaveChangesAsync();
@@ -196,7 +197,7 @@ public class TEORepository : IRepository<TEOForm, Guid>
         {
             if (fieldData is not null && fieldData.ToLower().Contains(searchValue))
             {
-                SearchResultsFormatted.Add(new RichTextSearch(gkey, teoId,  field, fieldData));
+                SearchResultsFormatted.Add(new RichTextSearch(gkey, teoId, field, fieldData));
             }
         }
     }

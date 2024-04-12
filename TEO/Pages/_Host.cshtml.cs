@@ -1,6 +1,4 @@
-﻿using TEO.Modules;
-
-namespace TEO.Pages
+﻿namespace TEO.Pages
 {
     public class _Host
     {

@@ -2,9 +2,6 @@
 using MudBlazor;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace TEO.Tests.Mock
 {
@@ -52,6 +49,11 @@ namespace TEO.Tests.Mock
         }
 
         public void Remove(Snackbar snackbar)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void RemoveByKey(string key)
         {
             throw new NotImplementedException();
         }

@@ -17,7 +17,7 @@
 
         public string PreparedBy { get; set; } = string.Empty;
 
-        public int PreparedById { get; set; } 
+        public int PreparedById { get; set; }
 
         public string Site { get; set; } = string.Empty;
 

@@ -1,6 +1,4 @@
-﻿using System.Text;
-
-namespace TEO.Models
+﻿namespace TEO.Models
 {
     public class RichTextSearch
     {

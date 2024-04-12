@@ -1,10 +1,12 @@
 
 using Indium.Common.Extensions;
+using Indium.Common.Modules.ActionItems;
 using Indium.Common.Modules.Auth;
 using Indium.Infor.EFContexts;
 using Microsoft.AspNetCore.Authorization;
 using MudBlazor.Services;
 using TEO.Modules;
+using TEO.Workflow;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +17,6 @@ builder.Services.AddServerSideBlazor();
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddMudServices();
-builder.Services.UseDraftManager(builder.Configuration["APIs:DraftManager"]);
 builder.Services.AddDevExpressBlazor();
 builder.Services.AddScoped<TimeZoneService>();
 builder.Services.AddScoped<IAuthorizationHandler, ActiveDirectoryAuthorizationHandler>();
@@ -35,7 +36,9 @@ builder.Services.AddScoped<TEORepository>();
 builder.Services.AddScoped<TEOFormElsaLong>();
 builder.Services.AddScoped<ExpireTeo>();
 builder.Services.AddScoped<VirtualFactoryRepository>();
-
+builder.Services.AddScoped<TEOStateMachine>();
+builder.Services.UseActionItems(builder.Configuration["APIs:ActionItems"]);
+builder.Services.UseDraftManager(builder.Configuration["APIs:DraftManager"]);
 
 
 builder.Services.AddAuthorization(options =>
@@ -47,10 +50,10 @@ builder.Services.AddAuthorization(options =>
     {
         options.AddPolicy(menuPermission.Key, policy => policy.RequireAuthenticatedUser().Requirements.Add(new ActiveDirectoryUserOrGroupRequirement(menuPermission.Key)));
     }
-	string[] TEOUserRole = builder.Configuration["MenuPermissions:User"].Split(",").Select(x => x.Trim()).ToArray();
-	options.AddPolicy("IsUser", policy => policy.RequireAuthenticatedUser().RequireRole(TEOUserRole));
-	string[] TEOAdminRole = builder.Configuration["MenuPermissions:Admin"].Split(",").Select(x => x.Trim()).ToArray();
-	options.AddPolicy("IsAdmin", policy => policy.RequireAuthenticatedUser().RequireRole(TEOAdminRole));
+    string[] TEOUserRole = builder.Configuration["MenuPermissions:User"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("IsUser", policy => policy.RequireAuthenticatedUser().RequireRole(TEOUserRole));
+    string[] TEOAdminRole = builder.Configuration["MenuPermissions:Admin"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("IsAdmin", policy => policy.RequireAuthenticatedUser().RequireRole(TEOAdminRole));
 
 });
 
