@@ -69,8 +69,9 @@ public class TEOStateMachine
             .PermitReentry(Triggers.Submit)
             .Permit(Triggers.Approve, Statuses.ACTIVE)
             .Permit(Triggers.Reject, Statuses.REJECTED)
+            .OnEntryAsync(HandleUpdate)
             .OnEntryFromAsync(Triggers.Reopen, HandleReopen)
-            .OnEntryAsync(HandleNewSubmission);
+            .OnEntryFromAsync(Triggers.Submit, HandleNewSubmission);
 
         StateMachine.Configure(Statuses.IN_PROGRESS)
             .PermitReentry(Triggers.Submit)
@@ -101,7 +102,7 @@ public class TEOStateMachine
             .OnEntryAsync(HandleExpired);
     }
 
-    private async Task HandleNewSubmission()
+    private async Task HandleUpdate()
     {
         ArgumentNullException.ThrowIfNull(FormData);
 
@@ -118,6 +119,11 @@ public class TEOStateMachine
         }
 
         await _teoRepository.Update(FormData);
+    }
+
+    private async Task HandleNewSubmission()
+    {
+        ArgumentNullException.ThrowIfNull(FormData);
 
         if (FormData.Approvals.Count <= 0)
         {
@@ -236,31 +242,31 @@ public class TEOStateMachine
         FormData.Approvals = new();
         FormData.Status = Statuses.NEW;
         FormData.CreatedDate = DateTime.UtcNow.ToLocalTime();
-        FormData.ModifiedBy = _user.Employee?.Id ?? 0;
-        FormData.ModifiedDate = DateTime.UtcNow.ToLocalTime();
 
-        InitializeWorkflowState(FormData.Status);
-        await HandleWorkflow(FormData, Triggers.Submit);
+        await _teoRepository.Create(FormData);
 
         // Send email
         string basePath = _configuration.GetValue<string>("AppLocation") ?? throw new ArgumentException("Cannot get base path");
         string relativePath = _configuration.GetValue<string>("NewFormURL") ?? throw new ArgumentException("Cannot get relative path");
         string body = "Hello,<br><br>";
-        body += "You have been selected as an approver for an existing form within the TEO Application<br><br>";
+        body += $"TEO #{FormData.TeoNumber} has been Re-Opened.<br>";
+        body += "Please make sure you select new approvers and resubmit it.<br><br>";
         body += "The details can be viewed here: ";
         body += $"<a href={basePath}{relativePath}{FormData.Gkey}>View Form</a>";
 
-        List<CmEmployeeMaster> approverEmployees = await _employeeRepository.GetListBy(x => FormData.Approvals.Select(x => x.Approver).ToList().Contains(x.Id));
-
-        RegularEmailRequest email = new()
+        CmEmployeeMaster? createdByEmployee = await _employeeRepository.GetBy(x => FormData.CreatedBy == x.Id);
+        if (createdByEmployee?.Email != null)
         {
-            Subject = "TEO Approval Changes",
-            Body = body,
-            Recipients = string.Join(',', approverEmployees.Select(x => x.Email).ToList()),
-            IsBodyHtml = true
-        };
+            RegularEmailRequest email = new()
+            {
+                Subject = $"TEO #{FormData.TeoNumber} has been Re-Opened",
+                Body = body,
+                Recipients = createdByEmployee.Email,
+                IsBodyHtml = true
+            };
 
-        APIs.SendRegularEmail(email, _logger, _configuration);
+            APIs.SendRegularEmail(email, _logger, _configuration);
+        }
     }
 
     private void CreateActionItems(TEOForm formData)
