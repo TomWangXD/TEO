@@ -501,18 +501,18 @@
 
 <CloseTeo CloseCall="CloseTEO" @bind-Open="@CloseDialogOpen"/>
 
-                    @if (Value.Id == 0)
-                    {
-                         <DraftManager @ref="draftManager"
-                                      @bind-FormData="@Value"
-                                      DraftGkey="DraftGkey"
-                                      DraftUrl="@((Guid gkey) => $"{config["AppLocation"]}/teo/draft/{gkey}")"
-                                      AppName="@(config["ApplicationTitle"])"
-                                      Form="TEOForm"
-                                      User="user?.Employee?.Id ?? 0"
-                                      AutoSaveInterval="1"
-                                      DefaultDraftName=@((TEOForm form) => $"{DateTime.Now.ToString("M/d")} - {form.TitleText?.ToString()}") />
-                    }
+@if (Value.Id == 0)
+{
+    <DraftManager @ref="draftManager"
+                @bind-FormData="@Value"
+                DraftGkey="DraftGkey"
+                DraftUrl="@((Guid gkey) => $"{config["AppLocation"]}/teo/draft/{gkey}")"
+                AppName="@(config["ApplicationTitle"])"
+                Form="TEOForm"
+                User="user?.Employee?.Id ?? 0"
+                AutoSaveInterval="1"
+                DefaultDraftName=@((TEOForm form) => $"{DateTime.Now.ToString("M/d")} - {form.TitleText?.ToString()}") />
+}
 
 <style>
     .modal-button {
@@ -1104,19 +1104,46 @@
         isApproverChangesBeingCanceled = false;
     }
 
-    public async Task ExecuteApproverChanges()
+    public void ExecuteApproverChanges()
     {
         try
         {
             isApproverPopupVisible = false;
             isSubmitting = true;
 
-            snackbar.Add("Notifying approver and saving changes...");
-            DocumentDataLayer dl = new(teoRepository, employeeRepository, approverRepository, approvalRepository, siteRepository, config, logger, elsaReminders);
-            await dl.SaveNewApproverAndNotify(Value, newApproverStep);
-            snackbar.Add("Approver successfully changed", Severity.Success);
-        }
+            Approval? approval = Value.Approvals.Where(x => x.Step == newApproverStep).FirstOrDefault();
+            if (approval is null)
+            {
+                approval = new()
+                {
+                    TEOId = Value.Id,
+                    Step = newApproverStep,
 
+                };
+                Value.Approvals.Add(approval);
+            }
+            switch (newApproverStep)
+            {
+                case ApprovalSteps.ENGINEERING:
+                    if (Value.EngineeringApprover is not null)
+                        approval.Approver = (int)Value.EngineeringApprover;
+                    break;
+                case ApprovalSteps.PRODUCTION:
+                    if (Value.ProductionApprover is not null)
+                        approval.Approver = (int)Value.ProductionApprover;
+                    break;
+                case ApprovalSteps.R_AND_D:
+                    if (Value.RAndDApprover is not null)
+                        approval.Approver = (int)Value.RAndDApprover;
+                    break;
+                case ApprovalSteps.QUALITY:
+                    if (Value.QualityApprover is not null)
+                        approval.Approver = (int)Value.QualityApprover;
+                    break;
+                default:
+                    break;
+            }
+        }
         catch(Exception ex)
         {
             logger.LogError(ex.ToString());

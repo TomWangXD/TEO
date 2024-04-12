@@ -7,13 +7,15 @@ namespace TEO.Workflow;
 
 public class TEOStateMachine
 {
-    public TEOStateMachine(User user, TEORepository teoRepository, TEOFormElsaLong elsaReminders, ApiActionItems actionItemService, IConfiguration configuration)
+    public TEOStateMachine(User user, TEORepository teoRepository, EmployeeRepository employeeRepository, TEOFormElsaLong elsaReminders, ApiActionItems actionItemService, IConfiguration configuration, ILogger<TEOStateMachine> logger)
     {
         _user = user;
         _teoRepository = teoRepository;
+        _employeeRepository = employeeRepository;
         _elsaReminders = elsaReminders;
         _actionItemService = actionItemService;
         _configuration = configuration;
+        _logger = logger;
 
         Configure();
     }
@@ -26,9 +28,11 @@ public class TEOStateMachine
     #region Fields
     private readonly User _user;
     private readonly TEORepository _teoRepository;
+    private readonly EmployeeRepository _employeeRepository;
     private readonly TEOFormElsaLong _elsaReminders;
     private readonly ApiActionItems _actionItemService;
     private readonly IConfiguration _configuration;
+    private readonly ILogger<TEOStateMachine> _logger;
     #endregion
 
     #region Methods
@@ -235,9 +239,28 @@ public class TEOStateMachine
         FormData.ModifiedBy = _user.Employee?.Id ?? 0;
         FormData.ModifiedDate = DateTime.UtcNow.ToLocalTime();
 
-        await _teoRepository.Create(FormData);
-
+        InitializeWorkflowState(FormData.Status);
         await HandleWorkflow(FormData, Triggers.Submit);
+
+        // Send email
+        string basePath = _configuration.GetValue<string>("AppLocation") ?? throw new ArgumentException("Cannot get base path");
+        string relativePath = _configuration.GetValue<string>("NewFormURL") ?? throw new ArgumentException("Cannot get relative path");
+        string body = "Hello,<br><br>";
+        body += "You have been selected as an approver for an existing form within the TEO Application<br><br>";
+        body += "The details can be viewed here: ";
+        body += $"<a href={basePath}{relativePath}{FormData.Gkey}>View Form</a>";
+
+        List<CmEmployeeMaster> approverEmployees = await _employeeRepository.GetListBy(x => FormData.Approvals.Select(x => x.Approver).ToList().Contains(x.Id));
+
+        RegularEmailRequest email = new()
+        {
+            Subject = "TEO Approval Changes",
+            Body = body,
+            Recipients = string.Join(',', approverEmployees.Select(x => x.Email).ToList()),
+            IsBodyHtml = true
+        };
+
+        APIs.SendRegularEmail(email, _logger, _configuration);
     }
 
     private void CreateActionItems(TEOForm formData)
