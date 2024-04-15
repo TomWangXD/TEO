@@ -7,13 +7,15 @@ namespace TEO.Workflow;
 
 public class TEOStateMachine
 {
-    public TEOStateMachine(User user, TEORepository teoRepository, TEOFormElsaLong elsaReminders, ApiActionItems actionItemService, IConfiguration configuration)
+    public TEOStateMachine(User user, TEORepository teoRepository, EmployeeRepository employeeRepository, TEOFormElsaLong elsaReminders, ApiActionItems actionItemService, IConfiguration configuration, ILogger<TEOStateMachine> logger)
     {
         _user = user;
         _teoRepository = teoRepository;
+        _employeeRepository = employeeRepository;
         _elsaReminders = elsaReminders;
         _actionItemService = actionItemService;
         _configuration = configuration;
+        _logger = logger;
 
         Configure();
     }
@@ -26,9 +28,11 @@ public class TEOStateMachine
     #region Fields
     private readonly User _user;
     private readonly TEORepository _teoRepository;
+    private readonly EmployeeRepository _employeeRepository;
     private readonly TEOFormElsaLong _elsaReminders;
     private readonly ApiActionItems _actionItemService;
     private readonly IConfiguration _configuration;
+    private readonly ILogger<TEOStateMachine> _logger;
     #endregion
 
     #region Methods
@@ -65,8 +69,9 @@ public class TEOStateMachine
             .PermitReentry(Triggers.Submit)
             .Permit(Triggers.Approve, Statuses.ACTIVE)
             .Permit(Triggers.Reject, Statuses.REJECTED)
+            .OnEntryAsync(HandleUpdate)
             .OnEntryFromAsync(Triggers.Reopen, HandleReopen)
-            .OnEntryAsync(HandleNewSubmission);
+            .OnEntryFromAsync(Triggers.Submit, HandleNewSubmission);
 
         StateMachine.Configure(Statuses.IN_PROGRESS)
             .PermitReentry(Triggers.Submit)
@@ -97,7 +102,7 @@ public class TEOStateMachine
             .OnEntryAsync(HandleExpired);
     }
 
-    private async Task HandleNewSubmission()
+    private async Task HandleUpdate()
     {
         ArgumentNullException.ThrowIfNull(FormData);
 
@@ -114,6 +119,11 @@ public class TEOStateMachine
         }
 
         await _teoRepository.Update(FormData);
+    }
+
+    private async Task HandleNewSubmission()
+    {
+        ArgumentNullException.ThrowIfNull(FormData);
 
         if (FormData.Approvals.Count <= 0)
         {
@@ -232,12 +242,31 @@ public class TEOStateMachine
         FormData.Approvals = new();
         FormData.Status = Statuses.NEW;
         FormData.CreatedDate = DateTime.UtcNow.ToLocalTime();
-        FormData.ModifiedBy = _user.Employee?.Id ?? 0;
-        FormData.ModifiedDate = DateTime.UtcNow.ToLocalTime();
 
         await _teoRepository.Create(FormData);
 
-        await HandleWorkflow(FormData, Triggers.Submit);
+        // Send email
+        string basePath = _configuration.GetValue<string>("AppLocation") ?? throw new ArgumentException("Cannot get base path");
+        string relativePath = _configuration.GetValue<string>("NewFormURL") ?? throw new ArgumentException("Cannot get relative path");
+        string body = "Hello,<br><br>";
+        body += $"TEO #{FormData.TeoNumber} has been Re-Opened.<br>";
+        body += "Please make sure you select new approvers and resubmit it.<br><br>";
+        body += "The details can be viewed here: ";
+        body += $"<a href={basePath}{relativePath}{FormData.Gkey}>View Form</a>";
+
+        CmEmployeeMaster? createdByEmployee = await _employeeRepository.GetBy(x => FormData.CreatedBy == x.Id);
+        if (createdByEmployee?.Email != null)
+        {
+            RegularEmailRequest email = new()
+            {
+                Subject = $"TEO #{FormData.TeoNumber} has been Re-Opened",
+                Body = body,
+                Recipients = createdByEmployee.Email,
+                IsBodyHtml = true
+            };
+
+            APIs.SendRegularEmail(email, _logger, _configuration);
+        }
     }
 
     private void CreateActionItems(TEOForm formData)
