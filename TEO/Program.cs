@@ -33,6 +33,7 @@ builder.Services.AddScoped<JobRepository>();
 builder.Services.AddScoped<TEORepository>();
 builder.Services.AddScoped<TEOFormElsaLong>();
 builder.Services.AddScoped<ExpireTeo>();
+builder.Services.AddScoped<VirtualFactoryRepository>();
 
 
 

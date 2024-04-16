@@ -1,0 +1,58 @@
+﻿@using TEO.EFModels
+@inject TEOContext context
+@inject TEORepository TeoRepo
+@inject ILogger<RichTextSearchComponent> logger
+
+
+<MudContainer MaxWidth="MaxWidth.Small">
+
+    <MudText Typo="Typo.h5" Class="text-center"> Rich Text Search</MudText>
+    <MudTextField T="string"
+                    Text="@searchCriteria" 
+                    Variant="Variant.Outlined"
+                    TextChanged="(async(value) => {
+                    isLoading = true;
+                    searchCriteria = value;
+                    SearchResultsFormatted = await Search(value);
+                    isLoading = false;
+                    })"
+                    Label="Search"
+                    Adornment="Adornment.End"
+                    AdornmentIcon="@MudBlazor.Icons.Filled.Search"
+                    OnAdornmentClick="(async() => await Search())"
+                    />
+    @if (isLoading)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+</MudContainer>
+
+
+
+@if (SearchResultsFormatted is not null && SearchResultsFormatted.Count > 0)
+{
+    <MudContainer MaxWidth="MaxWidth.Medium">
+        <RichTextSearchResults SearchData="SearchResultsFormatted"/>
+    </MudContainer>
+}
+
+@code {
+    public List<RichTextSearch> SearchResultsFormatted { get; set; } = new();
+    public string searchCriteria = string.Empty;
+    public bool isLoading = false;
+
+    public async Task<List<RichTextSearch>> Search(string value = "")
+    {
+        List<RichTextSearch> results = new();
+        try
+        {
+            results = await TeoRepo.RichTextSearch(searchCriteria, value);
+        }
+        catch(Exception ex)
+        {
+            logger.LogError(ex.ToString());
+        }
+        return results;
+    }
+
+}

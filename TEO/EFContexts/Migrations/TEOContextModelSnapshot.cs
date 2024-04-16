@@ -178,6 +178,10 @@ namespace TEO.EFContexts.Migrations
                         .IsRequired()
                         .HasColumnType("varbinary(max)");
 
+                    b.Property<string>("EvaluationProtocolText")
+                        .HasMaxLength(8000)
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("ExpirationDate")
                         .HasColumnType("datetime2");
 
@@ -216,9 +220,17 @@ namespace TEO.EFContexts.Migrations
                         .IsRequired()
                         .HasColumnType("varbinary(max)");
 
+                    b.Property<string>("OrderDescriptionText")
+                        .HasMaxLength(8000)
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<byte[]>("PassFailCriteria")
                         .IsRequired()
                         .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("PassFailCriteriaText")
+                        .HasMaxLength(8000)
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("PreparedBy")
                         .HasColumnType("int");
@@ -229,6 +241,10 @@ namespace TEO.EFContexts.Migrations
                     b.Property<byte[]>("ResultantMaterialHandlingInstructions")
                         .IsRequired()
                         .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ResultantMaterialHandlingInstructionsText")
+                        .HasMaxLength(8000)
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("SiteId")
                         .HasColumnType("int");
@@ -245,8 +261,15 @@ namespace TEO.EFContexts.Migrations
                         .HasColumnType("int");
 
                     b.Property<byte[]>("Title")
-                        .IsRequired()
                         .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("TitleText")
+                        .HasMaxLength(8000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VirtualCells")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -334,6 +357,12 @@ namespace TEO.EFContexts.Migrations
 
                     b.Property<string>("TeoNumber")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TitleText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VirtualCells")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");

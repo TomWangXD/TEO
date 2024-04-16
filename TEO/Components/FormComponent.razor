@@ -6,6 +6,7 @@
 @using TEO.Components.Picker;
 @using TEO.Components.Attachments;
 @using TEO.Modules.Repositories;
+@using Indium.Infor.EFModels;
 
 @inject IConfiguration config
 @inject IJSRuntime jsRuntime
@@ -22,6 +23,7 @@
 @inject EmployeeRepository employeeRepository
 @inject SiteRepository siteRepository
 @inject TEORepository teoRepository
+@inject VirtualFactoryRepository virtualFactoryRepository
 
 <div class="-print-form-container">
     <EditForm 
@@ -60,7 +62,21 @@
 
                 <MudAutocomplete T="CmSiteMaster"
                                  Label="Site"
-                @bind-Value="@SelectedSite"
+                                 Value="@SelectedSite"
+                                 ValueChanged="(async(value) => { 
+                                        SelectedSite=value;
+                                        if(SelectedSite is not null)
+                                        {
+                                            try
+                                            {
+                                                virtualFactories = await virtualFactoryRepository.GetVirutalFactoriesFromSite(SelectedSite.SiteCode);
+                                            }
+                                            catch (Exception ex)
+                                            {
+                                                logger.LogError(ex.ToString());
+                                            }
+                                        }
+                                    })"
                                  SearchFunc="@SearchSites"
                                  Variant="Variant.Outlined"
                                  ShowProgressIndicator="true"
@@ -68,7 +84,7 @@
                                  MaxItems="null"
                                  Margin="Margin.Dense"
                                  Dense=true
-                                          Clearable
+                                 Clearable
                                  ResetValueOnEmptyText="true"
                                  CoerceText="true"
                                  CoerceValue="true"
@@ -79,6 +95,16 @@
                                  For="@(() => SelectedSite)" />
                 <ValidationMessage For="() => Value.SiteId" />
             </MudItem>
+
+            <MudItem xs="12" sm="6" md="6" lg="3" xl="3" xxl="3">
+                <MudSelect Margin="Margin.Dense" Label="Virtual Factories" ReadOnly="@(Value.SiteId == 0 || !Editable)" Variant="Variant.Outlined" T="string" MultiSelection=true @bind-Value=Value.VirtualCells @bind-SelectedValues="VFValues">
+                    @foreach (var item in virtualFactories)
+                    {
+                        <MudSelectItem T="string" Value="@item">@item</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+
             <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
                 <MudTextField T="string" Value="TeoNum"
                               Label="TEO Number"
@@ -126,8 +152,29 @@
                 </MudText>
             </MudItem>
             <hr />
-            <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
-                <MudText Typo="Typo.h6" Class="pt-2 mt-2">Short Description (Title):</MudText>
+
+            @if (Value.Title is not null)
+            {
+                if (string.IsNullOrEmpty(Value.TitleText))
+                {
+                    displayTitleInRichText = true;                    
+                }
+                <MudItem xs="2" sm="2" md="2" lg="2" xl="2" xxl="2">
+                    <MudCheckBox @bind-Checked="displayTitleInRichText">View title in rich text</MudCheckBox>
+                </MudItem>
+            }
+            @if(!displayTitleInRichText)
+            {
+                int size = Value.Title is not null ? 10 : 12;
+                <MudItem xs="@size" sm="@size" md="@size" lg="@size" xl="@size" xxl="@size">
+                    <MudTextField ReadOnly="@(!Editable)" Label="Title" Variant="Variant.Outlined" T="string" @bind-Text="Value.TitleText"/>
+                    <ValidationMessage For="() => Value.TitleText" />
+                </MudItem>
+            }
+            else
+            {
+                <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
+                    <MudText Typo="Typo.h6" Class="pt-2 mt-2">Short Description (Title):</MudText>
                 <ValidationMessage For="() => Value.Title" />
                 <DxRichEdit @ref="@title"
                             ViewType="ViewType.Simple"
@@ -136,10 +183,13 @@
                             ReadOnly=@(!Editable)
                             CustomizeToolbar=ToggleNewButton
                             BarMode="BarMode.Toolbar" 
-                            DocumentContent="Value.Title"
+                            DocumentContent="(byte[])Value.Title"
                             AutoSaveTimeout="TimeSpan.FromSeconds(3)"
                             DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.Title)))"/>
-            </MudItem>
+                </MudItem>
+            }
+            
+
 
             <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
                 <MudText Typo="Typo.h6" Class="pt-2 mt-2">Description of Order:</MudText>
@@ -203,7 +253,7 @@
                             BarMode="BarMode.Toolbar" />
             </MudItem>
 
-            <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+            <MudItem xs="12" sm="6" md="6" lg="3" xl="3" xxl="3">
                 <MudTextField @bind-Value="@Value.IPNRef"
                               Label="IPN Ref"
                               Variant="Variant.Outlined"
@@ -211,7 +261,7 @@
                               Disabled=@(!Editable)
                               For="@(() => Value.IPNRef)" />
             </MudItem>
-            <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+            <MudItem xs="12" sm="6" md="6" lg="3" xl="3" xxl="3">
                 <MudTextField @bind-Value="@Value.JobRef"
                               Label="Job Ref"
                               Variant="Variant.Outlined"
@@ -219,7 +269,7 @@
                               Disabled=@(!Editable)
                               For="@(() => Value.JobRef)" />
             </MudItem>
-            <MudItem xs="12" sm="6" md="6" lg="4" xl="4" xxl="4">
+            <MudItem xs="12" sm="6" md="6" lg="3" xl="3" xxl="3">
 
                 <MudTextField @bind-Value="@Value.MRBNumber"
                               Label="MRB Number"
@@ -475,6 +525,9 @@
 
     [Parameter]
     public EventCallback<TEOForm> ValueChanged { get; set; }
+
+
+    public EventCallback<string> VFValuesChanged { get; set; }
 
 
     public DateTime? ExpirationDate
@@ -747,6 +800,13 @@
                 isUserApprover = Value.Approvals.Any(x => x.Approver == user.Employee?.Id && x.ReactionDate == null);
                 isUserPreparer = Value.PreparedBy == user.Employee?.Id;
                 Value.Attachments = Value.Attachments.Select(x => new TEO.EFModels.Attachment(x, jsRuntime)).ToList();
+                virtualFactories = await virtualFactoryRepository.GetVirutalFactoriesFromSite(SelectedSite?.SiteCode ?? string.Empty);
+
+                if (!string.IsNullOrEmpty(Value.VirtualCells))
+                {
+                    VFValues = Value.VirtualCells.Split(',').Select(x => x.Trim()).ToList();
+                }
+
                 if (Value.Status.Equals(Statuses.SUBMITTED) && Value.Approvals is not null && Value.Approvals.Count > 0)
                 {
                     bool ClearEngineering = Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING && x.Approver == 0).Any();
@@ -788,6 +848,7 @@
     private bool showReOpenPopup = false;
     private bool finalDispostionDialogOpen = false;
     private bool isApproverChangesBeingCanceled = false;
+    private bool displayTitleInRichText = false;
     private bool isSubmitting = false;
     private EditContext formContext;
     private bool Editable => (isUserPreparer || userNew.IsAdmin ) && !Value.Approvals.Any(x => x.ReactionDate is not null);
@@ -799,11 +860,20 @@
     private string RAndDReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
     private string QualityReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.QUALITY).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
 
+    private List<string> virtualFactories = new();
+    private IEnumerable<string> VFValues { get; set; } = new HashSet<string>() { };
+
     private DxRichEdit title;
     private DxRichEdit description;
     private DxRichEdit evaluationProtocol;
     private DxRichEdit passFail;
     private DxRichEdit handlingInstructions;
+
+    private Document titleDocument;
+    private Document descriptionDocument;
+    private Document evaluationProtocolDocument;
+    private Document passFailDocument;
+    private Document handlingInstructionsDocument;
 
     private const DocumentFormat DOC_FORMAT = DocumentFormat.Rtf;
 
@@ -829,15 +899,18 @@
         await teoRepository.UpdateAttachments(attachment);
     }
 
-    private void initializeDocument()
+    private void InitializeDocument()
     {
         try
         {
-            Document titleDocument = title.DocumentAPI;
-            Document descriptionDocument = description.DocumentAPI;
-            Document evaluationProtocolDocument = evaluationProtocol.DocumentAPI;
-            Document passFailDocument = passFail.DocumentAPI;
-            Document handlingInstructionsDocument = handlingInstructions.DocumentAPI;
+            @if (Value.Title is not null && displayTitleInRichText)
+            {
+                titleDocument = title.DocumentAPI;
+            }
+            descriptionDocument = description.DocumentAPI;
+            evaluationProtocolDocument = evaluationProtocol.DocumentAPI;
+            passFailDocument = passFail.DocumentAPI;
+            handlingInstructionsDocument = handlingInstructions.DocumentAPI;
         }
         catch (Exception ex)
         {
@@ -868,15 +941,11 @@
             }
             else
             {
-                Value.ModifiedBy = user.Employee.Id;
+                Value.ModifiedBy = user.Employee?.Id;
                 Value.ModifiedDate = DateTime.UtcNow.ToLocalTime();
             }
 
-            await title.SaveDocumentAsync();
-            await description.SaveDocumentAsync();
-            await evaluationProtocol.SaveDocumentAsync();
-            await passFail.SaveDocumentAsync();
-            await handlingInstructions.SaveDocumentAsync();
+            await SetRichTextData();
 
             await dl.Approve(Value, user, Statuses.APPROVED);
 
@@ -1147,4 +1216,38 @@
         base.OnInitializedAsync();
     }
 
+    public async Task<string?> GetPlainTextFromRichTexts(Document richText)
+    {
+        IReadOnlyList<Paragraph> allParagraphs = await richText.Paragraphs.GetAllAsync();
+        Paragraph lastParagraph = allParagraphs.Last();
+        int mainSubDocumentLength = lastParagraph.Interval.Start + lastParagraph.Interval.Length;
+        TextSpan textSpan = await richText.GetTextSpanAsync(0, mainSubDocumentLength);
+        string mainSubDocumentText = textSpan.Text;
+        return mainSubDocumentText.Trim(new char[] { '\r', '\n' });
+    }
+
+    public async Task SetRichTextData()
+    {
+        InitializeDocument();
+
+        if (Value.Title is not null && displayTitleInRichText)
+        {
+            await title.SaveDocumentAsync();
+        }
+        await description.SaveDocumentAsync();
+        await evaluationProtocol.SaveDocumentAsync();
+        await passFail.SaveDocumentAsync();
+        await handlingInstructions.SaveDocumentAsync();
+
+        
+
+        if (Value.Title is not null && displayTitleInRichText)
+        {
+            Value.TitleText = await GetPlainTextFromRichTexts(titleDocument);
+        }
+        Value.OrderDescriptionText = await GetPlainTextFromRichTexts(descriptionDocument);
+        Value.EvaluationProtocolText = await GetPlainTextFromRichTexts(evaluationProtocolDocument);
+        Value.PassFailCriteriaText = await GetPlainTextFromRichTexts(passFailDocument);
+        Value.ResultantMaterialHandlingInstructionsText = await GetPlainTextFromRichTexts(handlingInstructionsDocument);        
+    }
 }

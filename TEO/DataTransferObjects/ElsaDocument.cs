@@ -30,7 +30,7 @@ namespace TEO.DataTransferObjects
         public string? MachineId { get; set; }
         public bool RAndDSignatureNeeded { get; set; }
 
-        public byte[] Title { get; set; } = null!;
+        public byte[]? Title { get; set; } = null!;
 
         public byte[] OrderDescription { get; set; } = null!;
 
@@ -53,8 +53,21 @@ namespace TEO.DataTransferObjects
         public string? ApproverEmails { get; set; }
 
         public string? CreatedByEmail { get; set; }
+
         public string EmailAPI { get; set; }
+
         public string AppLocation { get; set; }
+
+        public string? TitleText { get; set; } = null!;
+
+        public string EvaluationProtocolText { get; set; } = null!;
+
+        public string? OrderDescriptionText { get; set; } = null;
+
+        public string? PassFailCriteriaText { get; set; } = null!;
+
+        public string ResultantMaterialHandlingInstructionsText { get; set; } = null!;
+        public string? VirtualCells { get; set; } = null!;
 
         public int? EngineeringApprover { get; set; }
 
@@ -63,6 +76,7 @@ namespace TEO.DataTransferObjects
         public int? QualityApprover { get; set; }
 
         public int? RAndDApprover { get; set; }
+
         public List<Attachment> Attachments { get; set; } = new();
 
         public List<Approval> Approvals { get; set; } = new();
@@ -100,6 +114,12 @@ namespace TEO.DataTransferObjects
             Comments = teo.Comments;
             FinalDispositionNotes = teo.FinalDispositionNotes;
             RAndDSignatureNeeded = teo.RAndDSignatureNeeded;
+            TitleText = teo.TitleText;
+            EvaluationProtocolText = teo.EvaluationProtocolText;
+            OrderDescriptionText = teo.OrderDescriptionText;
+            PassFailCriteriaText = teo.PassFailCriteriaText;
+            ResultantMaterialHandlingInstructionsText = teo.ResultantMaterialHandlingInstructionsText;
+            VirtualCells = teo.VirtualCells;
             EngineeringApprover = teo.EngineeringApprover;
             ProductionApprover = teo.ProductionApprover;
             QualityApprover = teo.QualityApprover;
