@@ -161,7 +161,7 @@ public class TEOStateMachine
         Approval? currentApproval = FormData.Approvals.Where(x => x.Approver == FormData.ModifiedBy && x.Reaction == null).FirstOrDefault();
         if (currentApproval is not null)
         {
-            currentApproval.Reaction = Statuses.APPROVED;
+            currentApproval.Reaction = Actions.APPROVED;
             currentApproval.ReactionDate = DateTime.UtcNow;
 
             RemoveActionItem(currentApproval);
@@ -170,7 +170,9 @@ public class TEOStateMachine
         if (!FormData.Approvals.Any(x => x.Reaction == null || x.Reaction == Statuses.REJECTED))
         {
             FormData.Status = Statuses.ACTIVE;
-        }
+            await NotifyOriginator(Actions.APPROVED);
+
+		}
 
         await _teoRepository.Update(FormData);
     }
@@ -245,29 +247,36 @@ public class TEOStateMachine
 
         await _teoRepository.Create(FormData);
 
-        // Send email
-        string basePath = _configuration.GetValue<string>("AppLocation") ?? throw new ArgumentException("Cannot get base path");
-        string relativePath = _configuration.GetValue<string>("NewFormURL") ?? throw new ArgumentException("Cannot get relative path");
-        string body = "Hello,<br><br>";
-        body += $"TEO #{FormData.TeoNumber} has been Re-Opened.<br>";
-        body += "Please make sure you select new approvers and resubmit it.<br><br>";
-        body += "The details can be viewed here: ";
-        body += $"<a href={basePath}{relativePath}{FormData.Gkey}>View Form</a>";
-
-        CmEmployeeMaster? createdByEmployee = await _employeeRepository.GetBy(x => FormData.CreatedBy == x.Id);
-        if (createdByEmployee?.Email != null)
-        {
-            RegularEmailRequest email = new()
-            {
-                Subject = $"TEO #{FormData.TeoNumber} has been Re-Opened",
-                Body = body,
-                Recipients = createdByEmployee.Email,
-                IsBodyHtml = true
-            };
-
-            APIs.SendRegularEmail(email, _logger, _configuration);
-        }
+        await NotifyOriginator(Actions.REOPENED);
     }
+
+    public async Task NotifyOriginator(string action)
+    {
+		string basePath = _configuration.GetValue<string>("AppLocation") ?? throw new ArgumentException("Cannot get base path");
+		string relativePath = _configuration.GetValue<string>("NewFormURL") ?? throw new ArgumentException("Cannot get relative path");
+		string body = "Hello,<br><br>";
+		body += $"TEO #{FormData?.TeoNumber} has been {action}.<br>";
+        if (action == Actions.REOPENED)
+        {
+            body += "Please make sure you select new approvers and resubmit it.<br><br>";
+        }
+		body += "The details can be viewed here: ";
+		body += $"<a href={basePath}{relativePath}{FormData?.Gkey}>View Form</a>";
+
+		CmEmployeeMaster? createdByEmployee = await _employeeRepository.GetBy(x => FormData != null && FormData.CreatedBy == x.Id);
+		if (createdByEmployee?.Email != null)
+		{
+			RegularEmailRequest email = new()
+			{
+				Subject = $"TEO #{FormData?.TeoNumber} has been {action}",
+				Body = body,
+				Recipients = createdByEmployee.Email,
+				IsBodyHtml = true
+			};
+
+			APIs.SendRegularEmail(email, _logger, _configuration);
+		}
+	}
 
     private void CreateActionItems(TEOForm formData)
     {
