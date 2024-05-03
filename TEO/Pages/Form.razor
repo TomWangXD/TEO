@@ -82,19 +82,6 @@
         // Mark initial load as complete, allow render
         Done = true;
     }
-    protected override async Task OnInitializedAsync()
-    {
-        try
-        {
-
-        }
-        catch (Exception ex)
-        {
-            _snackbar.Add("An Error Occurred", MudBlazor.Severity.Error);
-            _logger.LogError(ex.ToString());
-            await _jsRuntime.InvokeVoidAsync("console.error", ex.ToString());
-        }
-    }
 
     // Modifies the isUserPermittedToViewForm variable based on Site and Admin
     private async Task SetFormAccessBasedOnUser()
