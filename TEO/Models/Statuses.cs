@@ -9,8 +9,5 @@ namespace TEO.Models
         public const string CLOSED = "Closed";
         public const string REJECTED = "Rejected";
         public const string EXPIRED = "Expired";
-
-        // This is a Reaction, not a Status
-        public const string APPROVED = "Approved";
     }
 }
