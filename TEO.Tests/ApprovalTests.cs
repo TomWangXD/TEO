@@ -178,7 +178,7 @@ public class ApprovalTests
         StubStateMachine.Object.InitializeWorkflowState(dataset.Status);
         await StubStateMachine.Object.HandleWorkflow(dataset, Triggers.Approve);
 
-        Assert.AreEqual(Statuses.APPROVED, dataset.Approvals[0].Reaction);
+        Assert.AreEqual(Actions.APPROVED, dataset.Approvals[0].Reaction);
     }
 
     [SupportedOSPlatform("windows")]
@@ -250,7 +250,7 @@ public class ApprovalTests
         Assert.AreEqual(Statuses.REJECTED, dataset.Status);
         Assert.AreEqual(Statuses.REJECTED, dataset.Approvals[0].Reaction);
         Assert.AreEqual(Statuses.REJECTED, dataset.Approvals[1].Reaction);
-        Assert.AreEqual(Statuses.APPROVED, dataset.Approvals[2].Reaction);
+        Assert.AreEqual(Actions.APPROVED, dataset.Approvals[2].Reaction);
     }
 }
 
