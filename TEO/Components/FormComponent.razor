@@ -808,6 +808,7 @@
     private bool isTitleRichText = false;
     private bool isSubmitting = false;
     private bool isEditedByUser = false;
+    private bool isTeoNumberActive = false;
 
     private string newApproverStep = string.Empty;
 
@@ -863,6 +864,7 @@
             }
             else
             {
+                isTeoNumberActive = await teoRepository.IsTeoNumberActive(Value.TeoNumber);
                 isUserApprover = Value.Approvals.Any(x => x.Approver == user.Employee?.Id && x.ReactionDate == null);
                 isUserPreparer = Value.PreparedBy == user.Employee?.Id;
                 Value.Attachments = Value.Attachments.Select(x => new TEO.EFModels.Attachment(x, jsRuntime)).ToList();
@@ -1096,10 +1098,10 @@
     #region Methods
     private void OpenCloseTEODialog() => isFinalDispositionPopupVisible = true;
     private void ToggleCloseDialog() => isClosePopupVisible = !isClosePopupVisible;
-    private bool CanReOpenTeo() => (isUserPreparer || userNew.IsAdmin)
-                               && (Value.Status == Statuses.EXPIRED
-                                      || Value.Status == Statuses.CLOSED
-                                          || Value.Status == Statuses.REJECTED);
+    private bool CanReOpenTeo() => !isTeoNumberActive && (isUserPreparer || userNew.IsAdmin)
+        && (Value.Status == Statuses.EXPIRED
+        || Value.Status == Statuses.CLOSED
+        || Value.Status == Statuses.REJECTED);
 
     private TEO.EFModels.Attachment InitializeAttachment(IBrowserFile file)
     {

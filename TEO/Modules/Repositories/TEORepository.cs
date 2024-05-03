@@ -201,4 +201,26 @@ public class TEORepository : IRepository<TEOForm, Guid>
             }
         }
     }
+
+    public async Task<bool> IsTeoNumberActive(int teoNumber)
+    {
+        using TEOContext context = await contextFactory.CreateDbContextAsync();
+
+        List<string> activeStatuses = new() { Statuses.IN_PROGRESS, Statuses.ACTIVE };
+
+        bool result = await context.TEOs.Where(x => x.TeoNumber == teoNumber)
+            .AnyAsync(x => activeStatuses.Contains(x.Status));
+
+        return result;
+    }
+
+    public async Task<bool> IsTeoReopened(int teoNumber)
+    {
+        using TEOContext context = await contextFactory.CreateDbContextAsync();
+
+        int result = await context.TEOs.Where(x => x.TeoNumber == teoNumber)
+            .CountAsync();
+
+        return result > 1;
+    }
 }
