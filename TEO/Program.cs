@@ -18,25 +18,25 @@ builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddMudServices();
 builder.Services.AddDevExpressBlazor();
-builder.Services.AddScoped<TimeZoneService>();
+
 builder.Services.AddScoped<IAuthorizationHandler, ActiveDirectoryAuthorizationHandler>();
 builder.Services.AddScoped<IPermissionService, ActiveDirectoryPermissionService>();
-builder.Services.AddScoped<User>();
-builder.Services.AddScoped<SiteRepository>();
-builder.Services.AddScoped<EmployeeRepository>();
-builder.Services.AddScoped<TEORepository>();
-builder.Services.AddScoped<ApproverRepository>();
-builder.Services.AddScoped<TEO.Models.Extensions.User>();
-builder.Services.AddScoped<SiteRepository>();
-builder.Services.AddScoped<ApproverRepository>();
+
 builder.Services.AddScoped<ApprovalRepository>();
+builder.Services.AddScoped<ApproverRepository>();
+builder.Services.AddScoped<EmployeeRepository>();
+builder.Services.AddScoped<ExpireTeo>();
 builder.Services.AddScoped<IPNRepository>();
 builder.Services.AddScoped<JobRepository>();
-builder.Services.AddScoped<TEORepository>();
+builder.Services.AddScoped<SiteRepository>();
 builder.Services.AddScoped<TEOFormElsaLong>();
-builder.Services.AddScoped<ExpireTeo>();
-builder.Services.AddScoped<VirtualFactoryRepository>();
+builder.Services.AddScoped<TEORepository>();
 builder.Services.AddScoped<TEOStateMachine>();
+builder.Services.AddScoped<TimeZoneService>();
+builder.Services.AddScoped<User>();
+builder.Services.AddScoped<TEO.Models.Extensions.User>();
+builder.Services.AddScoped<VirtualFactoryRepository>();
+
 builder.Services.UseActionItems(builder.Configuration["APIs:ActionItems"]);
 builder.Services.UseDraftManager(builder.Configuration["APIs:DraftManager"]);
 
