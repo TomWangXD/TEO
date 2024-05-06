@@ -16,8 +16,8 @@ namespace TEO.Modules.Repositories
         {
             IND_APPContext context = inforContextFactory.CreateDbContext();
 
-            List<string> vfs = await context.IndVirtualFactoryMsts.Where(x => x.SiteRef.Equals(siteCode))
-                                                                  .Select(x => x.IndVirtualFactory)
+            List<string> vfs = await context.IndChangeOrderGrpMsts.Where(x => x.SiteRef.Equals(siteCode))
+                                                                  .Select(x => x.GroupId)
                                                                   .AsNoTracking()
                                                                   .ToListAsync() ?? new();
 
