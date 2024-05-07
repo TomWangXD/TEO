@@ -809,6 +809,7 @@
     private bool isSubmitting = false;
     private bool isEditedByUser = false;
     private bool isTeoNumberActive = false;
+    private bool isTeoReopened = false;
 
     private string newApproverStep = string.Empty;
 
@@ -831,6 +832,15 @@
 
     #region Constants
     private const DocumentFormat DOC_FORMAT = DocumentFormat.Rtf;
+    #endregion
+
+    #region CalculatedFields
+    private bool Editable => !isTeoReopened && (isUserPreparer || userNew.IsAdmin) && !Value.Approvals.Any(x => x.ReactionDate is not null);
+    private string TeoNum => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty;
+    private string EngineeringReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
+    private string ProductionReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.PRODUCTION).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
+    private string RAndDReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
+    private string QualityReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.QUALITY).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
     #endregion
 
     #region LifeCycleMethods
@@ -861,10 +871,13 @@
                     ClearForm();
                 }
                 Value.Status = Statuses.NEW;
+                isTeoNumberActive = false;
+                isTeoReopened = false;
             }
             else
             {
                 isTeoNumberActive = await teoRepository.IsTeoNumberActive(Value.TeoNumber);
+                isTeoReopened = await teoRepository.IsTeoReopened(Value.TeoNumber);
                 isUserApprover = Value.Approvals.Any(x => x.Approver == user.Employee?.Id && x.ReactionDate == null);
                 isUserPreparer = Value.PreparedBy == user.Employee?.Id;
                 Value.Attachments = Value.Attachments.Select(x => new TEO.EFModels.Attachment(x, jsRuntime)).ToList();
@@ -883,15 +896,6 @@
             logger.LogError(ex.ToString());
         }
     }
-    #endregion
-
-    #region CalculatedFields
-    private bool Editable => (isUserPreparer || userNew.IsAdmin) && !Value.Approvals.Any(x => x.ReactionDate is not null);
-    private string TeoNum => Value.TeoNumber != 0 ? $"{SelectedSite?.SiteCode ?? string.Empty}-{Value.TeoNumber.ToString().PadLeft(4, '0')}" : string.Empty;
-    private string EngineeringReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.ENGINEERING).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
-    private string ProductionReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.PRODUCTION).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
-    private string RAndDReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.R_AND_D).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
-    private string QualityReaction => Value.Approvals.Where(x => x.Step == ApprovalSteps.QUALITY).Select(y => y.Reaction).FirstOrDefault() ?? string.Empty;
     #endregion
 
     #region AsyncMethods
