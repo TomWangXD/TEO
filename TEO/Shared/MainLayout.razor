@@ -12,12 +12,9 @@
 @inject Indium.Common.Models.User commonUser
 @*@inject Microsoft.Extensions.Logging.ILogger logger
 *@
-<IndiumThemeProvider DarkMode="false" IncludeTypography="true" />
+<IndiumThemeProvider DarkMode="false" IncludeTypography="false" />
 <MudDialogProvider />
 <MudSnackbarProvider />
-
-<DxLayoutBreakpoint MaxWidth="1200"
-                    @bind-IsActive="@IsMobileLayout" />
 
 <div class="MainLayout">
     <MudLayout>
