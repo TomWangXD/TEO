@@ -30,7 +30,7 @@ else
                          ToStringFunc="@(e=> e==null?null : $"{e.Email}")"
                          Strict="false"
                          ReadOnly="@ReadOnly"
-                         MaxItems="50">
+                         MaxItems="30">
 
             <ItemTemplate Context="e">
                 <EmployeeCard Employee="e" Editable=false />
