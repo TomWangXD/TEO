@@ -29,7 +29,8 @@ else
                          SearchFunc="(async(value) => await SearchEmployees(value, Step, SiteId))"
                          ToStringFunc="@(e=> e==null?null : $"{e.Email}")"
                          Strict="false"
-                         ReadOnly="@ReadOnly">
+                         ReadOnly="@ReadOnly"
+                         MaxItems="30">
 
             <ItemTemplate Context="e">
                 <EmployeeCard Employee="e" Editable=false />
@@ -39,7 +40,7 @@ else
             </ProgressIndicatorTemplate>
             <MoreItemsTemplate>
                 <MudText Align="Align.Center" Class="px-4 py-1">
-                    Only the first 10 employees are shown
+                    Only the first 30 employees are shown
                 </MudText>
             </MoreItemsTemplate>
             <NoItemsTemplate>
@@ -158,7 +159,7 @@ else
             x.ActiveForDisplay == true &&
             (x.FirstName.ToUpper().Contains(value) ||
             x.LastName.ToUpper().Contains(value) ||
-            x.FullName.ToUpper().Contains(value))), 10);
+            x.FullName.ToUpper().Contains(value))), 30);
     }
 }
 
