@@ -1,256 +1,256 @@
-﻿//using Indium.Common.DataTransferObjects.ActionItems;
-//using Indium.Common.EFContexts;
-//using Indium.Common.Models;
-//using Indium.Common.Modules.ActionItems;
-//using Indium.Infor.EFContexts;
-//using Microsoft.AspNetCore.Authorization;
-//using Microsoft.AspNetCore.Components;
-//using Microsoft.AspNetCore.Components.Authorization;
-//using Microsoft.AspNetCore.Http;
-//using Microsoft.EntityFrameworkCore;
-//using Microsoft.Extensions.Configuration;
-//using Microsoft.Extensions.Logging;
-//using Microsoft.JSInterop;
-//using Microsoft.VisualStudio.TestTools.UnitTesting;
-//using Moq;
-//using MudBlazor;
-//using Stateless;
-//using System;
-//using System.Collections.Generic;
-//using System.Linq;
-//using System.Net.Http;
-//using System.Runtime.Versioning;
-//using System.Threading;
-//using System.Threading.Tasks;
-//using TEO.EFContexts;
-//using TEO.EFModels;
-//using TEO.Models;
-//using TEO.Modules;
-//using TEO.Modules.Repositories;
-//using TEO.Tests.Mock;
-//using TEO.Workflow;
+﻿using Indium.Common.DataTransferObjects.ActionItems;
+using Indium.Common.EFContexts;
+using Indium.Common.Models;
+using Indium.Common.Modules.ActionItems;
+using Indium.Infor.EFContexts;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Microsoft.JSInterop;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
+using MudBlazor;
+using Stateless;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Runtime.Versioning;
+using System.Threading;
+using System.Threading.Tasks;
+using TEO.EFContexts;
+using TEO.EFModels;
+using TEO.Models;
+using TEO.Modules;
+using TEO.Modules.Repositories;
+using TEO.Tests.Mock;
+using TEO.Workflow;
 
-//namespace TEO.Tests;
+namespace TEO.Tests;
 
-//[TestClass]
-//public class ApprovalTests
-//{
-//    private Mock<IDbContextFactory<TEOContext>> StubDocumentContextFactory { get; set; } = null!;
-//    private Mock<IDbContextFactory<CommonContext>> StubCommonContextFactory { get; set; } = null!;
-//    private Mock<IDbContextFactory<IND_APPContext>> StubInforContextFactory { get; set; } = null!;
+[TestClass]
+public class ApprovalTests
+{
+    private Mock<IDbContextFactory<TEOContext>> StubDocumentContextFactory { get; set; } = null!;
+    private Mock<IDbContextFactory<CommonContext>> StubCommonContextFactory { get; set; } = null!;
+    private Mock<IDbContextFactory<IND_APPContext>> StubInforContextFactory { get; set; } = null!;
 
-//    private Mock<IAuthorizationService> StubAuthorizationService { get; set; } = null!;
-//    private Mock<IConfiguration> StubConfiguration { get; set; } = null!;
-//    private Mock<IHttpContextAccessor> StubHttpContextAccessor { get; set; } = null!;
-//    private Mock<IHttpClientFactory> StubHttpClientFactory { get; set; } = null!;
-//    private Mock<ILogger> StubLogger { get; set; } = null!;
-//    private Mock<ILogger<User>> StubUserLogger { get; set; } = null!;
-//    private Mock<ILogger<TEOFormElsaLong>> StubElsaUserLogger { get; set; } = null!;
-//    private Mock<ILogger<TEOStateMachine>> StubStateMachineLogger { get; set; } = null!;
-//    private Mock<IJSRuntime> StubJSRuntime { get; set; } = null!;
-//    private Mock<ISnackbar> StubSnackbar { get; set; } = null!;
+    private Mock<IAuthorizationService> StubAuthorizationService { get; set; } = null!;
+    private Mock<IConfiguration> StubConfiguration { get; set; } = null!;
+    private Mock<IHttpContextAccessor> StubHttpContextAccessor { get; set; } = null!;
+    private Mock<IHttpClientFactory> StubHttpClientFactory { get; set; } = null!;
+    private Mock<ILogger> StubLogger { get; set; } = null!;
+    private Mock<ILogger<User>> StubUserLogger { get; set; } = null!;
+    private Mock<ILogger<TEOFormElsaLong>> StubElsaUserLogger { get; set; } = null!;
+    private Mock<ILogger<TEOStateMachine>> StubStateMachineLogger { get; set; } = null!;
+    private Mock<IJSRuntime> StubJSRuntime { get; set; } = null!;
+    private Mock<ISnackbar> StubSnackbar { get; set; } = null!;
 
-//    private Mock<AuthenticationStateProvider> StubAuthenticationStateProvider { get; set; } = null!;
-//    private Mock<TEORepository> StubTEORepository { get; set; } = null!;
-//    private Mock<ExpireTeo> StubExpireTEO { get; set; } = null!;
-//    private Mock<EmployeeRepository> StubEmployeeRepository { get; set; } = null!;
-//    private Mock<TEOFormElsaLong> StubTEOFormElsaLong { get; set; } = null!;
-//    private Mock<NavigationManager> StubNavigationManager { get; set; } = null!;
-//    private Mock<User> StubUser { get; set; } = null!;
-//    private Mock<ApiActionItems> StubActionItemService { get; set; } = null!;
-//    private Mock<TEOStateMachine> StubStateMachine { get; set; } = null!;
+    private Mock<AuthenticationStateProvider> StubAuthenticationStateProvider { get; set; } = null!;
+    private Mock<TEORepository> StubTEORepository { get; set; } = null!;
+    private Mock<ExpireTeo> StubExpireTEO { get; set; } = null!;
+    private Mock<EmployeeRepository> StubEmployeeRepository { get; set; } = null!;
+    private Mock<TEOFormElsaLong> StubTEOFormElsaLong { get; set; } = null!;
+    private Mock<NavigationManager> StubNavigationManager { get; set; } = null!;
+    private Mock<User> StubUser { get; set; } = null!;
+    private Mock<ApiActionItems> StubActionItemService { get; set; } = null!;
+    private Mock<TEOStateMachine> StubStateMachine { get; set; } = null!;
 
-//    [TestInitialize]
-//    public void Init()
-//    {
-//        CancellationToken cancellationToken = new();
-//        StubDocumentContextFactory = new Mock<IDbContextFactory<TEOContext>>();
-//        StubDocumentContextFactory.Setup(f => f.CreateDbContext())
-//            .Returns(() => new TEOContext(new DbContextOptionsBuilder<TEOContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
-//        StubDocumentContextFactory.Setup(f => f.CreateDbContextAsync(cancellationToken))
-//            .ReturnsAsync(() => new TEOContext(new DbContextOptionsBuilder<TEOContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
+    [TestInitialize]
+    public void Init()
+    {
+        CancellationToken cancellationToken = new();
+        StubDocumentContextFactory = new Mock<IDbContextFactory<TEOContext>>();
+        StubDocumentContextFactory.Setup(f => f.CreateDbContext())
+            .Returns(() => new TEOContext(new DbContextOptionsBuilder<TEOContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
+        StubDocumentContextFactory.Setup(f => f.CreateDbContextAsync(cancellationToken))
+            .ReturnsAsync(() => new TEOContext(new DbContextOptionsBuilder<TEOContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
 
-//        StubCommonContextFactory = new Mock<IDbContextFactory<CommonContext>>();
-//        StubCommonContextFactory.Setup(f => f.CreateDbContext())
-//            .Returns(() => new CommonContext(new DbContextOptionsBuilder<CommonContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
-//        StubCommonContextFactory.Setup(f => f.CreateDbContextAsync(cancellationToken))
-//            .ReturnsAsync(() => new CommonContext(new DbContextOptionsBuilder<CommonContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
+        StubCommonContextFactory = new Mock<IDbContextFactory<CommonContext>>();
+        StubCommonContextFactory.Setup(f => f.CreateDbContext())
+            .Returns(() => new CommonContext(new DbContextOptionsBuilder<CommonContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
+        StubCommonContextFactory.Setup(f => f.CreateDbContextAsync(cancellationToken))
+            .ReturnsAsync(() => new CommonContext(new DbContextOptionsBuilder<CommonContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
 
-//        StubInforContextFactory = new Mock<IDbContextFactory<IND_APPContext>>();
-//        StubInforContextFactory.Setup(f => f.CreateDbContext())
-//            .Returns(() => new IND_APPContext(new DbContextOptionsBuilder<IND_APPContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
+        StubInforContextFactory = new Mock<IDbContextFactory<IND_APPContext>>();
+        StubInforContextFactory.Setup(f => f.CreateDbContext())
+            .Returns(() => new IND_APPContext(new DbContextOptionsBuilder<IND_APPContext>().UseInMemoryDatabase("InMemoryTest", b => b.EnableNullChecks(false)).Options));
 
-//        StubHttpContextAccessor = new Mock<IHttpContextAccessor>();
-//        StubHttpContextAccessor.Setup(f => f.HttpContext).Returns(new DefaultHttpContext());
+        StubHttpContextAccessor = new Mock<IHttpContextAccessor>();
+        StubHttpContextAccessor.Setup(f => f.HttpContext).Returns(new DefaultHttpContext());
 
-//        StubAuthorizationService = new Mock<IAuthorizationService>();
-//        StubConfiguration = new Mock<IConfiguration>();
-//        Mock<IConfigurationSection> mockSection = new();
-//        mockSection.Setup(x => x.Value).Returns("Test String");
-//        StubConfiguration.Setup(x => x.GetSection(It.IsAny<string>())).Returns(mockSection.Object);
-//        StubHttpClientFactory = new Mock<IHttpClientFactory>();
-//        StubLogger = new Mock<ILogger>();
-//        StubUserLogger = new Mock<ILogger<User>>();
-//        StubElsaUserLogger = new Mock<ILogger<TEOFormElsaLong>>();
-//        StubStateMachineLogger = new();
-//        StubJSRuntime = new Mock<IJSRuntime>();
-//        StubSnackbar = new Mock<ISnackbar>();
+        StubAuthorizationService = new Mock<IAuthorizationService>();
+        StubConfiguration = new Mock<IConfiguration>();
+        Mock<IConfigurationSection> mockSection = new();
+        mockSection.Setup(x => x.Value).Returns("Test String");
+        StubConfiguration.Setup(x => x.GetSection(It.IsAny<string>())).Returns(mockSection.Object);
+        StubHttpClientFactory = new Mock<IHttpClientFactory>();
+        StubLogger = new Mock<ILogger>();
+        StubUserLogger = new Mock<ILogger<User>>();
+        StubElsaUserLogger = new Mock<ILogger<TEOFormElsaLong>>();
+        StubStateMachineLogger = new();
+        StubJSRuntime = new Mock<IJSRuntime>();
+        StubSnackbar = new Mock<ISnackbar>();
 
-//        StubAuthenticationStateProvider = new Mock<AuthenticationStateProvider>();
-//        StubNavigationManager = new Mock<NavigationManager>();
+        StubAuthenticationStateProvider = new Mock<AuthenticationStateProvider>();
+        StubNavigationManager = new Mock<NavigationManager>();
 
-//        StubUser = new Mock<User>(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object);
-//        StubExpireTEO = new Mock<ExpireTeo>(StubDocumentContextFactory.Object);
-//        StubTEORepository = new Mock<TEORepository>(StubDocumentContextFactory.Object, StubConfiguration.Object, StubExpireTEO.Object);
-//        StubEmployeeRepository = new Mock<EmployeeRepository>(StubCommonContextFactory.Object);
-//        StubTEOFormElsaLong = new Mock<TEOFormElsaLong>(StubElsaUserLogger.Object, StubCommonContextFactory.Object, StubConfiguration.Object, StubNavigationManager.Object);
-//        StubActionItemService = new Mock<ApiActionItems>(StubHttpClientFactory.Object);
-//        StubStateMachine = new Mock<TEOStateMachine>(StubUser.Object, StubTEORepository.Object, StubEmployeeRepository.Object, StubTEOFormElsaLong.Object, StubActionItemService.Object, StubConfiguration.Object, StubStateMachineLogger.Object);
+        StubUser = new Mock<User>(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object);
+        StubExpireTEO = new Mock<ExpireTeo>(StubDocumentContextFactory.Object);
+        StubTEORepository = new Mock<TEORepository>(StubDocumentContextFactory.Object, StubConfiguration.Object, StubExpireTEO.Object);
+        StubEmployeeRepository = new Mock<EmployeeRepository>(StubCommonContextFactory.Object);
+        StubTEOFormElsaLong = new Mock<TEOFormElsaLong>(StubElsaUserLogger.Object, StubCommonContextFactory.Object, StubConfiguration.Object, StubNavigationManager.Object);
+        StubActionItemService = new Mock<ApiActionItems>(StubHttpClientFactory.Object);
+        StubStateMachine = new Mock<TEOStateMachine>(StubUser.Object, StubTEORepository.Object, StubEmployeeRepository.Object, StubTEOFormElsaLong.Object, StubActionItemService.Object, StubConfiguration.Object, StubStateMachineLogger.Object);
 
-//        TEOContext teoContext = StubDocumentContextFactory.Object.CreateDbContext();
+        TEOContext teoContext = StubDocumentContextFactory.Object.CreateDbContext();
 
-//        // Populate TEO Forms
-//        List<TEOForm> teoForm = CreateTEOData.PopulateTEOs();
-//        teoContext.TEOs.AddRange(teoForm);
-//        teoContext.SaveChanges();
+        // Populate TEO Forms
+        List<TEOForm> teoForm = CreateTEOData.PopulateTEOs();
+        teoContext.TEOs.AddRange(teoForm);
+        teoContext.SaveChanges();
 
-//        // Populate Project Signatures
-//        List<Approver> approvers = CreateTEOData.PopulateApprovers();
-//        teoContext.Approvers.AddRange(approvers);
-//        teoContext.SaveChanges();
-//    }
+        // Populate Project Signatures
+        List<Approver> approvers = CreateTEOData.PopulateApprovers();
+        teoContext.Approvers.AddRange(approvers);
+        teoContext.SaveChanges();
+    }
 
-//    [TestCleanup()]
-//    public void Cleanup()
-//    {
-//        TEOContext teoContext = StubDocumentContextFactory.Object.CreateDbContext();
-//        teoContext.Approvers.RemoveRange(teoContext.Approvers.ToList());
-//        teoContext.SaveChanges();
+    [TestCleanup()]
+    public void Cleanup()
+    {
+        TEOContext teoContext = StubDocumentContextFactory.Object.CreateDbContext();
+        teoContext.Approvers.RemoveRange(teoContext.Approvers.ToList());
+        teoContext.SaveChanges();
 
-//        teoContext.TEOs.RemoveRange(teoContext.TEOs.ToList());
-//        teoContext.SaveChanges();
-//    }
+        teoContext.TEOs.RemoveRange(teoContext.TEOs.ToList());
+        teoContext.SaveChanges();
+    }
 
-//    [TestMethod]
-//    public async Task AddNewApproversTest()
-//    {
-//        Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
+    [TestMethod]
+    public async Task AddNewApproversTest()
+    {
+        Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
 
-//        TEOForm dataset = CreateTEOData.CreateTEO(1, testGuid);
+        TEOForm dataset = CreateTEOData.CreateTEO(1, testGuid);
 
-//        DocumentDataLayer documentDataLayer = new(StubTEORepository.Object, StubEmployeeRepository.Object, StubConfiguration.Object, StubLogger.Object);
-//        List<Approval> approvals = await documentDataLayer.SetNewApprovals(dataset);
+        DocumentDataLayer documentDataLayer = new(StubTEORepository.Object, StubEmployeeRepository.Object, StubConfiguration.Object, StubLogger.Object);
+        List<Approval> approvals = await documentDataLayer.SetNewApprovals(dataset);
 
-//        Assert.AreEqual(dataset.RAndDSignatureNeeded, false);
-//        Assert.AreEqual(approvals.Count, 3);
-//        Assert.AreEqual(approvals[0].Step, "Engineering");
-//        Assert.AreEqual(approvals[1].Step, "Production");
-//        Assert.AreEqual(approvals[2].Step, "Quality");
-//    }
+        Assert.AreEqual(dataset.RAndDSignatureNeeded, false);
+        Assert.AreEqual(approvals.Count, 3);
+        Assert.AreEqual(approvals[0].Step, "Engineering");
+        Assert.AreEqual(approvals[1].Step, "Production");
+        Assert.AreEqual(approvals[2].Step, "Quality");
+    }
 
-//    [SupportedOSPlatform("windows")]
-//    [TestMethod]
-//    public async Task UpdateSingleApprovalTest()
-//    {
-//        Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
+    [SupportedOSPlatform("windows")]
+    [TestMethod]
+    public async Task UpdateSingleApprovalTest()
+    {
+        Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
 
-//        TEOForm dataset = CreateTEOData.CreateTEO(1, testGuid);
-//        dataset.Status = Statuses.IN_PROGRESS;
-//        dataset.Approvals = new()
-//        {
-//            new()
-//            {
-//                Approver = StubUser.Object.Employee?.Id ?? 0,
-//                Step = "Engineering"
-//            },
-//            new()
-//            {
-//                Approver = StubUser.Object.Employee?.Id ?? 0,
-//                Step = "Production"
-//            },
-//            new()
-//            {
-//                Approver = StubUser.Object.Employee?.Id ?? 0,
-//                Step = "Quality"
-//            }
-//        };
+        TEOForm dataset = CreateTEOData.CreateTEO(1, testGuid);
+        dataset.Status = Statuses.IN_PROGRESS;
+        dataset.Approvals = new()
+        {
+            new()
+            {
+                Approver = StubUser.Object.Employee?.Id ?? 0,
+                Step = "Engineering"
+            },
+            new()
+            {
+                Approver = StubUser.Object.Employee?.Id ?? 0,
+                Step = "Production"
+            },
+            new()
+            {
+                Approver = StubUser.Object.Employee?.Id ?? 0,
+                Step = "Quality"
+            }
+        };
 
-//        StubStateMachine.Object.InitializeWorkflowState(dataset.Status);
-//        await StubStateMachine.Object.HandleWorkflow(dataset, Triggers.Approve);
+        StubStateMachine.Object.InitializeWorkflowState(dataset.Status);
+        await StubStateMachine.Object.HandleWorkflow(dataset, Triggers.Approve);
 
-//        Assert.AreEqual(Actions.APPROVED, dataset.Approvals[0].Reaction);
-//    }
+        Assert.AreEqual(Actions.APPROVED, dataset.Approvals[0].Reaction);
+    }
 
-//    [SupportedOSPlatform("windows")]
-//    [TestMethod]
-//    public async Task UpdateDuplicateUserApprovalTest()
-//    {
-//        Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
+    [SupportedOSPlatform("windows")]
+    [TestMethod]
+    public async Task UpdateDuplicateUserApprovalTest()
+    {
+        Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
 
-//        TEOForm dataset = CreateTEOData.CreateDuplicateUserTEO(1, testGuid);
-//        User user1 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
-//        {
-//            Employee = CreateTEOData.CreateUserObject()
-//        };
+        TEOForm dataset = CreateTEOData.CreateDuplicateUserTEO(1, testGuid);
+        User user1 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
+        {
+            Employee = CreateTEOData.CreateUserObject()
+        };
 
-//        User user2 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
-//        {
-//            Employee = CreateTEOData.CreateUserObject2()
-//        };
+        User user2 = new(StubAuthenticationStateProvider.Object, StubCommonContextFactory.Object, StubUserLogger.Object, StubAuthorizationService.Object)
+        {
+            Employee = CreateTEOData.CreateUserObject2()
+        };
 
-//        DocumentDataLayer documentDataLayer = new(StubTEORepository.Object, StubEmployeeRepository.Object, StubConfiguration.Object, StubLogger.Object);
-//        List<Approval> approvals = await documentDataLayer.SetNewApprovals(dataset);
-//        approvals = documentDataLayer.UpdateApproval(approvals, user1, "Approved");
+        DocumentDataLayer documentDataLayer = new(StubTEORepository.Object, StubEmployeeRepository.Object, StubConfiguration.Object, StubLogger.Object);
+        List<Approval> approvals = await documentDataLayer.SetNewApprovals(dataset);
+        approvals = documentDataLayer.UpdateApproval(approvals, user1, "Approved");
 
-//        Assert.AreEqual(approvals[0].Reaction, "Approved");
-//        Assert.AreEqual(approvals[1].Reaction, "");
-//        Assert.AreEqual(approvals[2].Reaction, "");
+        Assert.AreEqual(approvals[0].Reaction, "Approved");
+        Assert.AreEqual(approvals[1].Reaction, "");
+        Assert.AreEqual(approvals[2].Reaction, "");
 
-//        approvals = documentDataLayer.UpdateApproval(approvals, user2, "Approved");
+        approvals = documentDataLayer.UpdateApproval(approvals, user2, "Approved");
 
-//        Assert.AreEqual(approvals[0].Reaction, "Approved");
-//        Assert.AreEqual(approvals[1].Reaction, "Approved");
-//        Assert.AreEqual(approvals[2].Reaction, "");
+        Assert.AreEqual(approvals[0].Reaction, "Approved");
+        Assert.AreEqual(approvals[1].Reaction, "Approved");
+        Assert.AreEqual(approvals[2].Reaction, "");
 
-//        approvals = documentDataLayer.UpdateApproval(approvals, user1, "Approved");
-//        Assert.AreEqual(approvals[0].Reaction, "Approved");
-//        Assert.AreEqual(approvals[1].Reaction, "Approved");
-//        Assert.AreEqual(approvals[2].Reaction, "Approved");
-//    }
-//    [SupportedOSPlatform("windows")]
-//    [TestMethod]
-//    public async Task ProductionUserCanApproveWhenBothOtherUsersRejectTest()
-//    {
-//        Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
+        approvals = documentDataLayer.UpdateApproval(approvals, user1, "Approved");
+        Assert.AreEqual(approvals[0].Reaction, "Approved");
+        Assert.AreEqual(approvals[1].Reaction, "Approved");
+        Assert.AreEqual(approvals[2].Reaction, "Approved");
+    }
+    [SupportedOSPlatform("windows")]
+    [TestMethod]
+    public async Task ProductionUserCanApproveWhenBothOtherUsersRejectTest()
+    {
+        Guid testGuid = new("12345678-abcd-1234-abcd-012345678910");
 
-//        TEOForm dataset = CreateTEOData.CreateTEO(1, testGuid);
-//        dataset.Approvals = new()
-//        {
-//            new()
-//            {
-//                Approver = StubUser.Object.Employee?.Id ?? 0,
-//                Step = "Engineering"
-//            },
-//            new()
-//            {
-//                Approver = StubUser.Object.Employee?.Id ?? 0,
-//                Step = "Production"
-//            },
-//            new()
-//            {
-//                Approver = StubUser.Object.Employee?.Id ?? 0,
-//                Step = "Quality"
-//            }
-//        };
+        TEOForm dataset = CreateTEOData.CreateTEO(1, testGuid);
+        dataset.Approvals = new()
+        {
+            new()
+            {
+                Approver = StubUser.Object.Employee?.Id ?? 0,
+                Step = "Engineering"
+            },
+            new()
+            {
+                Approver = StubUser.Object.Employee?.Id ?? 0,
+                Step = "Production"
+            },
+            new()
+            {
+                Approver = StubUser.Object.Employee?.Id ?? 0,
+                Step = "Quality"
+            }
+        };
 
-//        await StubStateMachine.Object.HandleWorkflow(dataset, Triggers.Reject);
-//        await StubStateMachine.Object.HandleWorkflow(dataset, Triggers.Reject);
-//        await StubStateMachine.Object.HandleWorkflow(dataset, Triggers.Approve);
+        await StubStateMachine.Object.HandleWorkflow(dataset, Triggers.Reject);
+        await StubStateMachine.Object.HandleWorkflow(dataset, Triggers.Reject);
+        await StubStateMachine.Object.HandleWorkflow(dataset, Triggers.Approve);
 
-//        Assert.AreEqual(Statuses.REJECTED, dataset.Status);
-//        Assert.AreEqual(Statuses.REJECTED, dataset.Approvals[0].Reaction);
-//        Assert.AreEqual(Statuses.REJECTED, dataset.Approvals[1].Reaction);
-//        Assert.AreEqual(Actions.APPROVED, dataset.Approvals[2].Reaction);
-//    }
-//}
+        Assert.AreEqual(Statuses.REJECTED, dataset.Status);
+        Assert.AreEqual(Statuses.REJECTED, dataset.Approvals[0].Reaction);
+        Assert.AreEqual(Statuses.REJECTED, dataset.Approvals[1].Reaction);
+        Assert.AreEqual(Actions.APPROVED, dataset.Approvals[2].Reaction);
+    }
+}
 
