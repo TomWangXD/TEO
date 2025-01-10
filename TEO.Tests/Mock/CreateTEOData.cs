@@ -42,6 +42,16 @@ internal static class CreateTEOData
         };
     }
 
+    public static List<TEOUserVisibilityException > PopulateTEOUserVisibilityException()
+    {
+        return new()
+        {
+            CreateTEOUserVisibilityException(1),
+            CreateTEOUserVisibilityException(2)
+        };
+    }
+
+
     public static TEOForm CreateTEO(int id, Guid? gkey = null, string? comments = null)
     {
         return new()
@@ -81,6 +91,17 @@ internal static class CreateTEOData
             IsDeleted = false
         };
     }
+
+    public static TEOUserVisibilityException CreateTEOUserVisibilityException(int id)
+    {
+            return new()
+            {
+                Id = id,
+                UserAccount = $"User#1",
+                SiteCode = $"Site#{id}"
+            };     
+    }
+
 
     public static CmEmployeeMaster CreateUserObject()
     {

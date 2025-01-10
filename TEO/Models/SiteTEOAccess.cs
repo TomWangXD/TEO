@@ -24,9 +24,10 @@ public static class SiteTEOAccess
         };
     }
 
-    public static IQueryable<TEOFormExtended> FilterUserSiteData(this IQueryable<TEOFormExtended> source, CmEmployeeMaster user, string siteCode, IConfiguration config)
+    public static IQueryable<TEOFormExtended> FilterUserSiteData(this IQueryable<TEOFormExtended> source, CmEmployeeMaster user, string siteCode, IConfiguration config, bool isTEOUserVisibilityExceptionUsers)
     {
-        if (IsUserSpecial(user, config))
+        //if (IsUserSpecial(user, config))      // To check if current user is a special user in the appsettings    
+        if (isTEOUserVisibilityExceptionUsers)  // To check if current user is a special user in the table TEOUserVisibilityExceptions   
         {
             List<string> sites = new() { BPD, RMD, ECD, ICD };
             return source.Where(x => x.CreatedById == user.Id || sites.Contains(x.Site));

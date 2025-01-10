@@ -1,6 +1,7 @@
 ﻿@using Indium.Infor.EFContexts
 @using TEO.Models.Extensions
 @using Indium.Common.Models
+@using TEO.Modules.Repositories
 
 @inject ILogger<DashboardTable> _logger
 @inject IJSRuntime _jsRuntime
@@ -13,6 +14,7 @@
 @inject MudBlazor.ISnackbar _snackbar
 @inject TEO.Models.Extensions.User user
 @inject Indium.Common.Models.User commonUser
+@inject TEOUserVisibilityExceptionRepository TEOUserVisibilityExceptionRepos
 
 <DxGrid Data="@Dataset"
         ShowFilterRow="true"
@@ -78,7 +80,14 @@
                 string site = common.CmSiteMasters.FirstOrDefault(x => x.Id == (user.UserSite ?? 0))?.SiteCode
                     ?? throw new ArgumentNullException("The user does not have a valid Site!");
 
-                sourceData = sourceData.FilterUserSiteData(currentUser, site, config).AsQueryable();
+                bool isTEOUserVisibilityExceptionUsers = false;
+                List<string> FilteredList = (await TEOUserVisibilityExceptionRepos.GetSitesCodeFromUserAccount(x => x.UserAccount == currentUser.SamaccountName)).Select(y => y.SiteCode).ToList();
+                if (FilteredList.Contains("BPD") && FilteredList.Contains("ECD"))
+                {
+                    isTEOUserVisibilityExceptionUsers = true;
+                }
+
+                sourceData = sourceData.FilterUserSiteData(currentUser, site, config, isTEOUserVisibilityExceptionUsers).AsQueryable();
             }
 
             var dataSource = new GridDevExtremeDataSource<TEOFormExtended>(sourceData);

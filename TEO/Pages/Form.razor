@@ -13,6 +13,7 @@
 @inject IDbContextFactory<CommonContext> CommonDBFactory
 @inject Indium.Common.Models.User commonUser
 @inject TEO.Models.Extensions.User user
+@inject TEOUserVisibilityExceptionRepository TEOUserVisibilityExceptionRepos
 
 @attribute [Authorize(Policy = "User")]
 
@@ -102,6 +103,13 @@
         string site = common.CmSiteMasters.FirstOrDefault(x => x.Id == (user.UserSite ?? 0))?.SiteCode
             ?? throw new ArgumentNullException("The user does not have a valid Site!");
 
-        isUserPermittedToViewForm = context.TEOExtendeds.FilterUserSiteData(currentUser, site, _config).Any(x => x.Gkey.ToString() == Gkey);
+        bool isTEOUserVisibilityExceptionUsers = false;
+        List<string> FilteredList = (await TEOUserVisibilityExceptionRepos.GetSitesCodeFromUserAccount(x => x.UserAccount == currentUser.SamaccountName)).Select(y => y.SiteCode).ToList();
+        if (FilteredList.Contains("BPD") && FilteredList.Contains("ECD"))
+        {
+            isTEOUserVisibilityExceptionUsers = true;
+        }
+
+        isUserPermittedToViewForm = context.TEOExtendeds.FilterUserSiteData(currentUser, site, _config, isTEOUserVisibilityExceptionUsers).Any(x => x.Gkey.ToString() == Gkey);
     }
 }
