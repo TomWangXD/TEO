@@ -36,6 +36,8 @@ builder.Services.AddScoped<TimeZoneService>();
 builder.Services.AddScoped<User>();
 builder.Services.AddScoped<TEO.Models.Extensions.User>();
 builder.Services.AddScoped<VirtualFactoryRepository>();
+builder.Services.AddScoped<TEOUserVisibilityExceptionRepository>();
+
 
 builder.Services.UseActionItems(builder.Configuration["APIs:ActionItems"]);
 builder.Services.UseDraftManager(builder.Configuration["APIs:DraftManager"]);

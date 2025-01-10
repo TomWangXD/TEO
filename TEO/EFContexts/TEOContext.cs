@@ -23,6 +23,8 @@ public partial class TEOContext : DbContext
 
     public virtual DbSet<Attachment> Attachments { get; set; } = null!;
 
+    public virtual DbSet<TEOUserVisibilityException> TEOUserVisibilityExceptions { get; set; } = null!;
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         if (!optionsBuilder.IsConfigured)
