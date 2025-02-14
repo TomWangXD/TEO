@@ -37,11 +37,16 @@ steps:
 
 - task: NuGetToolInstaller@1
 
+- task: NuGetAuthenticate@1
+  displayName: 'Authenticate NuGet Feeds'
+
 - task: NuGetCommand@2
   displayName: 'dotnet restore'
   inputs:
     command: 'restore'
-    restoreSolution: '$(Solution)'    
+    restoreSolution: '$(Solution)'
+    feedsToUse: 'config'
+    nugetConfigPath: '$(Build.SourcesDirectory)/nuget.config' 
 
 - task: DotNetCoreCLI@2
   displayName: 'dotnet build $(BuildConfiguration)'
