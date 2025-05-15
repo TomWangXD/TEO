@@ -7,12 +7,13 @@ namespace TEO.Workflow;
 
 public class TEOStateMachine
 {
-    public TEOStateMachine(User user, TEORepository teoRepository, EmployeeRepository employeeRepository, TEOFormElsaLong elsaReminders, ApiActionItems actionItemService, IConfiguration configuration, ILogger<TEOStateMachine> logger)
+    public TEOStateMachine(User user, TEORepository teoRepository, EmployeeRepository employeeRepository, IDbContextFactory<CommonContext> commonDBFactory, TEOFormElsaLong elsaReminders, ApiActionItems actionItemService, IConfiguration configuration, ILogger<TEOStateMachine> logger)
     {
         _user = user;
         _teoRepository = teoRepository;
         _employeeRepository = employeeRepository;
         _elsaReminders = elsaReminders;
+        _commonDBFactory = commonDBFactory;
         _actionItemService = actionItemService;
         _configuration = configuration;
         _logger = logger;
@@ -30,6 +31,7 @@ public class TEOStateMachine
     private readonly TEORepository _teoRepository;
     private readonly EmployeeRepository _employeeRepository;
     private readonly TEOFormElsaLong _elsaReminders;
+    private readonly IDbContextFactory<CommonContext> _commonDBFactory;
     private readonly ApiActionItems _actionItemService;
     private readonly IConfiguration _configuration;
     private readonly ILogger<TEOStateMachine> _logger;
@@ -286,6 +288,9 @@ public class TEOStateMachine
             string basePath = _configuration.GetValue<string>("AppLocation") ?? throw new ArgumentException("Cannot get base path");
             string relativePath = _configuration.GetValue<string>("NewFormURL") ?? throw new ArgumentException("Cannot get relative path");
 
+            CommonContext context = _commonDBFactory.CreateDbContext();
+            string siteCode = context.CmSiteMasters.Where(x => x.Id == formData.SiteId).Select(x => x.SiteCode).FirstOrDefault() ?? string.Empty;
+
             foreach (Approval approval in formData.Approvals)
             {
                 List<ActionItemModel> actionItems = new() {
@@ -300,7 +305,15 @@ public class TEOStateMachine
                         StartDate = DateTime.UtcNow,
                         EndDate = null,
                         Title = $"TEO #{formData.TeoNumber} {approval.Step}",
-                        Description = "A new TEO is waiting for your approval.",
+                        Description = $"A new TEO is waiting for your approval.<br /> <br />" +
+                                      $"TEO Number: {formData.TeoNumber}<br /> " +
+                                      $"Start Date: {formData.StartDate.Date.ToShortDateString()}<br /> " +
+                                      $"Site: {siteCode}<br /> " +
+                                      $"Stop Date: {formData.ExpirationDate.Date.ToShortDateString()}<br /> " +
+                                      $"Machine ID(if available): {formData.MachineId}<br /> " +
+                                      $"Title: {formData.TitleText}<br /> " +
+                                      $"Description of Order: {formData.OrderDescriptionText}",
+
                         URL = $"{basePath}{relativePath}{formData.Gkey}",
                         AssignedTo = new List<AssignedToModel>()
                         {
