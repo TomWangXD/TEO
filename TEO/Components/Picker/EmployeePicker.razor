@@ -111,7 +111,7 @@ else
                 newEmployeeList.Add(value);
                 Employees = newEmployeeList;
                 SelectedEmployeeChanged.InvokeAsync(selectedEmployee);
-                AutoComplete.Clear();
+                _ = AutoComplete.ResetAsync();
             }
         }
     }
@@ -137,7 +137,7 @@ else
         Employees = newDistribution;
 
     }
-    private async Task<IEnumerable<CmEmployeeMaster>> SearchEmployees(string? searchValue)
+    private async Task<IEnumerable<CmEmployeeMaster>> SearchEmployees(string? searchValue, CancellationToken cancellationToken)
     {
         if (searchValue is null) searchValue = string.Empty;
         List<int> CurrentListIds = Employees.Select(x => x.Id).ToList();

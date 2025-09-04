@@ -5,13 +5,13 @@
 						DisableToolbar=true
 						IconSize=Size.Small>
 		<PickerActions>
-			<MudButton Class="mr-auto align-self-start" OnClick=@(() => _pickerRef.Clear())>
+			<MudButton Class="mr-auto align-self-start" OnClick=@(() => _pickerRef.ClearAsync())>
 				Clear
 			</MudButton>
-			<MudButton OnClick="@(() => _pickerRef.Close(false))">
+			<MudButton OnClick="@(() => _pickerRef.CloseAsync(false))">
 				Cancel
 			</MudButton>
-			<MudButton Color="Color.Primary" OnClick="@(() => _pickerRef.Close())">
+			<MudButton Color="Color.Primary" OnClick="@(() => _pickerRef.CloseAsync())">
 				Ok
 			</MudButton>
 		</PickerActions>

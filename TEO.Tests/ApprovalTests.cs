@@ -1,7 +1,6 @@
-﻿using Indium.Common.DataTransferObjects.ActionItems;
-using Indium.Common.EFContexts;
+﻿using Indium.Common.EFContexts;
 using Indium.Common.Models;
-using Indium.Common.Modules.ActionItems;
+using Indium.Components.ActionItems.Modules;
 using Indium.Infor.EFContexts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;

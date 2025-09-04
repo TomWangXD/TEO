@@ -7,6 +7,7 @@
 @using TEO.Modules.Repositories;
 @using TEO.Workflow
 @using Indium.Infor.EFModels;
+@using Indium.Components.DraftManager.Form;
 
 @inject IConfiguration config
 @inject IJSRuntime jsRuntime
@@ -160,7 +161,7 @@
                     isTitleRichText = true;
                 }
                 <MudItem xs="2" sm="2" md="2" lg="2" xl="2" xxl="2">
-                    <MudCheckBox @bind-Checked="isTitleRichText">View title in rich text</MudCheckBox>
+                    <MudCheckBox T="bool"  @bind-Checked="isTitleRichText">View title in rich text</MudCheckBox>
                 </MudItem>
             }
             @if (!isTitleRichText)
@@ -1021,7 +1022,7 @@
         await jsRuntime.InvokeVoidAsync("printPage");
     }
 
-    private async Task<IEnumerable<CmSiteMaster>> SearchSites(string value)
+    private async Task<IEnumerable<CmSiteMaster>> SearchSites(string value, CancellationToken cancellationToken)
     {
         string SearchTerm = value?.ToUpper() ?? string.Empty;
         List<CmSiteMaster> _siteList = await siteRepository.GetListBy(x =>
