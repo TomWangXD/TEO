@@ -1,12 +1,10 @@
-
-using Indium.Common.Extensions;
-using Indium.Common.Modules.ActionItems;
 using Indium.Common.Modules.Auth;
 using Indium.Infor.EFContexts;
 using Microsoft.AspNetCore.Authorization;
 using MudBlazor.Services;
 using TEO.Modules;
 using TEO.Workflow;
+using TEO.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 

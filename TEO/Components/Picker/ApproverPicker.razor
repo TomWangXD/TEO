@@ -26,7 +26,7 @@ else
                          Dense="true"
                          Variant="Variant.Outlined"
         @bind-Value="@SelectedEmployee"
-                         SearchFunc="(async(value) => await SearchEmployees(value, Step, SiteId))"
+                         SearchFunc="(async(string value, CancellationToken cancellationToken) => await SearchEmployees(value, Step, SiteId))"
                          ToStringFunc="@(e=> e==null?null : $"{e.Email}")"
                          Strict="false"
                          ReadOnly="@ReadOnly"
@@ -113,7 +113,7 @@ else
                 newEmployeeList.Add(value);
                 Employees = newEmployeeList;
                 SelectedEmployeeChanged.InvokeAsync(selectedEmployee);
-                AutoComplete.Clear();
+                _ = AutoComplete.ResetAsync();
             }
         }
     }

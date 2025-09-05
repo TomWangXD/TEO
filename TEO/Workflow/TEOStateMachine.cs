@@ -1,6 +1,6 @@
-﻿using Indium.Common.DataTransferObjects.ActionItems;
-using Indium.Common.Models.ActionItems;
-using Indium.Common.Modules.ActionItems;
+﻿using Indium.Components.ActionItems.DataTransferObjects;
+using Indium.Components.ActionItems.Models;
+using Indium.Components.ActionItems.Modules;
 using Stateless;
 
 namespace TEO.Workflow;

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace TEO.Tests.Mock
 {
-    internal class MockSnackbar : MudBlazor.ISnackbar
+    internal class MockSnackbar
     {
         public IEnumerable<Snackbar> ShownSnackbars => throw new NotImplementedException();
 
