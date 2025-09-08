@@ -104,7 +104,7 @@ public class ApprovalTests
         StubEmployeeRepository = new Mock<EmployeeRepository>(StubCommonContextFactory.Object);
         StubTEOFormElsaLong = new Mock<TEOFormElsaLong>(StubElsaUserLogger.Object, StubCommonContextFactory.Object, StubConfiguration.Object, StubNavigationManager.Object);
         StubActionItemService = new Mock<ApiActionItems>(StubHttpClientFactory.Object);
-        StubStateMachine = new Mock<TEOStateMachine>(StubUser.Object, StubTEORepository.Object, StubEmployeeRepository.Object, StubTEOFormElsaLong.Object, StubActionItemService.Object, StubConfiguration.Object, StubStateMachineLogger.Object);
+        StubStateMachine = new Mock<TEOStateMachine>(StubUser.Object, StubTEORepository.Object, StubEmployeeRepository.Object, StubCommonContextFactory.Object, StubTEOFormElsaLong.Object, StubActionItemService.Object, StubConfiguration.Object, StubStateMachineLogger.Object);
 
         TEOContext teoContext = StubDocumentContextFactory.Object.CreateDbContext();
 
