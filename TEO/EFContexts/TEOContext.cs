@@ -55,7 +55,7 @@ public class DocumentDesignTimeDbContextFactory : IDesignTimeDbContextFactory<TE
         //}
         //else
         //{
-        optionsBuilder.UseSqlServer("Server=app-db-dev;Database=TEO;Trusted_Connection=True;MultipleActiveResultSets=True;");
+        optionsBuilder.UseSqlServer("Server=app-db-dev;Database=TEO;Trusted_Connection=True;MultipleActiveResultSets=True;Encrypt=False;");
         //}
 
         return new TEOContext(optionsBuilder.Options);

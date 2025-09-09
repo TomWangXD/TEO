@@ -17,10 +17,10 @@ namespace TEO.EFContexts.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "6.0.9")
+                .HasAnnotation("ProductVersion", "9.0.8")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder, 1L, 1);
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("TEO.EFModels.Approval", b =>
                 {
@@ -28,7 +28,7 @@ namespace TEO.EFContexts.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int?>("ActionItemId")
                         .HasColumnType("int");
@@ -55,7 +55,7 @@ namespace TEO.EFContexts.Migrations
 
                     b.HasIndex("TEOId");
 
-                    b.ToTable("TEO_Approvals");
+                    b.ToTable("TEO_Approvals", (string)null);
                 });
 
             modelBuilder.Entity("TEO.EFModels.Approver", b =>
@@ -64,7 +64,7 @@ namespace TEO.EFContexts.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ApprovalStep")
                         .IsRequired()
@@ -82,15 +82,13 @@ namespace TEO.EFContexts.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Approvers");
+                    b.ToTable("Approvers", (string)null);
                 });
 
             modelBuilder.Entity("TEO.EFModels.ApproverExtended", b =>
                 {
                     b.Property<int>("Id")
                         .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
 
                     b.Property<string>("ApprovalStep")
                         .IsRequired()
@@ -115,7 +113,9 @@ namespace TEO.EFContexts.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToView("ApproverExtended");
+                    b.ToTable((string)null);
+
+                    b.ToView("ApproverExtended", (string)null);
                 });
 
             modelBuilder.Entity("TEO.EFModels.Attachment", b =>
@@ -124,7 +124,7 @@ namespace TEO.EFContexts.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("FileExtension")
                         .IsRequired()
@@ -154,7 +154,7 @@ namespace TEO.EFContexts.Migrations
 
                     b.HasIndex("TEOId");
 
-                    b.ToTable("TEO_Attachments");
+                    b.ToTable("TEO_Attachments", (string)null);
                 });
 
             modelBuilder.Entity("TEO.EFModels.TEOForm", b =>
@@ -163,7 +163,7 @@ namespace TEO.EFContexts.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Comments")
                         .HasMaxLength(1000)
@@ -276,15 +276,13 @@ namespace TEO.EFContexts.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TEOs");
+                    b.ToTable("TEOs", (string)null);
                 });
 
             modelBuilder.Entity("TEO.EFModels.TEOFormExtended", b =>
                 {
                     b.Property<int>("Id")
                         .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
 
                     b.Property<string>("Comments")
                         .HasColumnType("nvarchar(max)");
@@ -370,7 +368,30 @@ namespace TEO.EFContexts.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToView("TEOFormExtended");
+                    b.ToTable((string)null);
+
+                    b.ToView("TEOFormExtended", (string)null);
+                });
+
+            modelBuilder.Entity("TEO.EFModels.TEOUserVisibilityException", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("SiteCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserAccount")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TEOUserVisibilityExceptions", (string)null);
                 });
 
             modelBuilder.Entity("TEO.EFModels.Approval", b =>
