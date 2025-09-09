@@ -55,7 +55,7 @@ namespace TEO.EFContexts.Migrations
 
                     b.HasIndex("TEOId");
 
-                    b.ToTable("TEO_Approvals");
+                    b.ToTable("TEO_Approvals", (string)null);
                 });
 
             modelBuilder.Entity("TEO.EFModels.Approver", b =>
@@ -82,7 +82,7 @@ namespace TEO.EFContexts.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Approvers");
+                    b.ToTable("Approvers", (string)null);
                 });
 
             modelBuilder.Entity("TEO.EFModels.ApproverExtended", b =>
@@ -154,7 +154,7 @@ namespace TEO.EFContexts.Migrations
 
                     b.HasIndex("TEOId");
 
-                    b.ToTable("TEO_Attachments");
+                    b.ToTable("TEO_Attachments", (string)null);
                 });
 
             modelBuilder.Entity("TEO.EFModels.TEOForm", b =>
@@ -276,7 +276,7 @@ namespace TEO.EFContexts.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TEOs");
+                    b.ToTable("TEOs", (string)null);
                 });
 
             modelBuilder.Entity("TEO.EFModels.TEOFormExtended", b =>
@@ -391,7 +391,7 @@ namespace TEO.EFContexts.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TEOUserVisibilityExceptions");
+                    b.ToTable("TEOUserVisibilityExceptions", (string)null);
                 });
 
             modelBuilder.Entity("TEO.EFModels.Approval", b =>
