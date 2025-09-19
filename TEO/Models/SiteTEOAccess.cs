@@ -47,6 +47,15 @@ public static class SiteTEOAccess
         }
     }
 
+    public static IQueryable<TEOFormExtended> FilterUserSiteDataByADGroup(this IQueryable<TEOFormExtended> source, int? userId, List<string> siteCodeList)
+    {
+        if (!siteCodeList.Contains("TEOAdmin"))
+        {
+            return source.Where(x => x.CreatedById == userId || siteCodeList.Contains(x.Site));
+        }
+        return source;
+    }
+
     public static bool IsUserSpecial(CmEmployeeMaster user, IConfiguration config)
     {
         string specialUsers = config["SpecialUsers"] ?? string.Empty;

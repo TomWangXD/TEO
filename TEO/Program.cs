@@ -55,6 +55,44 @@ builder.Services.AddAuthorization(options =>
     string[] TEOAdminRole = builder.Configuration["MenuPermissions:Admin"].Split(",").Select(x => x.Trim()).ToArray();
     options.AddPolicy("IsAdmin", policy => policy.RequireAuthenticatedUser().RequireRole(TEOAdminRole));
 
+    // Turn the TEO Users in Sites into authorzation users in sites policies.
+    var TEOSitesUsers = builder.Configuration.GetSection("TEOSitesUsers").GetChildren();
+
+    foreach (var TEOSitesUser in TEOSitesUsers)
+    {
+        options.AddPolicy(TEOSitesUser.Key, policy => policy.RequireAuthenticatedUser().Requirements.Add(new ActiveDirectoryUserOrGroupRequirement(TEOSitesUser.Key)));
+    }
+    string[] TEO_APO_Users = builder.Configuration["TEOSitesUsers:APO_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_APO_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_APO_Users));
+    string[] TEO_MYP_Users = builder.Configuration["TEOSitesUsers:MYP_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_MYP_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_MYP_Users));
+    string[] TEO_ECD_Users = builder.Configuration["TEOSitesUsers:ECD_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_ECD_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_ECD_Users));
+    string[] TEO_RMD_Users = builder.Configuration["TEOSitesUsers:RMD_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_RMD_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_RMD_Users));
+    string[] TEO_BPD_Users = builder.Configuration["TEOSitesUsers:BPD_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_BPD_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_BPD_Users));
+    string[] TEO_ICS_Users = builder.Configuration["TEOSitesUsers:ICS_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_ICS_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_ICS_Users));
+    string[] TEO_UKO_Users = builder.Configuration["TEOSitesUsers:UKO_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_UKO_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_UKO_Users));
+    string[] TEO_CCK_Users = builder.Configuration["TEOSitesUsers:CCK_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_CCK_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_CCK_Users));
+    string[] TEO_TTC_Users = builder.Configuration["TEOSitesUsers:TTC_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_TTC_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_TTC_Users));
+    string[] TEO_SMD_Users = builder.Configuration["TEOSitesUsers:SMD_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_SMD_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_SMD_Users));
+    string[] TEO_HQ_Users = builder.Configuration["TEOSitesUsers:HQ_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_HQ_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_HQ_Users));
+    string[] TEO_CMD_Users = builder.Configuration["TEOSitesUsers:CMD_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_CMD_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_CMD_Users));
+    string[] TEO_INDIA_Users = builder.Configuration["TEOSitesUsers:INDIA_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_INDIA_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_INDIA_Users));
+    string[] TEO_ICD_Users = builder.Configuration["TEOSitesUsers:ICD_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_ICD_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_ICD_Users));
+    string[] TEO_Admin_Users = builder.Configuration["TEOSitesUsers:Admin_USERS"].Split(",").Select(x => x.Trim()).ToArray();
+    options.AddPolicy("TEO_Admin_POLICY", policy => policy.RequireAuthenticatedUser().RequireRole(TEO_Admin_Users));
+
 });
 
 builder.Logging.ClearProviders();

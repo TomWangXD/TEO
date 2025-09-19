@@ -13,7 +13,7 @@
 @inject IDbContextFactory<CommonContext> CommonDBFactory
 @inject Indium.Common.Models.User commonUser
 @inject TEO.Models.Extensions.User user
-@inject TEOUserVisibilityExceptionRepository TEOUserVisibilityExceptionRepos
+@* @inject TEOUserVisibilityExceptionRepository TEOUserVisibilityExceptionRepos *@
 
 @attribute [Authorize(Policy = "User")]
 
@@ -87,29 +87,74 @@
     // Modifies the isUserPermittedToViewForm variable based on Site and Admin
     private async Task SetFormAccessBasedOnUser()
     {
-        if (user.IsAdmin)
-        {
-            isUserPermittedToViewForm = true;
-            return;
-        }
+        // if (user.IsAdmin)
+        // {
+        //     isUserPermittedToViewForm = true;
+        //     return;
+        // }
 
         // TODO: Thoughts on whether this should be moved to the TeoRepo?
         // If so, we should probably also move the code on the Dashboard
         using TEOContext context = await DocumentDBFactory.CreateDbContextAsync();
-        using CommonContext common = await CommonDBFactory.CreateDbContextAsync();
+        int? currentUser = commonUser?.Employee?.Id;
 
-        CmEmployeeMaster currentUser = commonUser?.Employee
-            ?? throw new ArgumentNullException("The user does not have a valid Id!");
-        string site = common.CmSiteMasters.FirstOrDefault(x => x.Id == (user.UserSite ?? 0))?.SiteCode
-            ?? throw new ArgumentNullException("The user does not have a valid Site!");
+        bool isAPO = false;
+        bool isMYP = false;
+        bool isICS = false;
+        bool isUKO = false;
+        bool isCCK = false;
+        bool isTTC = false;
+        bool isRMD = false;
+        bool isSMD = false;
+        bool isHQ = false;
+        bool isECD = false;
+        bool isCMD = false;
+        bool isBPD = false;
 
-        bool isTEOUserVisibilityExceptionUsers = false;
-        List<string> FilteredList = (await TEOUserVisibilityExceptionRepos.GetSitesCodeFromUserAccount(x => x.UserAccount == currentUser.SamaccountName)).Select(y => y.SiteCode).ToList();
-        if (FilteredList.Contains("BPD") && FilteredList.Contains("ECD"))
+        bool isINDIA = false;
+        bool isICD = false;
+        bool isTEOAdmin = false;
+
+        isAPO = await commonUser.HasPermissions("TEO_APO_POLICY");
+        isMYP = await commonUser.HasPermissions("TEO_MYP_POLICY");
+        isICS = await commonUser.HasPermissions("TEO_ICS_POLICY");
+        isUKO = await commonUser.HasPermissions("TEO_UKO_POLICY");
+        isCCK = await commonUser.HasPermissions("TEO_CCK_POLICY");
+        isTTC = await commonUser.HasPermissions("TEO_TTC_POLICY");
+        isRMD = await commonUser.HasPermissions("TEO_RMD_POLICY");
+        isSMD = await commonUser.HasPermissions("TEO_SMD_POLICY");
+        isHQ = await commonUser.HasPermissions("TEO_HQ_POLICY");
+        isECD = await commonUser.HasPermissions("TEO_ECD_POLICY");
+        isCMD = await commonUser.HasPermissions("TEO_CMD_POLICY");
+        isBPD = await commonUser.HasPermissions("TEO_BPD_POLICY");
+
+        isINDIA = await commonUser.HasPermissions("TEO_INDIA_POLICY");
+        isICD = await commonUser.HasPermissions("TEO_ICD_POLICY");
+        isTEOAdmin = await commonUser.HasPermissions("TEO_Admin_POLICY");
+
+        var sitesList = new List<string>();
+        if (isTEOAdmin)
         {
-            isTEOUserVisibilityExceptionUsers = true;
+            sitesList.Add("TEOAdmin");
         }
-
-        isUserPermittedToViewForm = context.TEOExtendeds.FilterUserSiteData(currentUser, site, _config, isTEOUserVisibilityExceptionUsers).Any(x => x.Gkey.ToString() == Gkey);
+        else
+        {
+            if (isAPO) sitesList.Add("APO");
+            if (isMYP) sitesList.Add("MYP");
+            if (isICS) sitesList.Add("ICS");
+            if (isUKO) sitesList.Add("UKO");
+            if (isCCK) sitesList.Add("CCK");
+            if (isTTC) sitesList.Add("TTC");
+            if (isRMD) sitesList.Add("RMD");
+            if (isSMD) sitesList.Add("SMD");
+            if (isHQ) sitesList.Add("HQ");
+            if (isECD) sitesList.Add("ECD");
+            if (isCMD) sitesList.Add("CMD");
+            if (isBPD) sitesList.Add("BPD");
+            if (isINDIA) sitesList.Add("INDIA");
+            if (isICD) sitesList.Add("ICD");
+        }
+        // isUserPermittedToViewForm = context.TEOExtendeds.FilterUserSiteData(currentUser, site, _config, isTEOUserVisibilityExceptionUsers).Any(x => x.Gkey.ToString() == Gkey);
+        isUserPermittedToViewForm = context.TEOExtendeds.FilterUserSiteDataByADGroup(currentUser, sitesList).Any(x => x.Gkey.ToString() == Gkey);
     }
 }
