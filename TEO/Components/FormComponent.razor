@@ -180,7 +180,8 @@
                     <DxRichEdit @ref="@title"
                                 ViewType="ViewType.Simple"
                                 DocumentFormat="DOC_FORMAT"
-                                CssClass="w-100 rich-text"
+                                CssClass="w-100 ch-720"
+                                Style="height:300px"
                                 ReadOnly=@(!Editable)
                                 CustomizeToolbar=ToggleNewButton
                                 BarMode="BarMode.Toolbar"
@@ -195,16 +196,17 @@
              <MudItem xs="12" sm="12" md="12" lg="12" xl="12" xxl="12" Class="fit-rich-text">
                 <MudText Typo="Typo.h4" Class="pt-2 mt-2">Description of Order:</MudText>
                 <ValidationMessage For="() => Value.OrderDescription" />
-                <DxRichEdit @ref="description"
-                            CssClass="w-100 ch-720"
+                <DxRichEdit @ref="@description"
                             ViewType="ViewType.Simple"
-                            DocumentContent="@Value.OrderDescription"
-                            DocumentFormat="@DOC_FORMAT"
-                            ReadOnly="@(!Editable)"
-                            CustomizeToolbar="ToggleNewButton"
+                            DocumentFormat="DOC_FORMAT"
+                            CssClass="w-100 ch-720"
+                            Style="height:300px"
+                            ReadOnly=@(!Editable)
+                            CustomizeToolbar=ToggleNewButton
                             BarMode="BarMode.Toolbar"
-                            AutoSaveTimeout="@(TimeSpan.FromSeconds(3))"
-                            DocumentContentChanged="@(async v => await AutoSave(v, nameof(Value.OrderDescription)))" />
+                            DocumentContent="Value.OrderDescription"
+                            AutoSaveTimeout="TimeSpan.FromSeconds(3)"
+                            DocumentContentChanged="@(async(value) => await AutoSave(value, nameof(Value.OrderDescription)))" />
             </MudItem>
 
 
@@ -215,6 +217,7 @@
                             ViewType="ViewType.Simple"
                             DocumentFormat="DOC_FORMAT"
                             CssClass="w-100 ch-720"
+                            Style="height:300px"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
                             CustomizeToolbar=ToggleNewButton
@@ -229,7 +232,8 @@
                 <DxRichEdit @ref="@passFail"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DOC_FORMAT"
-                            CssClass="fit-rich-text"
+                            CssClass="w-100 ch-720"
+                            Style="height:300px"
                             ReadOnly=@(!Editable)
                             BarMode="BarMode.Toolbar"
                             CustomizeToolbar=ToggleNewButton
@@ -246,7 +250,8 @@
                 <DxRichEdit @ref="@handlingInstructions"
                             ViewType="ViewType.Simple"
                             DocumentFormat="DOC_FORMAT"
-                            CssClass="w-100-rich-text"
+                            CssClass="w-100 ch-720"
+                            Style="height:300px"
                             CustomizeToolbar=ToggleNewButton
                             ReadOnly=@(!Editable)
                             DocumentContent="Value.ResultantMaterialHandlingInstructions"
