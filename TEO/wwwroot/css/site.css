@@ -69,6 +69,13 @@ img.print-only {
     height: fit-content;
 }
 
+.ch-720 .dxre-content,
+.ch-720 .dxre-container {
+    min-height: 200px; /* initial height */
+    height: auto !important; /* let it grow with content */
+}
+
+
 
 @media print {
     html, body {
