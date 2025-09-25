@@ -43,6 +43,8 @@ CREATE USER [svc_TEO] FOR LOGIN [svc_TEO] WITH DEFAULT_SCHEMA=[dbo]
 PRINT 'User created'
 
 GRANT SELECT ON [dbo].[IND_VirtualFactory_MST] TO [svc_TEO]
+GRANT SELECT ON [dbo].[IND_ChangeOrder_Grp_mst] TO [svc_TEO]
+
 
 
 PRINT 'User granted permissions'
