@@ -15,7 +15,6 @@
     <PackageReference Include="DevExpress.Blazor.Resources" Version="24.2.9" />
     <PackageReference Include="DevExpress.Blazor.RichEdit" Version="24.2.9" />
     <PackageReference Include="DevExpress.Blazor.Themes" Version="24.2.9" />
-    <PackageReference Include="DevExpress.Blazor.Themes.Fluent" Version="25.1.5" />
     <PackageReference Include="DevExpress.Data" Version="24.2.9" />
     <PackageReference Include="DevExpress.Drawing" Version="24.2.9" />
     <PackageReference Include="Indium.Common" Version="3.2.0-alpha.2" />
