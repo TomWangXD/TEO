@@ -69,6 +69,11 @@ img.print-only {
     height: fit-content;
 }
 
+.ch-720 {
+    height: fit-content;
+}
+
+
 
 @media print {
     html, body {
